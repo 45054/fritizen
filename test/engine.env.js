@@ -378,4 +378,12 @@ function startEngine(world, opts) {
   return api;
 }
 
-module.exports = { LAUNCH_PATH, serviceAsk, lateSummary, ROOT, WASM, BOX, sleep, waitFor, tuneUrl, synthChannels, fixturesDir, fixtureChannels, m3u, listServer, startWorld, startEngine, fakeDoc, memKeep };
+// The name of the browser's processes (/proc/<pid>/stat) for the desktop runs that measure them:
+// `chrome` for Google Chrome and for a Chromium whose binary has that name, else `chromium`.
+function browserComm() {
+  let name = process.env.CHROMIUM || 'chromium';
+  try { name = fs.realpathSync(name); } catch (e) { /* a name in the path */ }
+  return /chrome/.test(path.basename(name)) ? 'chrome' : 'chromium';
+}
+
+module.exports = { browserComm, LAUNCH_PATH, serviceAsk, lateSummary, ROOT, WASM, BOX, sleep, waitFor, tuneUrl, synthChannels, fixturesDir, fixtureChannels, m3u, listServer, startWorld, startEngine, fakeDoc, memKeep };
