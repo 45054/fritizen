@@ -12,6 +12,8 @@ FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 
 - The relay service counts the least time between two channel changes from the moment the
   request leaves, no longer from before its state file is written: a slow write shortened it.
+- The first channel after a start is no longer given up, and tuned again only 10 s later, when
+  the greeting of the relay service arrives after its answer to the tune.
 
 ## [1.0.0] - 2026-12-24
 

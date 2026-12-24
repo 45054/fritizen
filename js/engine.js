@@ -1632,7 +1632,7 @@
             // the ending service, read on a connection still open, repeats its last state)
             if (t.waitService || t.lostService) return;
             if (/^shutdown/.test(ev.state.reason || '')) { serviceGoing(t, ev.state.reason); return; }
-            sessionGone(t, 'service ' + ev.state.phase + (ev.state.reason ? ' (' + ev.state.reason + ')' : ''));
+            checkGone(t, 'service ' + ev.state.phase + (ev.state.reason ? ' (' + ev.state.reason + ')' : ''));
           }
           return;
         case 'state':
@@ -1650,7 +1650,7 @@
           if (t && !t.ended && t.tuneId !== null && ev.phase === 'idle' && ev.tuneId === null && !/^page/.test(ev.reason || '')) {
             if (t.waitService || t.lostService) return;
             if (/^shutdown/.test(ev.reason || '')) serviceGoing(t, ev.reason);
-            else sessionGone(t, 'service idle (' + (ev.reason || '') + ')');
+            else checkGone(t, 'service idle (' + (ev.reason || '') + ')');
           }
           return;
         case 'facts':
@@ -1725,6 +1725,21 @@
     }
 
     // The service ended our session by itself (clean-up) while we were playing.
+    // The event stream and the answer to a tune come on two connections: an event from before
+    // the tune (the hello of a service that has just started, still idle) can arrive after the
+    // tune's answer. So the service is asked what it does now before the tune is given up.
+    function checkGone(t, why) {
+      svc.status().then(function (r) {
+        if (t !== E.cur || t.ended || t.waitService || t.lostService) return;
+        var st = r.ok && r.json ? r.json.state : null;
+        if (st && st.tuneId === t.tuneId && st.phase !== 'idle' && st.phase !== 'error') {
+          log('late event of the service (' + why + '): tune ' + t.tuneId + ' is ' + st.phase);
+          return;
+        }
+        sessionGone(t, why);
+      }).catch(function (e) { log('checkGone: ' + net.errText(e)); });
+    }
+
     function sessionGone(t, why) {
       log('session of ' + t.ch.name + ' ended by the service: ' + why);
       failTune(t, 'NO_DATA', why);

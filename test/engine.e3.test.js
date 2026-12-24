@@ -120,6 +120,33 @@ test('E3 engine: as the app starts it, a tune asks for a PAT with the tuned prog
   assert.deepStrictEqual([st.tune.psi, st.tune.latm, st.tune.text], ['pat', 'adts', 'pass']);
 }));
 
+test('E3 engine: a hello from before the tune that arrives after its answer does not end the tune', { skip }, () => withEngine({}, async (e, world) => {
+  await e.boot();
+  await env.waitFor(() => world.svc.eventClients.length > 0, 3000, 'the event stream');
+  // what the service says in a hello while nothing is tuned
+  const early = JSON.stringify({ type: 'hello', seq: world.svc.eventSeq, t: Date.now(), service: 'fritizen-relay', startedAt: world.svc.startedAt,
+    box: world.svc.box.host, state: world.svc.stateObject(), facts: null, radioText: null, signal: null, lastError: null });
+  assert.strictEqual(JSON.parse(early).state.phase, 'idle');
+  e.engine.send('tune', { channelId: e.channel('Test HD').id });
+  await e.wait((m) => m.type === 'state' && m.payload.phase === 'waitPsi', 8000, 'the answer to the tune');
+  for (const c of world.svc.eventClients) c.res.write(early + '\n');
+  await e.playing('Test HD');
+  await env.sleep(300);
+  assert.deepStrictEqual(e.of('error'), []);
+  assert.strictEqual(world.box.log('SETUP').length, 1, 'the box is asked once');
+}));
+
+test('E3 engine: a session that ended while the event stream was away ends the tune with the next hello', { skip }, () => withEngine({}, async (e, world) => {
+  await e.boot();
+  e.engine.send('tune', { channelId: e.channel('Test HD').id });
+  await e.playing('Test HD');
+  const deaf = world.svc.eventClients.splice(0);
+  await new Promise((r) => world.svc.stop('no reader', r));
+  for (const c of deaf) { try { c.res.socket.destroy(); } catch (x) { /* ignore */ } }
+  const m = await e.wait((x) => x.type === 'error', 5000, 'the error');
+  assert.strictEqual(m.payload.code, 'NO_DATA');
+}));
+
 test('E3 engine: facts missed while the event stream was away come with the next hello, and the track list goes out again', { skip }, () => withEngine({}, async (e, world) => {
   await e.boot();
   const deaf = world.svc.eventClients.splice(0);       // the engine's stream hears nothing: the facts pass it by
