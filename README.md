@@ -13,7 +13,7 @@ a classic receiver. The interface is in German.
 - Channel logos, loaded from the box maker's server (can be switched off)
 - Everything with the six keys ▲ ▼ ◄ ► OK and Back of Samsung's Smart Remote
 
-**Version 1.0.** Tested on one TV (Samsung The Frame 2022, Tizen 6.5) and one FRITZ!Box 6690
+**Version 1.0.1.** Version 1.0.0 was tested on one TV (Samsung The Frame 2022, Tizen 6.5) and one FRITZ!Box 6690
 Cable, over Wi-Fi; other models are untested. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
 

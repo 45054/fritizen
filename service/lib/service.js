@@ -21,7 +21,7 @@ const httpapi = require('./httpapi.js');
 const { findBoxes } = require('./find.js');
 const { PSI_MODES, LATM_MODES, TEXT_MODES } = require('./pipeline.js');
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const DEFAULT_PORT = 8791;
 const MIN_TUNE_GAP_MS = 1500;
 

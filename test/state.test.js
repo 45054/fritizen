@@ -94,7 +94,7 @@ test('settings and favourites are restored from storage', () => {
 test('settings as delivered: the known keys only, 1 s buffer and 2 s tune gap; the version is 1.0', () => {
   const t = setup({ channels: false });
   assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: true, arrowZap: true, buffer: 0, gap: 0, diag: false });
-  assert.strictEqual(createStore.VERSION, 'Fritizen 1.0');
+  assert.strictEqual(createStore.VERSION, 'Fritizen 1.0.1');
 });
 
 test('state message drives phase; stale channel ids are ignored', () => {

@@ -13,7 +13,7 @@
   web.service is declared although the TV reports the feature as false (docs/samsung-tizen.md §6).
 -->
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
-        id="https://github.com/45054/fritizen" version="1.0.0" viewmodes="maximized">
+        id="https://github.com/45054/fritizen" version="1.0.1" viewmodes="maximized">
   <tizen:application id="Fritizen01.Fritizen" package="Fritizen01" required_version="6.0"/>
   <content src="index.html"/>
   <name>Fritizen</name>
