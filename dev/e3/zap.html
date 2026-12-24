@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- E3 zap run (dev only): the TV package's index.html, built by tools/tv-e3.sh zap. The
+     real engine without the app's interface; dev/e3/zap.js runs unattended (dev/e3/common.js:
+     the shared part). Paths are relative to the package root. The marker comment below is
+     replaced by the configuration (window.FTV_E3, window.FTV_BUILD). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1">
+<title>Fritizen</title>
+<!--FTV_E3_CONFIG-->
+<link rel="stylesheet" href="dev/e3/unattended.css">
+</head>
+<body class="is-dark">
+<!-- AVPlay draws on the TV's video plane through this object (js/engine/avplayer.js); the page
+     (#stage) is transparent while a TV channel plays (body.is-plane). -->
+<object id="av-player" type="application/avplayer"></object>
+<div id="stage">
+  <div id="line"></div>
+  <div id="corner"></div>
+</div>
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<script src="js/core.js"></script>
+<script src="js/engine/net.js"></script>
+<script src="js/engine/tracks.js"></script>
+<script src="js/engine/svc.js"></script>
+<script src="js/engine/avplayer.js"></script>
+<script src="js/engine.worker.js"></script>
+<script src="js/engine.js"></script>
+<script src="dev/e3/common.js"></script>
+<script src="dev/e3/zap.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The unattended E3 pages (round B, tune gap; dev only): one line of text. Chromium 76 baseline
+   like the app: no inset, no flexbox gap. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: block;
+  src: url('../../fonts/Inter-latin-variable.woff2') format('woff2');
+}
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+/* dark on #stage, above the player object (as the app does); transparent over a TV picture */
+body.is-dark #stage { background: #0A0C10; }
+body.is-plane #stage { background: transparent; }
+#av-player { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#stage {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  font-family: 'Inter', sans-serif; color: #F2F2F2; line-height: 1.3;
+}
+/* in the middle on a dark page, a small strip at the top over a picture */
+#line {
+  position: absolute; left: 160px; width: 1600px; top: 470px; box-sizing: border-box;
+  padding: 34px 48px; border-radius: 16px; background: #14171D; font-size: 40px; font-weight: 600; text-align: center;
+}
+body.is-plane #line { top: 36px; padding: 14px 32px; font-size: 28px; background: rgba(10, 12, 16, 0.72); }
+#corner { position: absolute; right: 40px; bottom: 12px; font-size: 18px; color: rgba(242, 242, 242, 0.45); }
+body.is-plane #corner { display: none; }

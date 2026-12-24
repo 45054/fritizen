@@ -1,0 +1,1735 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * Fritizen interface – design tokens, stage and all overlays.
+ * Baseline Chromium 76: no `inset`, no flexbox `gap` (children are spaced with margins),
+ * transitions only on opacity/transform. DOM contract: docs/ui-dom.md.
+ * Look of the UX review (2026-12): dark translucent panels with a hairline edge and a soft
+ * shadow, one light focus bar per screen, the infobar on a gradient instead of in a box.
+ * No backdrop-filter: the TV picture is on the video plane below the page and cannot be blurred.
+ */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: block;
+  src: url('../fonts/Inter-latin-variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('../fonts/JetBrainsMono-latin-500.woff2') format('woff2');
+}
+
+/* ------------------------------------------------------------------ tokens */
+:root {
+  /* stage and safe area */
+  --stage-w: 1920px;
+  --stage-h: 1080px;
+  --safe-x: 96px;
+  --safe-y: 54px;
+
+  /* colours */
+  --accent: #2563EB;
+  --accent-hi: #5B9BFF;          /* progress fills and marks on dark surfaces */
+  --fg: #F5F5F7;
+  --fg-white: #FFFFFF;
+  --fg-muted: rgba(235, 238, 245, 0.56);
+  --fg-soft: rgba(235, 238, 245, 0.74);
+  --fg-body: rgba(240, 242, 247, 0.86);
+  --ink: #0B0D12;
+  --info: #8AB4F8;
+  --warn: #F5B942;
+  --fav: #FFCC33;
+  --fav-on-focus: #C98A00;
+  --red: #E5484D;
+  --badge-default: #1B3050;
+  --tile-dark: #14161C;          /* the ground of a channel logo: close to the panels */
+  --tile-light: #F1F2F4;         /* the ground of a logo that is drawn dark */
+
+  /* the focus bar: light, with dark text */
+  --focus-bg: rgba(245, 245, 247, 0.96);
+  --focus-fg: #0B0D12;
+  --focus-fg-soft: rgba(11, 13, 18, 0.62);
+  --focus-track: rgba(11, 13, 18, 0.16);
+  --focus-fill: rgba(11, 13, 18, 0.72);
+  --focus-fav: var(--fav-on-focus);
+
+  /* surfaces */
+  --bg-stage: #000000;
+  --bg-radio: #0B0D12;
+  --bg-paused: #05070A;
+  --panel: rgba(18, 20, 26, 0.90);
+  --panel-solid: #101217;
+  --panel-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --panel-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+
+  /* tints and lines */
+  --tint-06: rgba(255, 255, 255, 0.06);
+  --tint-08: rgba(255, 255, 255, 0.08);
+  --tint-12: rgba(255, 255, 255, 0.12);
+  --tint-20: rgba(255, 255, 255, 0.20);
+  --track: rgba(255, 255, 255, 0.20);
+  --line: rgba(255, 255, 255, 0.09);
+
+  /* radii: panel 28, rows and cards 16, tiles 10-14 */
+  --r-4: 4px;
+  --r-8: 8px;
+  --r-10: 10px;
+  --r-14: 14px;
+  --r-16: 16px;
+  --r-28: 28px;
+  --r-pill: 40px;
+
+  /* type sizes */
+  --fs-18: 18px;
+  --fs-19: 19px;
+  --fs-20: 20px;
+  --fs-21: 21px;
+  --fs-22: 22px;
+  --fs-24: 24px;
+  --fs-26: 26px;
+  --fs-28: 28px;
+  --fs-30: 30px;
+  --fs-32: 32px;
+  --fs-34: 34px;
+  --fs-36: 36px;
+  --fs-40: 40px;
+  --fs-44: 44px;
+  --fs-52: 52px;
+  --fs-64: 64px;
+  --fs-72: 72px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semi: 600;
+  --fw-bold: 700;
+
+  /* families */
+  --font-ui: Inter, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* row geometry (the pitches are also constants of the renderers) */
+  --row-list: 76px;
+  --row-gc: 76px;
+  --row-gp: 66px;
+  --row-opt: 72px;
+  --row-set: 64px;
+  --row-menu: 64px;
+
+  /* fade-in of panels */
+  --fade: 160ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ------------------------------------------------------------------- stage */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  overflow: hidden;
+  background: var(--bg-stage);
+}
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  overflow: hidden;
+  background: var(--bg-stage);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+#video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  background: var(--bg-stage);
+}
+#video.is-off { visibility: hidden; }
+/* Real engine (route B'): AVPlay draws on the TV's video plane below the page, through the
+   <object id="av-player" type="application/avplayer"> before #stage in index.html.
+   While a TV channel plays, js/ui/backdrop.js sets html.is-plane: the page is transparent
+   there and #video (the mock's picture) is hidden; the overlays stay on top. */
+#av-player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+}
+html.is-plane,
+html.is-plane body,
+html.is-plane #stage { background: transparent; }
+html.is-plane #video { visibility: hidden; }
+
+/* ---------------------------------------------------------------- overlays */
+.ov {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+}
+.ov.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--fade);
+}
+.ov-full {
+  left: 0;
+  top: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+/* a panel: dark, translucent, with a hairline edge and a soft shadow */
+.panel {
+  box-sizing: border-box;
+  background: var(--panel);
+  border-radius: var(--r-28);
+  box-shadow: var(--panel-edge), var(--panel-shadow);
+}
+/* The three surfaces used most come in with a short move as well as the fade. Only they and
+   the focus bars get their own compositing layer. */
+#ov-infobar,
+#ov-list,
+#ov-menu { will-change: opacity, transform; }
+#ov-infobar { transform: translateY(18px); }
+#ov-list { transform: translateX(-18px); }
+#ov-menu { transform: translateX(18px); }
+#ov-infobar.is-on,
+#ov-list.is-on,
+#ov-menu.is-on {
+  transform: none;
+  transition: opacity var(--fade), transform 220ms var(--ease);
+}
+.focus-bar { will-change: transform; }
+/* backdrops switch instantly */
+.ov-full.is-on { transition: none; }
+
+/* --------------------------------------------------------------- shared bits */
+.spacer { flex: 1; }
+.ico { flex-shrink: 0; }
+.tri {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  fill: currentColor;
+  margin: 0 0.15em;
+  vertical-align: -0.08em;
+}
+.chev {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* channel tile: the short name on the channel's colour; a logo will take its place */
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--fg-white);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  background: var(--badge, var(--badge-default));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.badge-sm { width: 92px; height: 52px; border-radius: var(--r-10); font-size: 18px; }
+.badge-md { width: 122px; height: 70px; border-radius: var(--r-14); font-size: var(--fs-24); }
+.badge-xl { width: 320px; height: 180px; border-radius: var(--r-28); font-size: var(--fs-64); }
+/* with a logo (js/ui/util.js setTile): the picture in place of the short name, on a dark tile
+   that keeps it readable on the light focus bar too; `is-plate` = a light tile, for the rare
+   logo that is drawn dark and could not be lightened (js/logos.js `relight`). The picture is
+   cut to what is drawn, the padding is its margin. */
+.badge.has-logo {
+  box-sizing: border-box;
+  background-color: var(--tile-dark);
+  background-image: var(--logo);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-origin: content-box;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.badge.has-logo.is-plate {
+  background-color: var(--tile-light);
+  box-shadow: inset 0 0 0 1px rgba(11, 13, 18, 0.10);
+}
+.badge-sm.has-logo { padding: 7px 9px; }
+.badge-md.has-logo { padding: 11px 16px; }
+.badge-xl.has-logo { padding: 14px 16px; }
+
+/* progress tracks; fill is scaled with transform: scaleX(0..1) */
+.track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+.track-sm { width: 200px; margin-left: 14px; flex-shrink: 0; }
+.track .fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent-hi);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* moving selection bar inside a row container */
+.focus-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  background: var(--focus-bg);
+  border-radius: var(--r-16);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transform: translateY(0);
+  transition: transform 90ms ease-out;
+}
+.focus-bar.is-off { display: none; }
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--fg-muted);
+}
+.foot > span + span { margin-left: 28px; }
+.foot b { font-weight: var(--fw-semi); color: var(--fg-soft); margin-right: 8px; }
+
+/* a key name in running text */
+.cap {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--r-8);
+  background: var(--tint-12);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-semi);
+  color: var(--fg-soft);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------- radio */
+#ov-radio {
+  background: var(--bg-radio);
+}
+/* a soft glow in the channel's colour behind the tile */
+#radio-glow {
+  position: absolute;
+  left: 260px;
+  top: 40px;
+  width: 1400px;
+  height: 900px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--badge, var(--badge-default)) 0%, rgba(11, 13, 18, 0) 100%);
+  opacity: 0.55;
+}
+#ov-radio > .badge { position: relative; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 30px 90px rgba(0, 0, 0, 0.5); }
+#radio-name {
+  position: relative;
+  margin-top: 44px;
+  font-size: var(--fs-64);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.02em;
+}
+#radio-line {
+  position: relative;
+  margin-top: 14px;
+  margin-bottom: 120px;
+  font-size: var(--fs-30);
+  color: var(--fg-soft);
+}
+/* what the station sends with the sound: a title and its artist, or one text. Three
+   lines hold 128 characters, the longest there can be */
+#radio-text {
+  position: relative;
+  display: none;
+  margin-top: 40px;
+  margin-bottom: 96px;
+  max-width: 1300px;
+  text-align: center;
+}
+#ov-radio.has-text #radio-text { display: block; }
+#ov-radio.has-text #radio-line { margin-bottom: 0; }
+#radio-text-title,
+#radio-text-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  line-height: 1.3;
+}
+#radio-text-title {
+  font-size: var(--fs-36);
+  font-weight: var(--fw-semi);
+  letter-spacing: -0.01em;
+}
+#radio-text-line {
+  font-size: var(--fs-26);
+  color: var(--fg-soft);
+}
+#ov-radio.is-song #radio-text-line { margin-top: 8px; }
+#radio-text-title:empty,
+#radio-text-line:empty { display: none; }
+
+/* ------------------------------------------------------------------ paused */
+#ov-paused { background: var(--bg-paused); }
+.paused-box { width: 1000px; text-align: center; }
+#ov-paused.is-under .paused-box { visibility: hidden; }
+.paused-title { font-size: var(--fs-36); font-weight: var(--fw-bold); }
+.paused-text {
+  margin-top: 16px;
+  font-size: var(--fs-26);
+  color: var(--fg-muted);
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ exited */
+#ov-exited { background: var(--bg-stage); text-align: center; }
+.exited-title { font-size: var(--fs-40); font-weight: var(--fw-bold); }
+.exited-text { margin-top: 16px; font-size: var(--fs-26); color: var(--fg-muted); }
+.exited-hint { margin-top: 16px; font-size: var(--fs-24); color: var(--fg-soft); }
+
+/* ------------------------------------------------- technical information page */
+/* Label (Inter) and value (JetBrains Mono) per row; shown at the left, so it fits next to the
+   settings and the menus that sit at the right. */
+#ov-diag {
+  left: var(--safe-x);
+  top: var(--safe-y);
+  width: 800px;
+  padding: 26px 32px 24px;
+}
+.td-title {
+  margin-bottom: 12px;
+  font-size: var(--fs-28);
+  font-weight: var(--fw-bold);
+}
+.td-row {
+  display: flex;
+  align-items: baseline;
+  height: 29px;
+  font-size: var(--fs-20);
+}
+.td-gap { margin-top: 12px; }
+.td-ttx { display: none; }
+/* the engine's words about the last error: four lines (the box itself shows all of them) */
+.td-msg { height: auto; min-height: 29px; }
+.td-msg .td-val {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-height: 25px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+#ov-diag.has-ttx .td-ttx { display: flex; }
+.td-label {
+  width: 270px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--fg-muted);
+}
+.td-val {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-19);
+  color: var(--fg);
+}
+
+/* ------------------------------------------------------------ channel list */
+#ov-list {
+  left: var(--safe-x);
+  top: var(--safe-y);
+  bottom: var(--safe-y);
+  width: 700px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.list-head {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 26px 28px 18px;
+}
+/* the lists as one segmented control; ◄ ► change the list */
+.list-tabs {
+  display: flex;
+  padding: 5px;
+  border-radius: var(--r-pill);
+  background: var(--tint-08);
+}
+.list-tab {
+  padding: 9px 22px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-22);
+  font-weight: var(--fw-semi);
+  color: var(--fg-soft);
+}
+.list-tab.is-active { background: var(--tint-20); color: var(--fg-white); }
+.list-tab:empty { display: none; }
+.list-tab.is-none { opacity: 0.4; }
+.list-head .chev { color: var(--fg-muted); }
+.list-head .chev { margin-right: 10px; }
+.list-head .list-tabs + .chev { margin-right: 0; }
+.list-tabs + .chev { margin-left: 10px; }
+#list-info {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: var(--fs-20);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+/* the favourites editor: a title in place of the list switch, a star in every row */
+#list-title { display: none; padding-left: 10px; white-space: nowrap; }
+.list-title-main { font-size: var(--fs-26); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.list-title-hint { margin-top: 2px; font-size: var(--fs-20); color: var(--fg-muted); }
+#ov-list.is-edit #list-title { display: block; }
+#ov-list.is-edit .list-tabs,
+#ov-list.is-edit .list-head .chev { display: none; }
+#list-rows {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+#list-focus { left: 14px; right: 14px; height: var(--row-list); }
+/* rows are a ring placed with transform: translateY(position * 76px) (docs/ui-dom.md) */
+.list-row {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: var(--row-list);
+  display: flex;
+  align-items: center;
+  padding: 0 18px 0 10px;
+  border-radius: var(--r-16);
+}
+.list-row.is-off { display: none; }
+.list-row > * + * { margin-left: 16px; }
+.list-num {
+  width: 44px;
+  text-align: right;
+  font-size: var(--fs-22);
+  font-weight: var(--fw-medium);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.list-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.list-name {
+  font-size: var(--fs-26);
+  font-weight: var(--fw-semi);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.list-now {
+  margin-top: 1px;
+  font-size: var(--fs-20);
+  color: var(--fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* how far the running programme is: a hair-thin line under the two text lines */
+.list-prog {
+  margin-top: 6px;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.list-prog .fill {
+  height: 100%;
+  background: rgba(255, 255, 255, 0.66);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.list-row.is-noprog .list-prog { visibility: hidden; }
+.list-row.is-sel { color: var(--focus-fg); }
+.list-row.is-sel .list-num,
+.list-row.is-sel .list-now { color: var(--focus-fg-soft); }
+.list-row.is-sel .list-prog { background: var(--focus-track); }
+.list-row.is-sel .list-prog .fill { background: var(--focus-fill); }
+/* the marks sit at fixed places, so the text column is equally wide in every row: the play
+   mark in the place of the number, lock and star at the right */
+.list-main { margin-right: 76px; }
+.list-row .ico-play,
+.list-row .ico-lock,
+.list-row .ico-star { display: none; position: absolute; top: 50%; margin: -11px 0 0; }
+.list-row .ico-play { left: 30px; margin-top: -9px; }
+.list-row .ico-star { right: 18px; }
+.list-row .ico-lock { right: 52px; }
+.list-row.is-playing .list-num { visibility: hidden; }
+.list-row.is-playing .ico-play { display: block; }
+.list-row.is-enc .ico-lock { display: block; }
+.list-row.is-fav .ico-star { display: block; }
+.ico-play { width: 18px; height: 18px; fill: var(--accent-hi); }
+.ico-lock { width: 22px; height: 22px; fill: none; stroke: var(--fg-muted); stroke-width: 2; }
+.ico-star { width: 22px; height: 22px; fill: var(--fav); }
+.list-row.is-sel .ico-play { fill: var(--focus-fg); }
+.list-row.is-sel .ico-lock { stroke: var(--focus-fg-soft); }
+.list-row.is-sel .ico-star { fill: var(--focus-fav); }
+#ov-list.is-edit .list-row .ico-star { display: block; fill: none; stroke: rgba(235, 238, 245, 0.34); stroke-width: 2; stroke-linejoin: round; }
+#ov-list.is-edit .list-row.is-sel .ico-star { stroke: var(--focus-fg-soft); }
+#ov-list.is-edit .list-row.is-fav .ico-star { fill: var(--fav); stroke: none; }
+#ov-list.is-edit .list-row.is-fav.is-sel .ico-star { fill: var(--focus-fav); }
+#list-empty {
+  display: none;
+  padding: 40px 32px;
+  font-size: var(--fs-24);
+  color: var(--fg-soft);
+  line-height: 1.45;
+}
+#ov-list.is-empty #list-empty { display: block; }
+#list-empty-btn { display: none; margin-top: 28px; }
+#ov-list.is-empty-fav #list-empty-btn { display: inline-flex; }
+#ov-list.is-empty .focus-bar { display: none; }
+
+/* ---------------------------------------------------------- programme guide */
+#ov-epg {
+  left: var(--safe-x);
+  right: var(--safe-x);
+  top: var(--safe-y);
+  bottom: var(--safe-y);
+  background: rgba(16, 18, 23, 0.95);
+  display: flex;
+  flex-direction: column;
+}
+.epg-head {
+  height: 88px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 36px;
+}
+.epg-head > * + * { margin-left: 20px; }
+.epg-title { font-size: var(--fs-32); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.epg-head .chev { color: var(--fg-muted); margin-left: 28px; }
+.epg-head .list-tabs { margin-left: 10px; }
+#epg-sweep {
+  display: none;
+  align-items: center;
+  font-size: var(--fs-20);
+  color: var(--fg-soft);
+}
+#ov-epg.is-sweep #epg-sweep { display: flex; }
+#epg-clock {
+  font-size: var(--fs-32);
+  font-weight: var(--fw-medium);
+  color: var(--fg-soft);
+  font-variant-numeric: tabular-nums;
+}
+.epg-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.epg-chans {
+  width: 600px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 0 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+}
+#epg-chan-rows {
+  position: relative;
+  height: calc(11 * var(--row-gc));
+}
+#epg-chan-focus { height: var(--row-gc); }
+/* rows are a ring placed with transform: translateY(position * 76px) (docs/ui-dom.md) */
+.gc-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--row-gc);
+  display: flex;
+  align-items: center;
+  padding: 0 18px 0 10px;
+  border-radius: var(--r-16);
+}
+.gc-row.is-off { display: none; }
+.gc-row > * + * { margin-left: 16px; }
+.gc-num {
+  width: 44px;
+  text-align: right;
+  font-size: var(--fs-22);
+  font-weight: var(--fw-medium);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.gc-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.gc-name {
+  font-size: var(--fs-26);
+  font-weight: var(--fw-semi);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gc-status {
+  margin-top: 3px;
+  font-size: var(--fs-20);
+  color: var(--fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gc-status.is-warn { color: var(--fg-muted); font-style: italic; }
+/* The light bar is where the keys act: on the channel, or (is-pane) on a programme; the
+   channel then keeps a quiet tint. */
+#ov-epg:not(.is-pane) .gc-row.is-sel { color: var(--focus-fg); }
+#ov-epg:not(.is-pane) .gc-row.is-sel .gc-num,
+#ov-epg:not(.is-pane) .gc-row.is-sel .gc-status { color: var(--focus-fg-soft); }
+#ov-epg.is-pane #epg-chan-focus { background: var(--tint-12); box-shadow: none; }
+#ov-epg:not(.is-pane) #epg-prog-focus { display: none; }
+#epg-empty {
+  display: none;
+  padding: 40px 22px;
+  font-size: var(--fs-24);
+  color: var(--fg-soft);
+}
+#ov-epg.is-empty #epg-empty { display: block; }
+#ov-epg.is-empty #epg-chan-focus { display: none; }
+#ov-epg.is-empty .epg-pane { visibility: hidden; }
+
+.epg-pane {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0 18px 18px 0;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--tint-06);
+  display: flex;
+  flex-direction: column;
+}
+#epg-progs {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+#epg-prog-focus { height: var(--row-gp); }
+.gp-row {
+  position: relative;
+  height: var(--row-gp);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  border-radius: var(--r-16);
+}
+.gp-row.is-off { display: none; }
+.gp-row > * + * { margin-left: 24px; }
+.gp-time {
+  width: 190px;
+  flex-shrink: 0;
+  font-size: var(--fs-24);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.gp-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-26);
+  font-weight: var(--fw-semi);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gp-live {
+  display: none;
+  align-items: center;
+  font-size: var(--fs-20);
+  font-weight: var(--fw-semi);
+  color: var(--accent-hi);
+}
+.gp-live::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.gp-row.is-running .gp-live { display: flex; }
+#ov-epg.is-pane .gp-row.is-sel { color: var(--focus-fg); }
+#ov-epg.is-pane .gp-row.is-sel .gp-time { color: var(--focus-fg-soft); }
+#ov-epg.is-pane .gp-row.is-sel .gp-live { color: var(--accent); }
+#epg-detail {
+  margin-top: auto;
+  padding: 22px 24px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+#epg-detail > * + * { margin-top: 8px; }
+#epg-d-title { font-size: var(--fs-30); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.epg-d-line { display: flex; align-items: center; }
+#epg-d-meta {
+  min-width: 0;
+  font-size: var(--fs-22);
+  color: var(--fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#epg-d-marks { margin-left: 28px; }
+#epg-d-desc { font-size: var(--fs-24); line-height: 1.4; color: var(--fg-body); min-height: 68px; }
+#epg-none {
+  display: none;
+  flex-direction: column;
+  padding: 40px 24px;
+}
+#epg-none > * + * { margin-top: 14px; }
+.epg-none-title { font-size: var(--fs-30); font-weight: var(--fw-bold); }
+#epg-none-text { font-size: var(--fs-24); line-height: 1.45; color: var(--fg-soft); max-width: 900px; }
+#ov-epg.is-nodata #epg-progs,
+#ov-epg.is-nodata #epg-detail { display: none; }
+#ov-epg.is-nodata #epg-none { display: flex; }
+
+/* ------------------------------------------------------------ channel menu */
+/* Part of the infobar, which it stands on: 26 px above its first line (the infobar's upper
+   150 px are only the gradient). */
+#ov-chan {
+  right: var(--safe-x);
+  bottom: calc(100% - 124px);
+  width: 800px;
+  padding: 28px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  text-shadow: none;
+}
+.opt-title { padding: 0 18px; font-size: var(--fs-30); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+#chan-rows {
+  position: relative;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+}
+#chan-focus { height: var(--row-opt); }
+.opt-row.is-off { display: none; }
+/* a row that opens something has no value to change */
+.opt-row.is-go .opt-value { display: none; }
+
+/* A row of the channel menu and the settings: the name at the left, the value at the right; the
+   selected row shows ‹ › around its value. */
+.opt-row,
+.set-row {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: var(--r-16);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.opt-row { height: var(--row-opt); }
+.set-row { height: var(--row-set); }
+.opt-label,
+.set-label { font-size: var(--fs-24); font-weight: var(--fw-semi); white-space: nowrap; }
+.opt-value,
+.set-value {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-left: 24px;
+  font-size: var(--fs-24);
+  color: var(--fg-soft);
+  white-space: nowrap;
+}
+.opt-val,
+.set-val {
+  min-width: 0;
+  margin: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.opt-value .chev,
+.set-value .chev { visibility: hidden; }
+.opt-row.is-sel,
+.set-row.is-sel { color: var(--focus-fg); }
+.opt-row.is-sel .opt-value,
+.set-row.is-sel .set-value { color: var(--focus-fg); }
+.opt-row.is-sel .chev,
+.set-row.is-sel .chev { visibility: visible; color: var(--focus-fg-soft); }
+/* a settings row that opens something has one value: no ‹ before it */
+.set-row.is-go.is-sel .set-value .chev:first-child { visibility: hidden; }
+
+/* ------------------------------------------------------------------- marks */
+/* What a programme is announced with (js/ui/marks.js): a word and small outlined marks. An
+   outline, not the filled chips of the infobar: those say what is on, these what there is. */
+.marks {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: var(--fs-22);
+  color: var(--fg-soft);
+  white-space: nowrap;
+}
+.marks.is-none,
+.marks > :empty { display: none; }
+.marks > * { margin-right: 8px; }
+.marks > :first-child { margin-right: 14px; }
+.marks > * + * {
+  padding: 1px 8px;
+  border: 1px solid var(--tint-20);
+  border-radius: var(--r-8);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-semi);
+}
+
+/* ---------------------------------------------------------------- settings */
+#ov-settings {
+  right: var(--safe-x);
+  top: var(--safe-y);
+  width: 820px;
+  padding: 32px 18px 22px;
+  display: flex;
+  flex-direction: column;
+}
+.set-title { padding: 0 18px; font-size: var(--fs-32); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+#set-rows {
+  position: relative;
+  margin-top: 20px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+#set-focus { height: var(--row-set); }
+#set-desc {
+  margin: 20px 18px 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  min-height: 96px;            /* three lines, so the panel keeps its height from row to row */
+  font-size: var(--fs-22);
+  line-height: 1.45;
+  color: var(--fg-soft);
+}
+
+/* -------------------------------------------------------------------- menu */
+/* Right side like the settings, so the technical page at the left stays visible next to it. */
+#ov-menu {
+  right: var(--safe-x);
+  top: var(--safe-y);
+  width: 620px;
+  padding: 18px 18px 18px;
+  display: flex;
+  flex-direction: column;
+}
+/* what plays now, as the head of the menu */
+.menu-head {
+  display: flex;
+  align-items: center;
+  padding: 10px 10px 18px;
+}
+.menu-head-main { flex: 1; min-width: 0; margin-left: 18px; display: flex; flex-direction: column; }
+#menu-chan {
+  font-size: var(--fs-26);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#menu-now {
+  margin-top: 2px;
+  font-size: var(--fs-20);
+  color: var(--fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the playing channel is a favourite */
+#menu-fav { display: none; margin-left: auto; flex-shrink: 0; }
+#ov-menu.is-fav #menu-fav { display: block; }
+#menu-rows {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+#menu-focus { height: var(--row-menu); }
+.menu-row {
+  position: relative;
+  height: var(--row-menu);
+  flex-shrink: 0;
+  border-radius: var(--r-16);
+  padding: 0 20px 0 18px;
+  display: flex;
+  align-items: center;
+}
+.menu-row.is-off { display: none; }
+/* a hairline above the first row of a group */
+.menu-row.is-group::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+}
+.menu-ico {
+  width: 28px;
+  height: 28px;
+  margin-right: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--fg-soft);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-24);
+  font-weight: var(--fw-semi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menu-val {
+  margin-left: 16px;
+  font-size: var(--fs-22);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.menu-val:empty { display: none; }
+.menu-row.is-sel { color: var(--focus-fg); }
+.menu-row.is-sel .menu-ico { stroke: var(--focus-fg); }
+.menu-row.is-sel .menu-val { color: var(--focus-fg-soft); }
+.menu-row.is-sel.is-group::before { display: none; }
+
+/* ------------------------------------------------------- number with arrows */
+/* Top right, where the digit entry appears. The focus box moves with translateX(pos * 84px). */
+#ov-pick,
+#ov-addr {
+  right: var(--safe-x);
+  top: var(--safe-y);
+  padding: 28px 36px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#ov-pick { width: 620px; }
+#ov-addr { width: 960px; }
+.pick-title {
+  align-self: flex-start;
+  font-size: var(--fs-28);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+}
+#pick-digits,
+#addr-digits {
+  position: relative;
+  display: flex;
+  margin-top: 20px;
+  height: 140px;
+  align-items: center;
+}
+.pick-d,
+.addr-d,
+.addr-dot {
+  position: relative;
+  text-align: center;
+  font-size: var(--fs-64);
+  font-weight: var(--fw-semi);
+  font-variant-numeric: tabular-nums;
+}
+.pick-d { width: 72px; }
+.pick-d + .pick-d { margin-left: 12px; }
+.pick-d.is-sel,
+.addr-d.is-sel { color: var(--focus-fg); }
+#pick-focus,
+#addr-focus {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 140px;
+  border-radius: var(--r-16);
+  background: var(--focus-bg);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+  transition: transform 90ms ease-out;
+}
+#pick-focus { width: 72px; }
+#addr-focus { width: 56px; }
+#pick-focus .chev,
+#addr-focus .chev {
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: 0 0 0 -11px;
+  color: var(--focus-fg-soft);
+}
+#pick-focus .chev:first-child,
+#addr-focus .chev:first-child { top: 8px; }
+#pick-focus .chev:last-child,
+#addr-focus .chev:last-child { bottom: 8px; }
+#pick-name,
+#addr-note {
+  margin-top: 16px;
+  max-width: 100%;
+  font-size: var(--fs-26);
+  color: var(--fg-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#pick-name.is-warn,
+#addr-note.is-warn { color: var(--warn); }
+.pick-foot {
+  margin-top: 18px;
+  font-size: var(--fs-19);
+}
+
+/* ------------------------------------------------------ FRITZ!Box address */
+/* Same place and manner as the number picker. Twelve digits in four groups of three; the focus
+   box moves with translateX(pos * 64px + group * 28px). */
+.addr-d,
+.addr-dot { margin-right: 8px; }
+.addr-d { width: 56px; }
+.addr-dot {
+  width: 20px;
+  color: var(--fg-muted);
+}
+
+/* ---------------------------------------------------------------- key help */
+/* Full stage like the guide; opaque, so nothing below (the technical page) shows through. */
+#ov-help {
+  left: var(--safe-x);
+  right: var(--safe-x);
+  top: var(--safe-y);
+  bottom: var(--safe-y);
+  background: var(--panel-solid);
+  display: flex;
+  flex-direction: column;
+}
+.help-head {
+  height: 88px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 36px;
+}
+.help-head > * + * { margin-left: 20px; }
+.help-head .chev { color: var(--fg-muted); }
+.help-head > .chev + #help-count,
+#help-count + .chev { margin-left: 12px; }
+.help-title { font-size: var(--fs-32); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+#help-page { font-size: var(--fs-26); font-weight: var(--fw-semi); color: var(--fg-soft); }
+#help-count {
+  font-size: var(--fs-22);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.help-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 0 18px;
+}
+.help-col {
+  box-sizing: border-box;
+  padding: 24px 28px;
+  border-radius: 20px;
+  background: var(--tint-06);
+  display: flex;
+  flex-direction: column;
+}
+.help-col-base { width: 820px; flex-shrink: 0; margin-right: 18px; }
+.help-col-extra { flex: 1; min-width: 0; }
+.help-col-title {
+  margin-bottom: 6px;
+  font-size: var(--fs-21);
+  font-weight: var(--fw-semi);
+  color: var(--fg-muted);
+}
+.help-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 14px;
+}
+.help-row.is-off { display: none; }
+.help-key {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: 168px;
+  margin-right: 22px;
+  padding: 6px 12px;
+  border-radius: var(--r-10);
+  background: var(--tint-12);
+  text-align: center;
+  font-size: var(--fs-21);
+  font-weight: var(--fw-semi);
+  white-space: nowrap;
+}
+.help-text {
+  min-width: 0;
+  font-size: var(--fs-24);
+  line-height: 1.35;
+  color: var(--fg-body);
+}
+#help-none {
+  display: none;
+  margin-top: 14px;
+  font-size: var(--fs-24);
+  color: var(--fg-muted);
+}
+#ov-help.is-noextra #help-none { display: block; }
+.help-note {
+  flex-shrink: 0;
+  padding: 18px 36px 0;
+  font-size: var(--fs-20);
+  line-height: 1.4;
+  color: var(--fg-muted);
+}
+.help-foot {
+  align-items: center;
+  height: 60px;
+  flex-shrink: 0;
+  padding: 0 36px;
+  font-size: var(--fs-19);
+}
+
+/* ------------------------------------------------------------------- about */
+/* "Über Fritizen": the key help's frame with two columns of running text. */
+#ov-about {
+  left: var(--safe-x);
+  right: var(--safe-x);
+  top: var(--safe-y);
+  bottom: var(--safe-y);
+  background: var(--panel-solid);
+  display: flex;
+  flex-direction: column;
+}
+.about-head {
+  height: 88px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 36px;
+}
+.about-title { font-size: var(--fs-32); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+#about-version { font-size: var(--fs-22); color: var(--fg-muted); }
+.about-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 0 18px;
+}
+.about-col {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 26px 30px;
+  border-radius: 20px;
+  background: var(--tint-06);
+}
+.about-col + .about-col { margin-left: 18px; }
+.about-h {
+  font-size: var(--fs-21);
+  font-weight: var(--fw-semi);
+  color: var(--fg-muted);
+}
+.about-col p + .about-h { margin-top: 34px; }
+.about-col p {
+  margin: 12px 0 0;
+  font-size: var(--fs-24);
+  line-height: 1.4;
+  color: var(--fg-body);
+}
+.about-foot {
+  align-items: center;
+  height: 60px;
+  flex-shrink: 0;
+  padding: 0 36px;
+  font-size: var(--fs-19);
+}
+
+/* ----------------------------------------------------------------- infobar */
+/* No box: the lines stand on a gradient that darkens the lower part of the picture. */
+#ov-infobar {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  padding: 150px var(--safe-x) var(--safe-y);
+  background: linear-gradient(to top,
+    rgba(3, 5, 9, 0.94) 0%, rgba(3, 5, 9, 0.88) 46%, rgba(3, 5, 9, 0.62) 72%, rgba(3, 5, 9, 0) 100%);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+}
+.ib-head { display: flex; align-items: center; }
+.ib-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 26px;
+  display: flex;
+  flex-direction: column;
+}
+.ib-chan { display: flex; align-items: center; }
+#ib-num {
+  margin-right: 14px;
+  font-size: var(--fs-34);
+  font-weight: var(--fw-semi);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+#ib-name {
+  min-width: 0;
+  font-size: var(--fs-34);
+  font-weight: var(--fw-semi);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ib-chips { display: flex; margin-left: 22px; flex-shrink: 0; }
+.ib-chip {
+  padding: 3px 10px;
+  border-radius: var(--r-8);
+  background: var(--tint-20);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+.ib-chip + .ib-chip { margin-left: 8px; }
+.ib-chip:empty { display: none; }
+#ib-status {
+  margin-top: 2px;
+  font-size: var(--fs-22);
+  color: var(--fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ib-status:empty { display: none; }
+#ib-status.is-info { color: var(--info); }
+#ib-clock {
+  margin-left: 48px;
+  font-size: var(--fs-40);
+  font-weight: var(--fw-medium);
+  color: var(--fg-soft);
+  font-variant-numeric: tabular-nums;
+}
+#ib-now {
+  display: flex;
+  align-items: baseline;
+  margin-top: 22px;
+}
+#ib-now-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-52);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ib-remain {
+  margin-left: 32px;
+  flex-shrink: 0;
+  font-size: var(--fs-24);
+  color: var(--fg-soft);
+}
+/* start, how far, end */
+#ib-bar {
+  display: flex;
+  align-items: center;
+  margin-top: 16px;
+  font-size: var(--fs-24);
+  color: var(--fg-soft);
+  font-variant-numeric: tabular-nums;
+}
+#ib-bar .track { flex: 1; margin: 0 20px; }
+/* what the programme is announced with, behind its end: the bar gives way, the title does not */
+#ib-marks { margin-left: 36px; margin-right: -8px; }
+#ib-desc {
+  display: none;
+  margin-top: 18px;
+  max-width: 1400px;
+  font-size: var(--fs-26);
+  line-height: 1.45;
+  color: var(--fg-body);
+}
+#ov-infobar.is-ext #ib-desc { display: block; }
+/* under the channel menu five lines are what the screen has room for; the guide shows it all */
+#ov-infobar.is-menu.is-ext #ib-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+#ib-next {
+  display: flex;
+  align-items: baseline;
+  margin-top: 18px;
+  font-size: var(--fs-26);
+  color: var(--fg-soft);
+}
+.ib-next-label { margin-right: 16px; color: var(--fg-muted); }
+#ib-next-time { margin-right: 16px; font-variant-numeric: tabular-nums; }
+#ib-next-time:empty { display: none; }
+#ib-next-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ib-noepg {
+  display: none;
+  margin-top: 26px;
+  font-size: var(--fs-28);
+  color: var(--fg-soft);
+  line-height: 1.4;
+}
+/* ► has more: at the right end of the last line, which keeps clear of it */
+#ib-more {
+  position: absolute;
+  right: var(--safe-x);
+  bottom: calc(var(--safe-y) + 4px);
+  display: none;
+  font-size: var(--fs-21);
+}
+#ov-infobar.has-more #ib-more { display: flex; }
+#ov-infobar.has-more #ib-next,
+#ov-infobar.has-more #ib-noepg { margin-right: 220px; }
+#ov-infobar.is-noepg #ib-now,
+#ov-infobar.is-noepg #ib-bar,
+#ov-infobar.is-noepg #ib-desc,
+#ov-infobar.is-noepg #ib-next { display: none; }
+#ov-infobar.is-noepg #ib-noepg { display: block; }
+
+/* --------------------------------------------------------------- teletext */
+/* The page, 40 x 25 cells of 30 x 36 px on black, and the bar below it. Both are opaque: nothing
+   the screen writes stands on the picture. */
+#ov-ttx {
+  left: 328px;
+  top: 28px;
+  width: 1264px;
+}
+#ttx-box {
+  position: relative;
+  height: 928px;
+  background: #000;
+  border-radius: var(--r-28);
+  box-shadow: var(--panel-shadow);
+}
+#ttx-page {
+  position: absolute;
+  left: 20px;
+  top: 2px;
+  width: 1224px;
+  height: 924px;
+}
+#ttx-bar {
+  position: relative;                    /* above the shadow of the page */
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin-top: 14px;
+  height: 56px;
+  padding: 0 6px;
+  border-radius: var(--r-16);
+  background: var(--panel-solid);
+  box-shadow: var(--panel-edge);
+}
+.ttx-item {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  margin-right: 6px;
+  border-radius: var(--r-10);
+  background: var(--tint-08);
+  font-size: var(--fs-26);
+  font-weight: var(--fw-semi);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ttx-item.is-sel {
+  background: var(--focus-bg);
+  color: var(--focus-fg);
+}
+.ttx-item.is-off { display: none; }
+.ttx-item .chev { width: 22px; height: 22px; }
+#ttx-prev .chev { margin-right: 8px; }
+#ttx-next .chev { margin-left: 8px; }
+.ttx-label {
+  margin-right: 12px;
+  font-weight: var(--fw-medium);
+  color: var(--fg-muted);
+}
+.ttx-item.is-sel .ttx-label { color: var(--focus-fg-soft); }
+.ttx-d {
+  width: 24px;
+  text-align: center;
+  border-radius: var(--r-4);
+}
+/* a page number being entered: the digit in focus, and what the keys do; otherwise only how
+   to leave */
+#ov-ttx.is-entry #ttx-number { box-shadow: inset 0 0 0 2px var(--focus-bg); }
+.ttx-d.is-sel { background: var(--focus-bg); color: var(--focus-fg); }
+#ttx-hint,
+#ttx-toc-hint,
+#ttx-leave {
+  flex-wrap: nowrap;
+  margin-left: auto;
+  padding: 0 18px;
+  font-size: var(--fs-21);
+  color: var(--fg-soft);
+  white-space: nowrap;
+}
+/* with TOP tables: the topics before and after, each as wide as the longest title (12
+   characters), and the overview in place of the index. The bar is wider than the page then. */
+.ttx-topic,
+#ttx-toc { display: none; }
+#ov-ttx.is-top .ttx-topic,
+#ov-ttx.is-top #ttx-toc { display: flex; }
+#ov-ttx.is-top #ttx-index { display: none; }
+#ov-ttx.is-top #ttx-bar {
+  margin-left: -188px;
+  margin-right: -188px;
+}
+#ov-ttx.is-top .ttx-item { padding: 0 14px; }
+#ov-ttx.is-top .ttx-topic {
+  box-sizing: border-box;
+  width: 346px;
+}
+.ttx-topic .chev + .chev { margin-left: -13px; }
+.ttx-topic > .chev,
+.ttx-topic > .ttx-label { flex: none; }
+#ttx-tprev-name,
+#ttx-tnext-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ttx-tprev .ttx-label { margin-left: 8px; }
+#ttx-tnext .chev { margin-left: auto; }
+#ttx-tnext .chev + .chev { margin-left: -13px; }
+/* how to leave: where a page has no subpages there is room for it */
+#ov-ttx.is-top #ttx-leave { display: none; }
+#ov-ttx.is-top #ttx-sub.is-off ~ #ttx-leave { display: flex; }
+/* a number entry has the bar to itself, and so has the overview: there is no room for its keys
+   beside all the fields */
+#ov-ttx.is-toc #ttx-bar .ttx-item,
+#ov-ttx.is-toc #ttx-bar #ttx-sub ~ #ttx-leave,
+#ov-ttx.is-entry #ttx-bar .ttx-topic,
+#ov-ttx.is-entry #ttx-bar #ttx-toc,
+#ov-ttx.is-entry #ttx-bar #ttx-sub ~ #ttx-leave { display: none; }
+#ttx-toc-hint,
+#ttx-hint,
+#ov-ttx.is-entry #ttx-prev,
+#ov-ttx.is-entry #ttx-next,
+#ov-ttx.is-entry #ttx-sub,
+#ov-ttx.is-entry #ttx-index { display: none; }
+#ov-ttx.is-toc #ttx-toc-hint,
+#ov-ttx.is-entry #ttx-hint { display: flex; }
+#ttx-toc-hint > span + span,
+#ttx-hint > span + span { margin-left: 20px; }
+#ttx-toc-hint b,
+#ttx-hint b,
+#ttx-leave b { color: var(--fg); }
+/* no teletext, or none that can be read */
+#ttx-msg {
+  display: none;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+#ov-ttx.is-msg #ttx-msg { display: flex; }
+#ov-ttx.is-msg #ttx-page { display: none; }
+#ov-ttx.is-msg #ttx-bar { visibility: hidden; }
+#ttx-msg-title { font-size: var(--fs-34); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+#ttx-msg-text { margin-top: 16px; font-size: var(--fs-24); line-height: 1.45; color: var(--fg-body); }
+#ttx-msg-btn { margin-top: 30px; }
+
+/* --------------------------------------------------------------- subtitles */
+/* js/ui/subtitles.js moves the box to where the subtitle is (teletext: the rows drawn of the
+   page's 1200 x 900 px in the middle of the stage) and scales a DVB one to the stage. A subtitle
+   comes and goes at once. */
+#ov-subs { left: 0; top: 0; transform-origin: 0 0; }
+#ov-subs.is-on { transition: none; }
+#subs-page { display: block; }
+
+/* ------------------------------------------------------------- digit entry */
+#ov-digits {
+  right: var(--safe-x);
+  top: var(--safe-y);
+  min-width: 300px;
+  padding: 22px 34px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+#dg-text {
+  font-size: var(--fs-72);
+  font-weight: var(--fw-semi);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 4px;
+}
+#dg-name {
+  margin-top: 2px;
+  font-size: var(--fs-24);
+  color: var(--fg-soft);
+}
+
+/* ------------------------------------------------------------ sweep banner */
+#ov-sweep {
+  left: 470px;
+  top: var(--safe-y);
+  width: 980px;
+  padding: 22px 30px;
+  display: flex;
+  flex-direction: column;
+}
+#ov-sweep > * + * { margin-top: 10px; }
+#sw-title { font-size: var(--fs-24); font-weight: var(--fw-semi); }
+#sw-detail { font-size: var(--fs-20); color: var(--fg-soft); }
+
+/* ----------------------------------------------- dialogs: message, exit and reset */
+#ov-error,
+#ov-exit,
+#ov-reset {
+  left: 540px;
+  width: 840px;
+  padding: 40px 44px 36px;
+  display: flex;
+  flex-direction: column;
+}
+#ov-error { top: 300px; }
+#ov-exit { top: 350px; }
+#ov-reset { top: 310px; }
+#ov-reset:not(.has-action) .exit-btns,
+#reset-btn1:empty { display: none; }
+.err-head { display: flex; align-items: center; }
+.ico-warn {
+  width: 44px;
+  height: 44px;
+  margin-right: 18px;
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#err-title,
+.exit-title { font-size: var(--fs-34); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+#err-text,
+.exit-text {
+  margin-top: 16px;
+  font-size: var(--fs-24);
+  line-height: 1.45;
+  color: var(--fg-body);
+}
+/* technical detail line of the error, only with "Technische Infos" on (js/ui/status.js) */
+#err-detail {
+  display: none;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-21);
+  line-height: 1.35;
+  color: var(--fg-body);
+  overflow-wrap: break-word;
+}
+#ov-error.has-detail #err-detail { display: block; }
+.err-btns { display: none; margin-top: 28px; }
+#ov-error.has-action .err-btns { display: flex; }
+/* narrower than the exit question's: three of them fit in one line */
+.err-btns .btn { padding: 0 26px; white-space: nowrap; }
+#err-btn1:empty,
+#err-btn2:empty,
+#err-secs:empty,
+#err-hint:empty { display: none; }
+/* the seconds: a fixed width, so that a new number moves nothing beside it */
+#err-secs {
+  width: 56px;
+  margin-left: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#err-hint { margin-top: 28px; font-size: var(--fs-22); color: var(--fg-muted); }
+#ov-error.has-action #err-hint { margin-top: 20px; }
+.exit-btns { display: flex; margin-top: 30px; }
+.btn {
+  height: 64px;
+  padding: 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-semi);
+  color: var(--fg-white);
+  background: var(--tint-12);
+}
+.btn + .btn { margin-left: 16px; }
+.btn.is-sel { background: var(--focus-bg); color: var(--focus-fg); }
+
+/* ------------------------------------------------------------------- toast */
+#ov-toast {
+  left: 560px;
+  top: var(--safe-y);
+  width: 800px;
+  display: flex;
+  justify-content: center;
+}
+#toast-text {
+  background: rgba(30, 33, 41, 0.94);
+  box-shadow: var(--panel-edge), 0 16px 48px rgba(0, 0, 0, 0.45);
+  color: var(--fg);
+  border-radius: 26px;
+  padding: 14px 28px;
+  font-size: var(--fs-22);
+  font-weight: var(--fw-semi);
+  text-align: center;
+  line-height: 1.35;
+}

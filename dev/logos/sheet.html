@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>logo sheet</title>
+<link rel="stylesheet" href="../../css/app.css">
+<style>
+html, body { width: auto; height: auto; overflow: visible; margin: 0; background: #101217; color: #F5F5F7; font-family: Inter, sans-serif; }
+#head { padding: 18px 24px 6px; font-size: 20px; }
+#grid { display: flex; flex-wrap: wrap; padding: 6px 16px 24px; }
+.cell { width: 174px; margin: 8px; }
+.cell .badge { margin-bottom: 6px; }
+#grid.xl .cell { width: 336px; }
+.cell.on-focus { background: rgba(245, 245, 247, 0.96); border-radius: 12px; }
+.name { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note { font-size: 12px; color: rgba(235, 238, 245, 0.56); white-space: nowrap; overflow: hidden; }
+</style>
+</head>
+<body>
+<!-- Every sample channel as the app would show it: the tile the loader decides on, and the
+     figures behind the decision. Dev only; loads from a copy of the server's files. Serve with
+     tools/serve.sh.
+     Parameters: see sheet.js. -->
+<div id="head"></div>
+<div id="grid"></div>
+<script src="../../js/logo-names.js"></script>
+<script src="../../js/logos.js"></script>
+<script src="sheet.js"></script>
+</body>
+</html>

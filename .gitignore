@@ -1,0 +1,28 @@
+# downloaded toolchains
+.toolchain/
+
+# build output and packages
+build/
+dist/
+*.wgt
+
+# recordings of broadcasts used as test fixtures – never commit
+fixtures/*
+!fixtures/README.md
+
+# local device addresses
+tools/local.env
+
+# dependencies and compiler output
+node_modules/
+target/
+*.wasm
+
+# editor and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# agent worktrees and local Claude settings
+.claude/

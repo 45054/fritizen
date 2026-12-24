@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fritizen – Entwicklungsumgebung</title>
+<link rel="stylesheet" href="harness.css">
+</head>
+<body>
+<!-- Dev harness: the app (../index.html, mock engine) in a TV-sized frame with an on-screen remote
+     and scenario buttons, like the outer page of the design mockup.
+     Serve with tools/serve.sh (the iframe must be same-origin). Parameters: see harness.js. -->
+<header class="head">
+  <div>
+    <h1>Fritizen · Entwicklungsumgebung</h1>
+    <p>Die App (index.html) läuft gegen die Mock-Engine. Bedienung über die Fernbedienung rechts oder per Tastatur; die Tasten gehen auch ohne Klick ins Bild an die App. Maushalten auf CH oder Pfeiltasten blättert wie eine echte Fernbedienung (Loslassen schaltet).</p>
+  </div>
+  <div class="head-note">Nur für Entwickler · nicht im Paket</div>
+</header>
+
+<main class="main">
+  <section class="left">
+    <div class="tv-box" id="tv-box">
+      <div class="bezel" id="bezel">
+        <div class="scaler" id="scaler">
+          <iframe id="app" src="../index.html" width="1920" height="1080" scrolling="no" title="Fritizen"></iframe>
+        </div>
+      </div>
+    </div>
+    <div class="state" id="state" aria-live="off">
+      <span class="state-item"><b>Phase</b> <span id="st-phase">–</span></span>
+      <span class="state-item"><b>Sender</b> <span id="st-tuned">–</span></span>
+      <span class="state-item"><b>Overlay</b> <span id="st-overlay">–</span></span>
+      <span class="state-item"><b>Zap</b> <span id="st-zap">–</span></span>
+      <span class="state-item"><b>Fehler</b> <span id="st-error">–</span></span>
+      <span class="state-item"><b>Verluste</b> <span id="st-loss">–</span></span>
+    </div>
+  </section>
+
+  <aside class="remote" id="remote">
+    <div class="remote-title">FERNBEDIENUNG</div>
+    <div class="grid3">
+      <button class="rbtn pill" data-key="info">INFO</button>
+      <button class="rbtn pill" data-key="guide">GUIDE</button>
+      <button class="rbtn pill" data-key="list">LISTE</button>
+    </div>
+    <div class="dpad">
+      <button class="rbtn arrow" data-key="up" aria-label="Hoch" style="grid-column:2;grid-row:1;width:64px;height:60px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="rbtn arrow" data-key="left" aria-label="Links" style="grid-column:1;grid-row:2;width:60px;height:64px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="rbtn ok" data-key="ok">OK</button>
+      <button class="rbtn arrow" data-key="right" aria-label="Rechts" style="grid-column:3;grid-row:2;width:60px;height:64px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="rbtn arrow" data-key="down" aria-label="Runter" style="grid-column:2;grid-row:3;width:64px;height:60px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="grid2">
+      <button class="rbtn pill" data-key="back">ZURÜCK</button>
+      <button class="rbtn pill" data-key="prech">PRE-CH</button>
+      <button class="rbtn chbtn" data-key="chup">CH +</button>
+      <button class="rbtn chbtn" data-key="chdown">CH −</button>
+    </div>
+    <div class="grid4">
+      <div class="colour"><button class="rbtn" data-key="red" aria-label="Rot" style="background:#E5484D"></button><span>Favorit</span></div>
+      <div class="colour"><button class="rbtn" data-key="green" aria-label="Grün" style="background:#30A46C"></button><span>Audio</span></div>
+      <div class="colour"><button class="rbtn" data-key="yellow" aria-label="Gelb" style="background:#F5C518"></button><span>UT</span></div>
+      <div class="colour"><button class="rbtn" data-key="blue" aria-label="Blau" style="background:#3E7BFA"></button><span>Setup</span></div>
+    </div>
+    <div class="grid3 digits">
+      <button class="rbtn num" data-key="d1">1</button>
+      <button class="rbtn num" data-key="d2">2</button>
+      <button class="rbtn num" data-key="d3">3</button>
+      <button class="rbtn num" data-key="d4">4</button>
+      <button class="rbtn num" data-key="d5">5</button>
+      <button class="rbtn num" data-key="d6">6</button>
+      <button class="rbtn num" data-key="d7">7</button>
+      <button class="rbtn num" data-key="d8">8</button>
+      <button class="rbtn num" data-key="d9">9</button>
+      <div></div>
+      <button class="rbtn num" data-key="d0">0</button>
+      <div></div>
+    </div>
+    <div class="remote-hint">Tastatur: Pfeile · Enter = OK · Esc = Zurück · Bild↑/Bild↓ oder +/− = CH (gedrückt halten blättert, Loslassen schaltet) · 0–9 · I Info · E Guide · L Liste · P letzter Sender · R G Y B Farbtasten</div>
+  </aside>
+</main>
+
+<footer class="scenarios">
+  <div class="scenarios-label">Szenarien simulieren:</div>
+  <button class="sbtn" data-scenario="busy">Tuner belegt (503)</button>
+  <button class="sbtn" data-scenario="nodata">Keine Daten mehr</button>
+  <button class="sbtn" data-scenario="gone">Box weg / wieder da</button>
+  <button class="sbtn" data-scenario="net">Netzwerk getrennt</button>
+  <button class="sbtn" data-scenario="list">Login-Seite statt Kanalliste</button>
+  <button class="sbtn" data-scenario="enc">Verschlüsselter Sender</button>
+  <button class="sbtn" data-scenario="loss">Paketverluste (WLAN)</button>
+  <button class="sbtn reset" id="reset">Zurücksetzen</button>
+  <div class="scenarios-note" id="note">Zurücksetzen lädt die App neu</div>
+</footer>
+
+<pre id="selftest" hidden></pre>
+<script src="harness.js"></script>
+</body>
+</html>

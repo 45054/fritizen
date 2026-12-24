@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  One package, two applications: the page Fritizen01.Fritizen and the relay service
+  Fritizen01.Relay (service/main.js, docs/service-interface.md). The page
+  starts the service with tizen.application.launchAppControl (privilege application.launch);
+  the service has no on-boot or auto-restart attributes. Public-level privileges only, and only
+  those in use: internet (the box, the service, the logos), application.launch (the service),
+  tv.inputdevice (the remote's keys), network.public (is the network up).
+  access origin="*": the box's lists are read by the page, the box sends no CORS headers and
+  its address is any address of the home network, which this element cannot name; what the
+  page may ask is narrowed by the Content-Security-Policy in index.html instead.
+  web.service is declared although the TV reports the feature as false (docs/samsung-tizen.md §6).
+-->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://github.com/45054/fritizen" version="1.0.0" viewmodes="maximized">
+  <tizen:application id="Fritizen01.Fritizen" package="Fritizen01" required_version="6.0"/>
+  <content src="index.html"/>
+  <name>Fritizen</name>
+  <icon src="icon.png"/>
+  <access origin="*" subdomains="true"/>
+  <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+  <feature name="http://tizen.org/feature/web.service"/>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
+  <tizen:service id="Fritizen01.Relay">
+    <tizen:content src="service/main.js"/>
+    <tizen:name>FritizenRelay</tizen:name>
+    <tizen:description>Fritizen relay: RTSP/RTP from the FRITZ!Box to HTTP on 127.0.0.1:8791</tizen:description>
+  </tizen:service>
+  <tizen:setting screen-orientation="landscape" context-menu="disable"
+                 background-support="disable" encryption="disable"
+                 install-location="auto" hwkey-event="enable"/>
+  <tizen:metadata key="http://samsung.com/tv/metadata/devel.api.version" value="6.0"/>
+</widget>

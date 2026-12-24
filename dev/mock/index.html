@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fritizen – Muster: Radiotext</title>
+<style>
+html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+#scaler { width: 1920px; height: 1080px; transform-origin: 0 0; }
+iframe { display: block; border: 0; width: 1920px; height: 1080px; }
+#drive-report { display: none; }
+</style>
+</head>
+<body>
+<!-- Mockup of the radio text: the real index.html (mock engine) with a layer of its own on top.
+     Serve with tools/serve.sh (the iframe must be same-origin). What it changes, and its
+     parameters: mock.js and boot.js.
+     Dev only, not packaged. -->
+<div id="scaler"><iframe id="app" src="../../index.html" width="1920" height="1080" scrolling="no" title="Fritizen"></iframe></div>
+<pre id="drive-report"></pre>
+<script src="boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fritizen – Teletext (Prototyp)</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<!-- The app's teletext decoder, viewer and drawing (js/teletext/) on the PC: a recording of a channel (or of its teletext PID) is played into the
+     decoder as the box would send it, and the page is browsed with the six base keys.
+     Serve with tools/serve.sh; parameters and keys: page.js. Not in the package. -->
+<div id="stage">
+  <div id="picture"></div>
+  <div id="ttx">
+    <canvas id="ttx-page" width="1224" height="924"></canvas>
+    <div id="ttx-bar">
+      <div class="ttx-item is-off" id="ttx-tprev"><span id="ttx-tprev-no"></span></div>
+      <div class="ttx-item" id="ttx-prev"><svg class="chev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="ttx-prev-no"></span></div>
+      <div class="ttx-item" id="ttx-next"><span id="ttx-next-no"></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+      <div class="ttx-item is-off" id="ttx-tnext"><span id="ttx-tnext-no"></span></div>
+      <div class="ttx-item" id="ttx-sub"><span class="ttx-label">Unterseite</span><span id="ttx-sub-no"></span></div>
+      <div class="ttx-item" id="ttx-index"><span class="ttx-label">Index</span><span id="ttx-index-no"></span></div>
+      <div class="ttx-item is-off" id="ttx-toc">Übersicht</div>
+      <div class="ttx-item" id="ttx-number"><span class="ttx-label">Seite</span><span class="ttx-digits"><span id="ttx-d0"></span><span id="ttx-d1"></span><span id="ttx-d2"></span></span></div>
+      <div id="ttx-hint"></div>
+    </div>
+  </div>
+  <div id="ttx-note"></div>
+</div>
+<script src="../../js/teletext/top.js"></script>
+<script src="../../js/teletext/ttx.js"></script>
+<script src="../../js/teletext/draw.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

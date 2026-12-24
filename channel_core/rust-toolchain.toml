@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The Rust release the packages are built with. rustup installs and uses exactly this one.
+# A cargo without rustup (a distribution's package) ignores this file: channel_core/build.sh
+# then compares the version and says so when it differs (TOOLCHAIN_STRICT=1 makes that an
+# error). Another release builds a module that works the same but is not the same file.
+[toolchain]
+channel = "1.100.1"
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

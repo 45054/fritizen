@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Mockup layer (dev/mock/index.html): the radio text, drawn with the app's own tokens
+   (css/app.css). Loaded into the app's document by dev/mock/boot.js. Dev only, not packaged. */
+
+/* stands in for the TV picture, which the mock engine does not have */
+#mk-scene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  background: #000 linear-gradient(135deg, #27405a 0%, #5b4a6b 45%, #a8704e 100%) center / cover no-repeat;
+}
+#video.is-off + #mk-scene { visibility: hidden; }
+
+/* ------------------------------------------------------------- radio text */
+/* What the station sends with the sound: a title and its artist (RadioText Plus), or one line. */
+#mk-rt {
+  position: relative;
+  display: none;
+  margin-top: 40px;
+  margin-bottom: 96px;
+  max-width: 1300px;
+  text-align: center;
+}
+#ov-radio.mk-has-rt #mk-rt { display: block; }
+#ov-radio.mk-has-rt #radio-line { margin-bottom: 0; }
+#mk-rt-title {
+  font-size: var(--fs-36);
+  font-weight: var(--fw-semi);
+  letter-spacing: -0.01em;
+}
+#mk-rt-sub {
+  margin-top: 8px;
+  font-size: var(--fs-26);
+  color: var(--fg-soft);
+}
+#mk-rt-title:empty,
+#mk-rt-sub:empty { display: none; }
+#mk-rt.is-plain #mk-rt-sub { margin-top: 0; }

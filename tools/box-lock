@@ -1,0 +1,10 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# usage: tools/box-lock <command...>
+# Runs the command under an exclusive lock (only one process at a time may tune the
+# FRITZ!Box) and kills it after $BOX_LOCK_MAX seconds (default 45).
+if [ $# -eq 0 ]; then
+  echo "usage: tools/box-lock <command...>" >&2
+  exit 2
+fi
+exec flock /tmp/fritizen-box.lock timeout --kill-after=2 "${BOX_LOCK_MAX:-45}" "$@"

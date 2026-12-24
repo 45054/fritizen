@@ -1,0 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* fade=0 of dev/mock/index.html: no transitions and animations, so that a picture never
+   catches a panel half-way. A file, because the app's page allows no inline styles. */
+*, *::before, *::after { transition: none !important; animation: none !important; }

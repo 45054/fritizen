@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fritizen Probe 2</title>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; background: #0A0C10; color: #F2F2F2; font-family: sans-serif; }
+  #box { position: absolute; left: 96px; top: 54px; right: 96px; }
+  h1 { font-size: 44px; margin: 0 0 16px; }
+  #st { font-size: 30px; color: #9AA0A6; }
+</style>
+</head>
+<body>
+<div id="box"><h1>Fritizen Probe 2 – WASM Player</h1><div id="st">Prüfe Track-Konfigurationen …</div></div>
+<script>
+(function () {
+  'use strict';
+  var REPORT_URL = '@REPORT_URL@';    // filled in by spike/build-probe.sh
+  var R = { errors: [], log: [] };
+  var T = window.tizentvwasm;
+  function errStr(e) { return e ? (e.name + ': ' + e.message) : String(e); }
+  function safe(name, fn) { try { R[name] = fn(); } catch (e) { R.errors.push(name + ' -> ' + errStr(e)); } }
+
+  safe('availableApis', function () {
+    return Array.prototype.map.call(T.availableApis, function (a) {
+      return { name: a.name, version: a.version, apiLevels: a.apiLevels ? Array.prototype.slice.call(a.apiLevels) : null, features: a.features ? Array.prototype.slice.call(a.features) : null, keys: (function () { var k = []; for (var n in a) k.push(n); return k; })() };
+    });
+  });
+
+  var EMT = T.ElementaryMediaTrack;
+  var LAT = 'latency-mode-normal', REN = 'rendering-mode-media-element';
+  function call(fn) { try { var v = fn(); return String(v); } catch (e) { return 'THROW ' + errStr(e); } }
+
+  var videoMimes = [
+    ['h264 High 720p50', 'video/mp4; codecs="avc1.640020"', 1280, 720, 50, 1],
+    ['h264 High 1080i25', 'video/mp4; codecs="avc1.640028"', 1920, 1080, 25, 1],
+    ['h264 Main 576i25', 'video/mp4; codecs="avc1.4d401e"', 720, 576, 25, 1],
+    ['hevc Main', 'video/mp4; codecs="hvc1.1.6.L120.90"', 1920, 1080, 50, 1],
+    ['mpeg2 mp4v.61', 'video/mp4; codecs="mp4v.61"', 720, 576, 25, 1],
+    ['mpeg2 mp4v.60', 'video/mp4; codecs="mp4v.60"', 720, 576, 25, 1],
+    ['mpeg2 mp4v.65', 'video/mp4; codecs="mp4v.65"', 720, 576, 25, 1],
+    ['mpeg2 video/mpeg', 'video/mpeg', 720, 576, 25, 1],
+    ['mpeg2 video/mpeg mpeg2', 'video/mpeg; codecs="mpeg2"', 720, 576, 25, 1],
+    ['mpeg2 video/mpeg mpeg2video', 'video/mpeg; codecs="mpeg2video"', 720, 576, 25, 1],
+    ['mpeg2 video/mpeg2', 'video/mpeg2', 720, 576, 25, 1],
+    ['mpeg2 video/mp2t mp2v', 'video/mp2t; codecs="mp2v"', 720, 576, 25, 1],
+    ['mpeg2 video/mp4 mpeg2', 'video/mp4; codecs="mpeg2"', 720, 576, 25, 1],
+    ['mpeg2 video/mp4 mp2v', 'video/mp4; codecs="mp2v"', 720, 576, 25, 1],
+    ['mpeg1 mp4v.6A', 'video/mp4; codecs="mp4v.6A"', 720, 576, 25, 1],
+    ['mpeg4 part2', 'video/mp4; codecs="mp4v.20.9"', 720, 576, 25, 1],
+    ['vp9', 'video/webm; codecs="vp9"', 1920, 1080, 50, 1],
+    ['av1', 'video/mp4; codecs="av01.0.08M.08"', 1920, 1080, 50, 1],
+    ['bogus', 'video/x-bogus; codecs="nope"', 720, 576, 25, 1]
+  ];
+  R.video = {};
+  videoMimes.forEach(function (v) {
+    var row = {};
+    ['hardware', 'hardware-with-fallback', 'software'].forEach(function (dm) {
+      row[dm] = call(function () { return EMT.ValidateVideoConfig({ mimeType: v[1], extradata: new Uint8Array(0), decodingMode: dm, width: v[2], height: v[3], framerateNum: v[4], framerateDen: v[5] }, LAT, REN); });
+    });
+    row.noDecodingMode = call(function () { return EMT.ValidateVideoConfig({ mimeType: v[1], extradata: new Uint8Array(0), width: v[2], height: v[3], framerateNum: v[4], framerateDen: v[5] }, LAT, REN); });
+    row.lowLatency = call(function () { return EMT.ValidateVideoConfig({ mimeType: v[1], extradata: new Uint8Array(0), width: v[2], height: v[3], framerateNum: v[4], framerateDen: v[5] }, 'latency-mode-low', REN); });
+    R.video[v[0] + '  [' + v[1] + ']'] = row;
+  });
+
+  var audioMimes = [
+    ['aac-lc', 'audio/mp4; codecs="mp4a.40.2"'],
+    ['he-aac', 'audio/mp4; codecs="mp4a.40.5"'],
+    ['aac mpeg2 mp4a.67', 'audio/mp4; codecs="mp4a.67"'],
+    ['aac audio/aac', 'audio/aac'],
+    ['ac3 ac-3', 'audio/mp4; codecs="ac-3"'],
+    ['ac3 mp4a.a5', 'audio/mp4; codecs="mp4a.a5"'],
+    ['eac3 ec-3', 'audio/mp4; codecs="ec-3"'],
+    ['eac3 mp4a.a6', 'audio/mp4; codecs="mp4a.a6"'],
+    ['mpeg1 audio mp4a.6B', 'audio/mp4; codecs="mp4a.6B"'],
+    ['mpeg2 audio mp4a.69', 'audio/mp4; codecs="mp4a.69"'],
+    ['mp3 mp4a.40.34', 'audio/mp4; codecs="mp4a.40.34"'],
+    ['mp2 mp4a.40.33', 'audio/mp4; codecs="mp4a.40.33"'],
+    ['audio/mpeg', 'audio/mpeg'],
+    ['audio/mpeg mp3', 'audio/mpeg; codecs="mp3"'],
+    ['audio/mpeg mp2', 'audio/mpeg; codecs="mp2"'],
+    ['audio/mp4 mp3', 'audio/mp4; codecs="mp3"'],
+    ['audio/mp4 mp2', 'audio/mp4; codecs="mp2"'],
+    ['audio/mp2', 'audio/mp2'],
+    ['opus', 'audio/webm; codecs="opus"'],
+    ['vorbis', 'audio/webm; codecs="vorbis"'],
+    ['flac', 'audio/mp4; codecs="flac"'],
+    ['pcm webm', 'audio/webm; codecs="pcm"'],
+    ['pcm mp4', 'audio/mp4; codecs="pcm"'],
+    ['pcm wav', 'audio/wav; codecs="1"'],
+    ['bogus', 'audio/x-bogus; codecs="nope"']
+  ];
+  R.audio = {};
+  audioMimes.forEach(function (a) {
+    var row = {};
+    [['hw/PlanarF32', 'hardware', 'SampleFormatPlanarF32'], ['hw/S16', 'hardware', 'SampleFormatS16'], ['sw/PlanarF32', 'software', 'SampleFormatPlanarF32'], ['sw/S16', 'software', 'SampleFormatS16'], ['hw/Ac3', 'hardware', 'SampleFormatAc3'], ['hw/Eac3', 'hardware', 'SampleFormatEac3']].forEach(function (c) {
+      row[c[0]] = call(function () { return EMT.ValidateAudioConfig({ mimeType: a[1], extradata: new Uint8Array(0), decodingMode: c[1], sampleFormat: c[2], channelLayout: 'ChannelLayoutStereo', samplesPerSecond: 48000 }); });
+    });
+    row['hw/5.1'] = call(function () { return EMT.ValidateAudioConfig({ mimeType: a[1], extradata: new Uint8Array(0), sampleFormat: 'SampleFormatPlanarF32', channelLayout: 'ChannelLayout5_1', samplesPerSecond: 48000 }); });
+    R.audio[a[0] + '  [' + a[1] + ']'] = row;
+  });
+  var pending = [];
+
+  var st = document.getElementById('st');
+  function send() {
+    st.textContent = 'Sende Ergebnis …';
+    var x = new XMLHttpRequest();
+    x.open('POST', REPORT_URL, true);
+    x.setRequestHeader('Content-Type', 'text/plain');
+    x.timeout = 8000;
+    function bye(ok) {
+      st.textContent = ok ? 'Ergebnis gesendet. Die App beendet sich gleich selbst.' : 'Senden fehlgeschlagen. Zurück-Taste beendet die App.';
+      if (ok) setTimeout(function () { try { tizen.application.getCurrentApplication().exit(); } catch (e) {} }, 2500);
+    }
+    x.onload = function () { bye(true); }; x.onerror = function () { bye(false); }; x.ontimeout = function () { bye(false); };
+    var body;
+    try { body = JSON.stringify(R); } catch (e) { body = JSON.stringify({ errors: ['stringify ' + errStr(e)] }); }
+    x.send(body);
+  }
+  var sent = false;
+  function once() { if (!sent) { sent = true; send(); } }
+  if (pending.length && window.Promise) { Promise.all(pending).then(once, once); setTimeout(once, 5000); } else once();
+
+  document.addEventListener('keydown', function (e) {
+    if (e.keyCode === 10009) { try { tizen.application.getCurrentApplication().exit(); } catch (x) {} }
+  });
+})();
+</script>
+</body>
+</html>

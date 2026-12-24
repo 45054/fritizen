@@ -1,0 +1,54 @@
+# Changelog
+
+What changed in Fritizen from version to version, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the version numbers
+[Semantic Versioning](https://semver.org/).
+
+Every version is checked on one TV (Samsung The Frame 2022, Tizen 6.5, on Wi-Fi) and one
+FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
+[docs/known-issues.md](docs/known-issues.md).
+
+## [1.0.0] - 2026-12-24
+
+The first public version.
+
+### Playing
+
+- Live TV and radio of a FRITZ!Box Cable (DVB-C) on a Samsung Tizen TV. Encrypted channels
+  cannot be played and are named as such.
+- The app finds the box at its factory address or looks for it in the home network; another
+  IPv4 address can be entered.
+- After a break of the stream the app tries again by itself: the messages "Kein Empfang",
+  "Alle Empfänger der FRITZ!Box belegt" and "FRITZ!Box nicht erreichbar" count down to a new
+  attempt.
+- Choice of the sound track and of the picture format; a buffer setting for channels with
+  short holds.
+
+### Channels and programme
+
+- Channel list for TV and radio as the box has it, or in the order of the cable network's
+  channel numbers; favourites with an editor; a channel by its number; the previous channel.
+- Infobar with the running and the next programme and its marks (subtitles, audio
+  description, 5.1 sound, genre, age rating); a programme guide. Programme data is kept
+  across starts and can be loaded for all channels.
+- Channel logos, loaded from the box maker's server; they can be switched off.
+
+### Text
+
+- Teletext (level 1.5) as a screen of its own, with the topics of the TOP tables where a
+  channel sends them.
+- Subtitles over the picture: DVB subtitles and teletext subtitles.
+- On radio stations the text the station sends, with title and artist where it marks them.
+
+### The app
+
+- Every function with ▲ ▼ ◄ ► OK and Back of Samsung's Smart Remote; the colour keys, digits,
+  INFO and the guide key are shortcuts. A key help in the app, and
+  [docs/tasten.md](docs/tasten.md).
+- Settings, favourites and the last channel are kept on the TV; "Zurücksetzen" brings the
+  app back to its delivery state.
+- A page of technical information for the channel that plays, and "Über Fritizen" with the
+  licences and what leaves the home network.
+
+Package: `fritizen-1.0.0.wgt`, SHA-256
+`d8eb5b68d3d787ead71577512855d25df1d974b5c5889c3d26f434ff43efa896`.

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  U9 key test package (dev only). Same application id and name as the app, so installing it
+  replaces Fritizen on the TV and the next normal install replaces it again; no relay service,
+  no box access. tv.inputdevice for the key registration, internet for the report to the dev PC.
+-->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://github.com/45054/fritizen" version="0.1.0" viewmodes="maximized">
+  <tizen:application id="Fritizen01.Fritizen" package="Fritizen01" required_version="6.0"/>
+  <content src="index.html"/>
+  <name>Fritizen</name>
+  <icon src="icon.png"/>
+  <access origin="*" subdomains="true"/>
+  <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/application.info"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:setting screen-orientation="landscape" context-menu="disable"
+                 background-support="disable" encryption="disable"
+                 install-location="auto" hwkey-event="enable"/>
+  <tizen:metadata key="http://samsung.com/tv/metadata/devel.api.version" value="6.0"/>
+</widget>

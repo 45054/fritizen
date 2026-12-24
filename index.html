@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- What the page may load and ask (docs/security.md): its own files; the relay service; the
+     FRITZ!Box (any address, port 80: the lists); the logos' server. No script from elsewhere
+     and none written into the page; 'unsafe-eval' because Chromium 85 compiles WebAssembly
+     only with it. Test pages that add scripts of their own take this line out. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-eval'; worker-src 'self' file:; connect-src 'self' file: http://127.0.0.1:8791 http://* https://tv.avm.de; img-src 'self' file: blob:; style-src 'self' file:; font-src 'self' file:; object-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1">
+<title>Fritizen</title>
+<!-- boot.css: the black stage, so that it paints before app.css arrives -->
+<link rel="stylesheet" href="css/boot.css">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!-- The real engine's AVPlay (js/engine/avplayer.js) draws on the TV's video plane through this
+     object; #stage covers it, and is transparent only while a TV channel plays
+     with the real engine (html.is-plane, css/app.css). -->
+<object id="av-player" type="application/avplayer"></object>
+<!-- DOM contract: docs/ui-dom.md. Every overlay exists once, hidden; adding class "is-on" shows it. -->
+<svg width="0" height="0" class="svg-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4L2.8 9.5l6.4-.9z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-chev-u" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <!-- menu icons, 28 px, drawn for this app -->
+    <symbol id="m-epg" viewBox="0 0 28 28"><rect x="4" y="6" width="20" height="17" rx="3"/><path d="M4 11.5h20M9.5 4v4M18.5 4v4M9 16h5M9 19.5h9"/></symbol>
+    <symbol id="m-list" viewBox="0 0 28 28"><path d="M10 8h13M10 14h13M10 20h13"/><path d="M5 8h.01M5 14h.01M5 20h.01" stroke-width="2.8"/></symbol>
+    <symbol id="m-favlist" viewBox="0 0 28 28"><path d="M14 4.2l3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z"/></symbol>
+    <symbol id="m-favedit" viewBox="0 0 28 28"><path d="M6 22l1.2-5.2L18.6 5.4a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L11.2 20.8z"/><path d="M16.4 7.6l4 4"/></symbol>
+    <symbol id="m-pick" viewBox="0 0 28 28"><path d="M11 5l-2 18M19 5l-2 18M5.5 10.5h18M4.5 17.5h18"/></symbol>
+    <symbol id="m-chan" viewBox="0 0 28 28"><path d="M5 11v6h4l5 4.5v-15L9 11z"/><path d="M18 10.5a5 5 0 0 1 0 7M21 7.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="m-settings" viewBox="0 0 28 28"><path d="M5 9h9M19 9h4M5 19h4M14 19h9"/><circle cx="16.5" cy="9" r="2.5"/><circle cx="11.5" cy="19" r="2.5"/></symbol>
+    <symbol id="m-sweep" viewBox="0 0 28 28"><path d="M22.5 14a8.5 8.5 0 1 1-2.700-6.200"/><path d="M22.500 5v4.500H18"/><path d="M14 10v4.500l3 2"/></symbol>
+    <symbol id="m-diag" viewBox="0 0 28 28"><path d="M4 15h4.5l2.5-7 4 13 3-9 1.5 3H24"/></symbol>
+    <symbol id="m-help" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10"/><path d="M11 11.200a3 3 0 1 1 4.600 2.600c-1 .7-1.600 1.300-1.600 2.5M14 19.800h.01"/></symbol>
+    <symbol id="m-exit" viewBox="0 0 28 28"><path d="M14 4.5v9"/><path d="M8.300 8.200a8.5 8.5 0 1 0 11.400 0"/></symbol>
+    <symbol id="t-l" viewBox="0 0 12 12"><path d="M11 1L1 6l10 5z"/></symbol>
+    <symbol id="t-r" viewBox="0 0 12 12"><path d="M1 1l10 5-10 5z"/></symbol>
+    <symbol id="t-u" viewBox="0 0 12 12"><path d="M1 11l5-10 5 10z"/></symbol>
+    <symbol id="t-d" viewBox="0 0 12 12"><path d="M1 1l5 10 5-10z"/></symbol>
+  </defs>
+</svg>
+<div id="stage">
+
+<video id="video" muted playsinline></video>
+
+<!-- subtitles: what the chosen teletext page or DVB stream shows (a canvas, sized to it while one
+     shows) -->
+<div id="ov-subs" class="ov"><canvas id="subs-page" width="0" height="0"></canvas></div>
+
+<!-- radio screen -->
+<div id="ov-radio" class="ov ov-full">
+  <div id="radio-glow"></div>
+  <div id="radio-badge" class="badge badge-xl"></div>
+  <div id="radio-name"></div>
+  <div id="radio-line"></div>
+  <div id="radio-text">
+    <div id="radio-text-title"></div>
+    <div id="radio-text-line"></div>
+  </div>
+</div>
+
+<!-- playback paused (reading the programme data) -->
+<div id="ov-paused" class="ov ov-full">
+  <div class="paused-box">
+    <div class="paused-title">Programmdaten werden geladen</div>
+    <div class="paused-text">Die FRITZ!Box liefert einem Gerät nur einen Sender gleichzeitig, deshalb pausiert die Wiedergabe so lange. Zurück bricht ab – was schon gelesen ist, bleibt erhalten.</div>
+  </div>
+</div>
+
+<!-- technical information page: 26 rows, label (static) and value (id diag-v0 … diag-v25); the
+     five about the teletext (.td-ttx) show once it was opened -->
+<div id="ov-diag" class="ov panel">
+  <div class="td-title">Technische Infos</div>
+  <div class="td-row"><span class="td-label">Sender</span><span class="td-val" id="diag-v0"></span></div>
+  <div class="td-row"><span class="td-label">Multiplex</span><span class="td-val" id="diag-v1"></span></div>
+  <div class="td-row"><span class="td-label">Video</span><span class="td-val" id="diag-v2"></span></div>
+  <div class="td-row"><span class="td-label">Audio</span><span class="td-val" id="diag-v3"></span></div>
+  <div class="td-row"><span class="td-label">Programmdaten</span><span class="td-val" id="diag-v4"></span></div>
+  <div class="td-row td-gap"><span class="td-label">Signal</span><span class="td-val" id="diag-v5"></span></div>
+  <div class="td-row"><span class="td-label">Datenrate</span><span class="td-val" id="diag-v6"></span></div>
+  <div class="td-row"><span class="td-label">Paketverlust</span><span class="td-val" id="diag-v7"></span></div>
+  <div class="td-row"><span class="td-label">Übertragungsfehler</span><span class="td-val" id="diag-v8"></span></div>
+  <div class="td-row"><span class="td-label">Pausen der Lieferung</span><span class="td-val" id="diag-v9"></span></div>
+  <div class="td-row td-gap"><span class="td-label">Aussetzer der Wiedergabe</span><span class="td-val" id="diag-v10"></span></div>
+  <div class="td-row"><span class="td-label">Puffer</span><span class="td-val" id="diag-v11"></span></div>
+  <div class="td-row"><span class="td-label">Umschaltzeit</span><span class="td-val" id="diag-v12"></span></div>
+  <div class="td-row"><span class="td-label">Umschaltverfahren</span><span class="td-val" id="diag-v13"></span></div>
+  <div class="td-row td-gap"><span class="td-label">Dienst</span><span class="td-val" id="diag-v14"></span></div>
+  <div class="td-row"><span class="td-label">Prozessorlast (Dienst)</span><span class="td-val" id="diag-v15"></span></div>
+  <div class="td-row"><span class="td-label">Prozessorlast (Fernseher)</span><span class="td-val" id="diag-v16"></span></div>
+  <div class="td-row"><span class="td-label">Freier Speicher</span><span class="td-val" id="diag-v17"></span></div>
+  <div class="td-row"><span class="td-label">Senderlogos</span><span class="td-val" id="diag-v20"></span></div>
+  <div class="td-row"><span class="td-label">App</span><span class="td-val" id="diag-v18"></span></div>
+  <div class="td-row td-msg"><span class="td-label">Meldung</span><span class="td-val" id="diag-v19"></span></div>
+  <div class="td-row td-ttx td-gap"><span class="td-label">Teletext</span><span class="td-val" id="diag-v21"></span></div>
+  <div class="td-row td-ttx"><span class="td-label">Teletext: erste Seiten</span><span class="td-val" id="diag-v22"></span></div>
+  <div class="td-row td-ttx"><span class="td-label">Teletext: Aufbereitung</span><span class="td-val" id="diag-v23"></span></div>
+  <div class="td-row td-ttx"><span class="td-label">Teletext: Seite zeichnen</span><span class="td-val" id="diag-v24"></span></div>
+  <div class="td-row td-ttx"><span class="td-label">Teletext: Zeilen zeichnen</span><span class="td-val" id="diag-v25"></span></div>
+</div>
+
+<!-- channel list and favourites editor: 11 rows of 76 px, focus bar moved with translateY(n * 76px) -->
+<div id="ov-list" class="ov panel">
+  <div class="list-head">
+    <div id="list-title"><div class="list-title-main">Favoriten bearbeiten</div><div class="list-title-hint">OK setzt oder entfernt den Stern</div></div>
+    <svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg>
+    <div class="list-tabs"><div class="list-tab" id="list-tab-0"></div><div class="list-tab" id="list-tab-1"></div><div class="list-tab" id="list-tab-2"></div><div class="list-tab" id="list-tab-3"></div></div>
+    <svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg>
+    <div id="list-info"></div>
+  </div>
+  <div id="list-rows">
+    <div id="list-focus" class="focus-bar"></div>
+    <div class="list-row" id="list-row-0"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div class="list-row" id="list-row-1"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div class="list-row" id="list-row-2"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div class="list-row" id="list-row-3"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div class="list-row" id="list-row-4"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div class="list-row" id="list-row-5"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div class="list-row" id="list-row-6"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div class="list-row" id="list-row-7"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div class="list-row" id="list-row-8"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div class="list-row" id="list-row-9"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div class="list-row" id="list-row-10"><span class="list-num"></span><span class="badge badge-sm"></span><div class="list-main"><div class="list-name"></div><div class="list-now"></div><div class="list-prog"><div class="fill"></div></div></div><svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ico ico-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico ico-star" aria-hidden="true"><use href="#i-star"/></svg></div>
+    <div id="list-empty"><div id="list-empty-text"></div><div id="list-empty-btn" class="btn is-sel">Favoriten auswählen</div></div>
+  </div>
+</div>
+
+<!-- programme guide: the list switch, 11 channel rows of 76 px, 8 programme rows of 66 px -->
+<div id="ov-epg" class="ov panel">
+  <div class="epg-head">
+    <div class="epg-title">Programmübersicht</div>
+    <svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg>
+    <div class="list-tabs"><div class="list-tab" id="epg-tab-0"></div><div class="list-tab" id="epg-tab-1"></div><div class="list-tab" id="epg-tab-2"></div><div class="list-tab" id="epg-tab-3"></div></div>
+    <div class="spacer"></div>
+    <div id="epg-sweep"><span id="epg-sweep-text"></span><div class="track track-sm"><div id="epg-sweep-fill" class="fill"></div></div></div>
+    <div id="epg-clock"></div>
+  </div>
+  <div class="epg-body">
+    <div class="epg-chans">
+      <div id="epg-chan-rows">
+        <div id="epg-chan-focus" class="focus-bar"></div>
+        <div class="gc-row" id="gc-row-0"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+      <div class="gc-row" id="gc-row-1"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+      <div class="gc-row" id="gc-row-2"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+      <div class="gc-row" id="gc-row-3"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+      <div class="gc-row" id="gc-row-4"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+      <div class="gc-row" id="gc-row-5"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+      <div class="gc-row" id="gc-row-6"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+      <div class="gc-row" id="gc-row-7"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+      <div class="gc-row" id="gc-row-8"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+      <div class="gc-row" id="gc-row-9"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+      <div class="gc-row" id="gc-row-10"><span class="gc-num"></span><span class="badge badge-sm"></span><div class="gc-main"><div class="gc-name"></div><div class="gc-status"></div></div></div>
+        <div id="epg-empty"></div>
+      </div>
+    </div>
+    <div class="epg-pane">
+      <div id="epg-progs">
+        <div id="epg-prog-focus" class="focus-bar"></div>
+        <div class="gp-row" id="gp-row-0"><span class="gp-time"></span><span class="gp-title"></span><span class="gp-live">Jetzt</span></div>
+      <div class="gp-row" id="gp-row-1"><span class="gp-time"></span><span class="gp-title"></span><span class="gp-live">Jetzt</span></div>
+      <div class="gp-row" id="gp-row-2"><span class="gp-time"></span><span class="gp-title"></span><span class="gp-live">Jetzt</span></div>
+      <div class="gp-row" id="gp-row-3"><span class="gp-time"></span><span class="gp-title"></span><span class="gp-live">Jetzt</span></div>
+      <div class="gp-row" id="gp-row-4"><span class="gp-time"></span><span class="gp-title"></span><span class="gp-live">Jetzt</span></div>
+      <div class="gp-row" id="gp-row-5"><span class="gp-time"></span><span class="gp-title"></span><span class="gp-live">Jetzt</span></div>
+      <div class="gp-row" id="gp-row-6"><span class="gp-time"></span><span class="gp-title"></span><span class="gp-live">Jetzt</span></div>
+      <div class="gp-row" id="gp-row-7"><span class="gp-time"></span><span class="gp-title"></span><span class="gp-live">Jetzt</span></div>
+      </div>
+      <div id="epg-detail">
+        <div id="epg-d-title"></div>
+        <div class="epg-d-line"><div id="epg-d-meta"></div><div id="epg-d-marks" class="marks"><span></span><span></span><span></span><span></span><span></span></div></div>
+        <div id="epg-d-desc"></div>
+      </div>
+      <div id="epg-none">
+        <div class="epg-none-title">Keine Programmdaten</div>
+        <div id="epg-none-text"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- settings: 11 rows of 64 px -->
+<div id="ov-settings" class="ov panel">
+  <div class="set-title">Einstellungen</div>
+  <div id="set-rows">
+    <div id="set-focus" class="focus-bar"></div>
+    <div class="set-row" id="set-row-0"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+      <div class="set-row" id="set-row-1"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+      <div class="set-row" id="set-row-2"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+      <div class="set-row" id="set-row-3"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+      <div class="set-row" id="set-row-4"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+      <div class="set-row" id="set-row-5"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+      <div class="set-row" id="set-row-6"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+      <div class="set-row" id="set-row-7"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+      <div class="set-row" id="set-row-8"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+      <div class="set-row" id="set-row-9"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+      <div class="set-row" id="set-row-10"><div class="set-label"></div><div class="set-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="set-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div></div>
+  </div>
+  <div id="set-desc"></div>
+</div>
+
+<!-- main menu (Back in the plain TV picture): what plays now, then 11 rows of 64 px -->
+<div id="ov-menu" class="ov panel">
+  <div class="menu-head">
+    <div id="menu-badge" class="badge badge-sm"></div>
+    <div class="menu-head-main"><div id="menu-chan"></div><div id="menu-now"></div></div>
+    <svg class="ico ico-star" id="menu-fav" aria-hidden="true"><use href="#i-star"/></svg>
+  </div>
+  <div id="menu-rows">
+    <div id="menu-focus" class="focus-bar"></div>
+    <div class="menu-row" id="menu-row-0"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+    <div class="menu-row" id="menu-row-1"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+    <div class="menu-row" id="menu-row-2"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+    <div class="menu-row" id="menu-row-3"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+    <div class="menu-row" id="menu-row-4"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+    <div class="menu-row" id="menu-row-5"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+    <div class="menu-row" id="menu-row-6"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+    <div class="menu-row" id="menu-row-7"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+    <div class="menu-row" id="menu-row-8"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+    <div class="menu-row" id="menu-row-9"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+    <div class="menu-row" id="menu-row-10"><svg class="menu-ico" aria-hidden="true"><use href="#m-list"/></svg><span class="menu-label"></span><span class="menu-val"></span></div>
+  </div>
+</div>
+
+<!-- channel number with the arrow keys: three digits, the focus box moved with translateX(pos * 84px) -->
+<div id="ov-pick" class="ov panel">
+  <div class="pick-title">Sender nach Nummer</div>
+  <div id="pick-digits">
+    <div id="pick-focus"><svg class="chev" aria-hidden="true"><use href="#i-chev-u"/></svg><svg class="chev" aria-hidden="true"><use href="#i-chev-d"/></svg></div>
+    <span class="pick-d" id="pick-d0"></span><span class="pick-d" id="pick-d1"></span><span class="pick-d" id="pick-d2"></span>
+  </div>
+  <div id="pick-name"></div>
+  <div class="foot pick-foot"><span><b>◄ ►</b>Stelle</span><span><b>OK</b>Umschalten</span></div>
+</div>
+
+<!-- FRITZ!Box address (from its settings row): twelve digits in four groups, the focus box moved with translateX(pos * 64px + group * 28px) -->
+<div id="ov-addr" class="ov panel">
+  <div class="pick-title">FRITZ!Box-Adresse</div>
+  <div id="addr-digits">
+    <div id="addr-focus"><svg class="chev" aria-hidden="true"><use href="#i-chev-u"/></svg><svg class="chev" aria-hidden="true"><use href="#i-chev-d"/></svg></div>
+    <span class="addr-d" id="addr-d0"></span><span class="addr-d" id="addr-d1"></span><span class="addr-d" id="addr-d2"></span><span class="addr-dot">.</span><span class="addr-d" id="addr-d3"></span><span class="addr-d" id="addr-d4"></span><span class="addr-d" id="addr-d5"></span><span class="addr-dot">.</span><span class="addr-d" id="addr-d6"></span><span class="addr-d" id="addr-d7"></span><span class="addr-d" id="addr-d8"></span><span class="addr-dot">.</span><span class="addr-d" id="addr-d9"></span><span class="addr-d" id="addr-d10"></span><span class="addr-d" id="addr-d11"></span>
+  </div>
+  <div id="addr-note"></div>
+  <div class="foot pick-foot"><span><b>◄ ►</b>Stelle</span><span><b>OK</b>Übernehmen</span></div>
+</div>
+
+<!-- key help: one page per screen from the key table (js/state.js KEYMAP); 6 base rows, 11 extra rows -->
+<div id="ov-help" class="ov panel">
+  <div class="help-head">
+    <div class="help-title">Tastenhilfe</div>
+    <div id="help-page"></div>
+    <div class="spacer"></div>
+    <svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg>
+    <div id="help-count"></div>
+    <svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg>
+  </div>
+  <div class="help-body">
+    <div class="help-col help-col-base">
+      <div class="help-col-title">Grundtasten</div>
+      <div class="help-row" id="help-b-0"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-b-1"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-b-2"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-b-3"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-b-4"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-b-5"><span class="help-key"></span><span class="help-text"></span></div>
+    </div>
+    <div class="help-col help-col-extra">
+      <div class="help-col-title">Abkürzungen: CH-Wippe und Taste 123</div>
+      <div class="help-row" id="help-x-0"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-x-1"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-x-2"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-x-3"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-x-4"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-x-5"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-x-6"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-x-7"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-x-8"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-x-9"><span class="help-key"></span><span class="help-text"></span></div>
+      <div class="help-row" id="help-x-10"><span class="help-key"></span><span class="help-text"></span></div>
+      <div id="help-none">Keine Abkürzungen auf dieser Seite.</div>
+    </div>
+  </div>
+  <div class="help-note">Taste 123: Der Fernseher blendet Ziffern, Farbtasten und INFO ein; dort den Eintrag auswählen. Jede Funktion geht auch ohne sie, nur mit den Grundtasten.</div>
+  <div class="foot help-foot"><span><b>◄ ►</b>Seite</span><span><b>OK</b>Schließen</span></div>
+</div>
+
+<!-- "Über Fritizen" (the settings' last row): what the app is, what leaves the home network, the
+     licence and what the package contains. Static text; only #about-version is written. -->
+<div id="ov-about" class="ov panel">
+  <div class="about-head">
+    <div class="about-title">Über Fritizen</div>
+    <div class="spacer"></div>
+    <div id="about-version"></div>
+  </div>
+  <div class="about-body">
+    <div class="about-col">
+      <div class="about-h">Was Fritizen ist</div>
+      <p>Fritizen zeigt das Kabelfernsehen einer FRITZ!Box Cable auf diesem Fernseher. Bild und Ton kommen aus dem Heimnetz, von der FRITZ!Box.</p>
+      <p>Fritizen ist ein freies Projekt. Es ist kein Produkt von FRITZ! (früher AVM) oder von Samsung und steht mit beiden in keiner Verbindung. „FRITZ!“ und „FRITZ!Box“ sind Marken der FRITZ! GmbH, „Samsung“ und „Tizen“ Marken ihrer Inhaber.</p>
+      <div class="about-h">Was ins Internet geht</div>
+      <p>Nur der Abruf der Senderlogos: Fritizen lädt sie von tv.avm.de, dem Server des FRITZ!Box-Herstellers, von dem auch die FRITZ!Box ihre Senderlogos holt. Dieser Server sieht dabei die Internet-Adresse des Anschlusses und für welche Sender ein Logo gesucht wird. Mit „Senderlogos: Aus“ in den Einstellungen bleibt alles im Heimnetz.</p>
+      <p>Fritizen hat kein Benutzerkonto, sammelt nichts und zeigt keine Werbung.</p>
+    </div>
+    <div class="about-col">
+      <div class="about-h">Lizenz</div>
+      <p>Fritizen ist freie Software. Sie dürfen es nutzen, weitergeben und verändern, nach den Bedingungen der GNU General Public License, Version 3 oder, nach Ihrer Wahl, jeder späteren Version. Fritizen wird ohne jede Gewährleistung bereitgestellt.</p>
+      <p>Der Lizenztext liegt dem Paket bei (Datei COPYING) und steht unter gnu.org/licenses. Den Quelltext gibt es unter github.com/45054/fritizen.</p>
+      <p>© 2026 die Mitwirkenden von Fritizen. Teile der Senderlogik stammen aus televido-fritz, © 2026 Televido contributors.</p>
+      <div class="about-h">Was das Paket noch enthält</div>
+      <p>Die Schriften Inter und JetBrains Mono (SIL Open Font License 1.1). Programmteile aus der Rust-Standardbibliothek und aus serde, serde_json, itoa, memchr und zmij (MIT-Lizenz). Tabellen für den Radiotext aus FFmpeg (LGPL 2.1 oder später). Die Senderlogos kommen vom Server des FRITZ!Box-Herstellers, das Paket enthält keine; sie sind Marken der Sender. Alle Lizenztexte liegen dem Paket bei (Datei NOTICE.txt).</p>
+    </div>
+  </div>
+  <div class="foot about-foot"><span><b>OK</b>Zurück zu den Einstellungen</span></div>
+</div>
+
+<!-- infobar: on a gradient over the lower part of the picture; with the class is-ext it also
+     shows the description of the running programme; the channel menu is part of it -->
+<div id="ov-infobar" class="ov">
+  <div class="ib-head">
+    <div id="ib-badge" class="badge badge-md"></div>
+    <div class="ib-main">
+      <div class="ib-chan"><div id="ib-num"></div><div id="ib-name"></div><div id="ib-chips"><div class="ib-chip"></div><div class="ib-chip"></div><div class="ib-chip"></div><div class="ib-chip"></div></div></div>
+      <div id="ib-status"></div>
+    </div>
+    <div id="ib-clock"></div>
+  </div>
+  <div id="ib-now"><div id="ib-now-title"></div><div id="ib-remain"></div></div>
+  <div id="ib-bar"><span id="ib-now-time"></span><div class="track"><div id="ib-now-fill" class="fill"></div></div><span id="ib-now-end"></span><div id="ib-marks" class="marks"><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div id="ib-desc"></div>
+  <div id="ib-next"><span class="ib-next-label">Danach</span><span id="ib-next-time"></span><span id="ib-next-title"></span></div>
+  <div id="ib-noepg"></div>
+  <div id="ib-more" class="foot"><span><b><svg class="tri" aria-hidden="true"><use href="#t-r"/></svg></b>Sendermenü</span></div>
+  <!-- channel menu: 5 rows of 72 px; inside the infobar, because it stands on top of its lines,
+       however many they are -->
+  <div id="ov-chan" class="ov panel">
+    <div class="opt-title">Sendermenü</div>
+    <div id="chan-rows">
+      <div id="chan-focus" class="focus-bar"></div>
+      <div class="opt-row" id="chan-row-0"><span class="opt-label"></span><span class="opt-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="opt-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></span></div>
+      <div class="opt-row" id="chan-row-1"><span class="opt-label"></span><span class="opt-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="opt-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></span></div>
+      <div class="opt-row" id="chan-row-2"><span class="opt-label"></span><span class="opt-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="opt-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></span></div>
+      <div class="opt-row" id="chan-row-3"><span class="opt-label"></span><span class="opt-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="opt-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></span></div>
+      <div class="opt-row" id="chan-row-4"><span class="opt-label"></span><span class="opt-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="opt-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- teletext: the page (a canvas, sized while it is open) and the bar with its five fields (seven with
+     TOP tables: the topics, and the overview in place of the index), or a
+     message in place of both -->
+<div id="ov-ttx" class="ov">
+  <div id="ttx-box">
+    <canvas id="ttx-page" width="0" height="0"></canvas>
+    <div id="ttx-msg">
+      <div id="ttx-msg-title"></div>
+      <div id="ttx-msg-text"></div>
+      <div id="ttx-msg-btn" class="btn is-sel"></div>
+    </div>
+  </div>
+  <div id="ttx-bar">
+    <div class="ttx-item ttx-topic" id="ttx-tprev"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="ttx-label" id="ttx-tprev-no"></span><span id="ttx-tprev-name"></span></div>
+    <div class="ttx-item" id="ttx-prev"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span id="ttx-prev-no"></span></div>
+    <div class="ttx-item" id="ttx-next"><span id="ttx-next-no"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div>
+    <div class="ttx-item ttx-topic" id="ttx-tnext"><span class="ttx-label" id="ttx-tnext-no"></span><span id="ttx-tnext-name"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></div>
+    <div class="ttx-item" id="ttx-sub"><span class="ttx-label">Unterseite</span><span id="ttx-sub-no"></span></div>
+    <div class="ttx-item" id="ttx-index"><span class="ttx-label">Index</span><span id="ttx-index-no"></span></div>
+    <div class="ttx-item" id="ttx-toc">Übersicht</div>
+    <div class="ttx-item" id="ttx-number"><span class="ttx-label">Seite</span><span class="ttx-d" id="ttx-d0"></span><span class="ttx-d" id="ttx-d1"></span><span class="ttx-d" id="ttx-d2"></span></div>
+    <div id="ttx-hint" class="foot"><span><b>▲ ▼</b>Ziffer</span><span><b>◄ ►</b>Stelle</span><span><b>OK</b>Anzeigen</span><span><b>Zurück</b>Abbrechen</span></div>
+    <div id="ttx-toc-hint" class="foot"><span><b>▲ ▼</b>Wählen</span><span><b>►</b>Themen</span><span><b>◄</b>Bereiche</span><span><b>OK</b>Anzeigen</span><span><b>Zurück</b>Zur Seite</span></div>
+    <div id="ttx-leave" class="foot"><span><b>Zurück</b>Schließen</span></div>
+  </div>
+</div>
+
+<!-- digit entry -->
+<div id="ov-digits" class="ov panel">
+  <div id="dg-text"></div>
+  <div id="dg-name"></div>
+</div>
+
+<!-- EPG sweep banner -->
+<div id="ov-sweep" class="ov panel">
+  <div id="sw-title"></div>
+  <div id="sw-detail"></div>
+  <div class="track"><div id="sw-fill" class="fill"></div></div>
+</div>
+
+<!-- error box -->
+<div id="ov-error" class="ov panel">
+  <div class="err-head">
+    <svg class="ico ico-warn" aria-hidden="true"><use href="#i-warn"/></svg>
+    <div id="err-title"></div>
+  </div>
+  <div id="err-text"></div>
+  <div id="err-detail"></div><!-- the engine's technical detail; only while "Technische Infos" is on -->
+  <div class="err-btns">
+    <div id="err-btn0" class="btn is-sel"><span id="err-label0"></span><span id="err-secs"></span></div>
+    <div id="err-btn1" class="btn"></div>
+    <div id="err-btn2" class="btn"></div>
+  </div>
+  <div id="err-hint"></div>
+</div>
+
+<!-- exit dialog -->
+<div id="ov-exit" class="ov panel">
+  <div class="exit-title">Fritizen beenden?</div>
+  <div class="exit-text">Die Wiedergabe endet, und der Empfänger der FRITZ!Box wird sofort wieder freigegeben.</div>
+  <div class="exit-btns">
+    <div id="exit-btn0" class="btn is-sel">Abbrechen</div>
+    <div id="exit-btn1" class="btn">Beenden</div>
+  </div>
+</div>
+
+<!-- reset dialog: the question, then what goes on (js/ui/status.js writes the texts) -->
+<div id="ov-reset" class="ov panel">
+  <div class="exit-title" id="reset-title"></div>
+  <div class="exit-text" id="reset-text"></div>
+  <div class="exit-btns">
+    <div id="reset-btn0" class="btn"></div>
+    <div id="reset-btn1" class="btn"></div>
+  </div>
+</div>
+
+<!-- toast -->
+<div id="ov-toast" class="ov">
+  <div id="toast-text"></div>
+</div>
+
+<!-- "Fritizen wurde beendet" (covers everything) -->
+<div id="ov-exited" class="ov ov-full">
+  <div class="exited-title">Fritizen wurde beendet</div>
+  <div class="exited-text">Der Empfänger der FRITZ!Box ist wieder frei.</div>
+  <div class="exited-hint">Eine beliebige Taste startet Fritizen neu</div>
+</div>
+
+</div>
+<!-- Samsung product API (webapis.appcommon: screensaver); the TV resolves $WEBAPIS, a desktop browser just gets a 404 -->
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<script src="js/store.js"></script>
+<script src="js/state.js"></script>
+<script src="js/keys.js"></script>
+<script src="js/platform.js"></script>
+<script src="js/engine.mock.js"></script>
+<!-- the real engine (route B'): js/main.js picks it on the TV, the mock elsewhere. The package has
+     no mock engine (tools/pack.sh takes the line above and the file out). -->
+<script src="js/logo-names.js"></script>
+<script src="js/logos.js"></script>
+<script src="js/core.js"></script>
+<script src="js/engine/net.js"></script>
+<script src="js/engine/tracks.js"></script>
+<script src="js/engine/svc.js"></script>
+<script src="js/engine/keep.js"></script>
+<script src="js/teletext/top.js"></script>
+<script src="js/teletext/ttx.js"></script>
+<script src="js/teletext/draw.js"></script>
+<script src="js/engine/teletext.js"></script>
+<script src="js/dvbsub/dvbsub.js"></script>
+<script src="js/engine/dvbsubs.js"></script>
+<script src="js/engine/subtitles.js"></script>
+<script src="js/engine/avplayer.js"></script>
+<script src="js/engine.worker.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/reset.js"></script>
+<script src="js/main.js"></script>
+<script src="js/ui/util.js"></script>
+<script src="js/ui/marks.js"></script>
+<script src="js/ui/backdrop.js"></script>
+<script src="js/ui/osd.js"></script>
+<script src="js/ui/numpad.js"></script>
+<script src="js/ui/status.js"></script>
+<script src="js/ui/diag.js"></script>
+<script src="js/ui/list.js"></script>
+<script src="js/ui/epg.js"></script>
+<script src="js/ui/chan.js"></script>
+<script src="js/ui/teletext.js"></script>
+<script src="js/ui/subtitles.js"></script>
+<script src="js/ui/settings.js"></script>
+<script src="js/ui/menu.js"></script>
+<script src="js/ui/help.js"></script>
+</body>
+</html>

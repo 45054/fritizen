@@ -1,0 +1,215 @@
+# Channel names of one cable list (2026-12): the sample of dev/logos/sheet.html.
+# One name per line; "# tv" and "# radio" head the two parts.
+# tv
+Sat.1
+ProSieben
+ntv
+CNN
+DMAX
+SPORT1
+Kabel Eins
+VOX
+sixx
+RTLZWEI
+TELE 5
+Disney Channel
+RTLNITRO
+SAT.1 Gold
+Pro7 MAXX
+SUPER RTL
+Bibel TV
+QVC
+1-2-3.tv
+TLC
+Channel21
+sonnenklar.TV
+ANIXE+
+DMF
+Sonlife
+Das Erste HD
+ZDF HD
+KiKA HD
+arte HD
+3sat HD
+WDR HD Köln
+BR Fernsehen Süd HD
+hr-fernsehen HD
+NDR FS HH HD
+NDR FS MV HD
+NDR FS NDS HD
+NDR FS SH HD
+rbb Berlin HD
+rbb Brandenburg HD
+MDR Sachsen HD
+phoenix HD
+zdf_neo HD
+QVC HD
+Netz Infokanal HD
+8Sport HD
+TOGGO Plus
+BBC News
+ARD alpha HD
+Al Jazeera Satellite Channel HD
+Handystar TV
+N24 DOKU
+1-2-3.tv HD
+Bloomberg Europe TV
+HGTV
+Shop LC
+Spreekanal
+QVC ZWEI HD
+RTL Television
+DF 1 HD
+RTLup
+teltOwkanal HD
+Schlager Deluxe
+DOKUSAT
+HSE EXTRA SD
+HSE HD
+Service 11000
+Channel21 HD
+EspresoTV HD
+VOXup SD
+EURONEWS GERMAN SD
+NICK/CC+1
+HSE
+tagesschau24 HD
+MTV
+HSE Trend
+WELT
+DELUXE MUSIC
+Comedy Central
+Eurosport 1 Deutschland
+Melodie TV
+ShopLC HD
+SWR BW HD
+kw-tv HD
+Saudi TV HD
+Service 65534
+ALEX BERLIN HD
+QVC STYLE HD
+ONE HD
+Lilo.TV
+TELEGOLD
+Kabel Eins Doku
+8Sport
+sonnenklar.TV HD
+volksmusik.TV
+FREEDOM
+SR Fernsehen HD
+HSE EXTRA HD
+nice Berlin
+TV BERLIN
+Radio Bremen HD
+ZDFinfo HD
+Bibel TV HD
+TV5MONDE
+WDR Mediathek (Internet)
+ARD-Test-R
+ARD-Test-1
+# radio
+Star FM
+BR24live
+JAM FM
+Spreeradio
+BB Radio
+WDR 5
+ANTENNE BAYERN
+BAYERN 3
+rbb24 Inforadio
+MDR SPUTNIK
+radioeins
+LAUSITZWELLE
+Antenne Brbg.
+Dlf Nova
+SWR3
+MDR KLASSIK
+WDR 3
+Berliner Rundfunk 91.4
+SWR Aktuell
+NDR 1 Nieders. HAN
+SWR4 BW
+Dlf
+NDR 90,3
+MDR SACHSEN DD
+100.6 Flux FM
+BR-KLASSIK
+DASDING
+Antenne Niedersachsen
+BR-Heimat
+ROCK ANTENNE
+Bremen Eins
+BR24
+SWR Kultur
+Radio Bob
+Schlagerradio
+Antenne Schlager
+1LIVE
+STAR*SAT RADIO
+COSMO
+1LIVE diGGi
+sunshine live
+MEGARADIOmix
+Ohrsicht Radio
+CHILL IN THE MIX
+Rockland
+Klassik Radio
+Radio Cottbus
+Radio Paradiso
+Radio Teddy
+98.8 Kiss FM
+WDR 2
+Bremen Vier
+Fritz
+WDR 4
+hr1
+hr INFO
+Big FM
+94.3 rs2
+BR Schlager
+MDR S-ANHALT MD
+MDR AKTUELL
+SWR4 RP
+OLDIE ANTENNE
+MDR THÜR Mitte-W
+detektor.fm
+Radio Potsdam
+RTL RADIO
+Radio Paloma
+ERF Plus
+SR kultur
+MDR JUMP
+Mega 80s
+egoFM
+NDR Kultur
+Dlf Kultur
+NDR1 Radio MV SN
+NDR1 Welle Nord KI
+hr4
+Bayern 1
+NDR Schlager
+YOU FM
+NDR 2 NDS
+SWR 5.1 Kultur
+N-JOY
+Bayern 2
+radio3
+SWR1 RP
+NDR Info NDS
+MDR KULTUR
+Bremen NEXT
+NDR Blue
+WDR Event
+Die Maus
+SR 3 Saaarlandwelle
+MEGA 90s
+hr2
+104.6 RTL
+hr3
+NDR Info Spezial
+DRadio DokDeb
+SWR1 BW
+SR1 Europawelle
+rbb 88.8
+Energy Berlin
+Bremen Zwei

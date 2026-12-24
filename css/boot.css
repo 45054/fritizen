@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The black stage: loaded before app.css, so that nothing else shows while that one arrives. */
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+#stage { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+#video { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; background: #000; }
+/* the icon symbols: defined once, drawn by <use> */
+.svg-defs { position: absolute; }

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fritizen Probe</title>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; background: #0A0C10; color: #F2F2F2; font-family: sans-serif; }
+  #box { position: absolute; left: 96px; top: 54px; right: 96px; }
+  h1 { font-size: 44px; margin: 0 0 16px; }
+  #st { font-size: 30px; color: #9AA0A6; }
+  #gapTest { display: flex; gap: 40px; position: absolute; left: 0; top: -500px; }
+  #gapTest div { width: 10px; height: 10px; }
+  #insetTest { position: absolute; inset: 0; }
+  #insetWrap { position: absolute; left: 0; top: -900px; width: 50px; height: 50px; }
+  .m { position: absolute; left: 0; top: -300px; font-size: 72px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="box"><h1>Fritizen Probe</h1><div id="st">Lese Plattformdaten …</div></div>
+<div id="gapTest"><div></div><div id="gapB"></div></div>
+<div id="insetWrap"><div id="insetTest"></div></div>
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<script>
+(function () {
+  'use strict';
+  var REPORT_URL = '@REPORT_URL@';    // filled in by spike/build-probe.sh
+  var R = { errors: [] };
+  function safe(name, fn) { try { R[name] = fn(); } catch (e) { R.errors.push(name + ': ' + (e && (e.name + ' ' + e.message))); } }
+
+  safe('ua', function () { return navigator.userAgent; });
+  safe('screen', function () { return { iw: window.innerWidth, ih: window.innerHeight, dpr: window.devicePixelRatio, sw: screen.width, sh: screen.height }; });
+  safe('origin', function () { return { href: location.href.slice(0, 80), origin: String(location.origin), protocol: location.protocol }; });
+
+  safe('js', function () {
+    return {
+      WebAssembly: typeof WebAssembly,
+      wasmStreaming: typeof WebAssembly !== 'undefined' && typeof WebAssembly.instantiateStreaming,
+      SharedArrayBuffer: typeof SharedArrayBuffer,
+      Atomics: typeof Atomics,
+      crossOriginIsolated: String(window.crossOriginIsolated),
+      Worker: typeof Worker,
+      indexedDB: typeof indexedDB,
+      BigInt: typeof BigInt,
+      fetch: typeof fetch,
+      moduleScript: 'noModule' in document.createElement('script'),
+      optionalChaining: (function () { try { new Function('var a={};return a?.b'); return true; } catch (e) { return false; } })(),
+      nullish: (function () { try { new Function('return null ?? 1'); return true; } catch (e) { return false; } })()
+    };
+  });
+
+  safe('wasmThreads', function () {
+    // shared memory can only be created when threads are enabled
+    try { var m = new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true }); return { sharedMemory: true, bufferType: Object.prototype.toString.call(m.buffer) }; }
+    catch (e) { return { sharedMemory: false, err: e.name + ' ' + e.message }; }
+  });
+
+  safe('workerSab', function () { return 'pending'; });
+
+  safe('css', function () {
+    var b = document.getElementById('gapB'), it = document.getElementById('insetTest');
+    return {
+      flexGapWorks: b.offsetLeft === 50,
+      flexGapOffset: b.offsetLeft,
+      insetWorks: it.offsetWidth === 50 && it.offsetHeight === 50,
+      supportsInset: window.CSS && CSS.supports('inset', '0'),
+      supportsGap: window.CSS && CSS.supports('gap', '1px'),
+      tabularNums: window.CSS && CSS.supports('font-variant-numeric', 'tabular-nums'),
+      fontVariation: window.CSS && CSS.supports('font-variation-settings', '"wght" 600'),
+      willChange: window.CSS && CSS.supports('will-change', 'transform')
+    };
+  });
+
+  safe('fonts', function () {
+    function width(family, text) {
+      var s = document.createElement('span'); s.className = 'm'; s.style.fontFamily = family; s.textContent = text;
+      document.body.appendChild(s); var w = s.getBoundingClientRect().width; document.body.removeChild(s); return Math.round(w * 10) / 10;
+    }
+    var sample = 'Hamburgefonstiv 0123456789';
+    var base = { serif: width('serif', sample), sans: width('sans-serif', sample), mono: width('monospace', sample) };
+    var names = ['SamsungOneUI', 'SamsungOne', 'Samsung One', 'SamsungOneUI-400', 'Samsung Sharp Sans', 'SamsungSmart', 'SVD', 'Tizen', 'TizenSans', 'BreezeSans', 'Breeze Sans', 'Roboto', 'Noto Sans', 'DejaVu Sans', 'Arial', 'Helvetica', 'Inter'];
+    var present = {};
+    names.forEach(function (n) {
+      var a = width('"' + n + '", serif', sample), b = width('"' + n + '", monospace', sample);
+      present[n] = (a !== base.serif && b !== base.mono) ? a : false;
+    });
+    // glyph coverage of the default sans-serif font: compare with a certainly-missing code point
+    var missing = width('sans-serif', '￾￾￾￾');
+    var glyphs = {};
+    ['◄◄◄◄', '►►►►', '▲▲▲▲', '▼▼▼▼', '––––', '››››', '„„„„', '−−−−'].forEach(function (g) {
+      glyphs['U+' + g.charCodeAt(0).toString(16).toUpperCase()] = width('sans-serif', g);
+    });
+    // tabular figures in the default font: do 1111 and 0000 have the same width?
+    var tn = document.createElement('span'); tn.className = 'm'; tn.style.fontFamily = 'sans-serif'; tn.style.fontVariantNumeric = 'tabular-nums';
+    document.body.appendChild(tn);
+    tn.textContent = '1111111111'; var w1 = tn.getBoundingClientRect().width;
+    tn.textContent = '0000000000'; var w0 = tn.getBoundingClientRect().width;
+    tn.style.fontVariantNumeric = 'normal';
+    tn.textContent = '1111111111'; var p1 = tn.getBoundingClientRect().width;
+    tn.textContent = '0000000000'; var p0 = tn.getBoundingClientRect().width;
+    document.body.removeChild(tn);
+    return { base: base, present: present, missingGlyphWidth: missing, glyphs: glyphs, digits: { tabular1: w1, tabular0: w0, default1: p1, default0: p0 } };
+  });
+
+  safe('mse', function () {
+    var MS = window.MediaSource || window.WebKitMediaSource;
+    var v = document.createElement('video');
+    var types = [
+      'video/mp2t',
+      'video/mp2t; codecs="avc1.640028"',
+      'video/mp2t; codecs="avc1.64001f, mp4a.40.2"',
+      'video/mp2t; codecs="avc1.640028, ac-3"',
+      'video/mp2t; codecs="avc1.640028, mp4a.6B"',
+      'video/mp2t; codecs="mp4a.40.2"',
+      'video/mp4; codecs="avc1.640028"',
+      'video/mp4; codecs="avc1.4d401e"',
+      'video/mp4; codecs="hvc1.1.6.L120.90"',
+      'video/mp4; codecs="mp4v.61"',
+      'video/mp4; codecs="mp4v.20.9"',
+      'audio/mp4; codecs="mp4a.40.2"',
+      'audio/mp4; codecs="mp4a.40.5"',
+      'audio/mp4; codecs="ac-3"',
+      'audio/mp4; codecs="ec-3"',
+      'audio/mp4; codecs="mp4a.6B"',
+      'audio/mp4; codecs="mp4a.69"',
+      'audio/mp4; codecs="mp4a.a5"',
+      'audio/mpeg',
+      'audio/aac',
+      'video/webm; codecs="vp9"'
+    ];
+    var out = { hasMediaSource: !!MS, types: {} };
+    types.forEach(function (t) {
+      out.types[t] = { mse: MS ? MS.isTypeSupported(t) : null, canPlay: v.canPlayType(t) };
+    });
+    return out;
+  });
+
+  safe('wasmGlobals', function () {
+    var hits = {};
+    Object.getOwnPropertyNames(window).forEach(function (k) {
+      if (/tizen|samsung|wasm|webapis|emss|elementary|avplay|sockets?$/i.test(k)) hits[k] = typeof window[k];
+    });
+    return hits;
+  });
+
+  function describe(obj, depth) {
+    if (obj === null || obj === undefined) return String(obj);
+    var t = typeof obj;
+    if (t !== 'object' && t !== 'function') return t;
+    if (depth <= 0) return t;
+    var out = {}, names = [];
+    try {
+      var o = obj, guard = 0;
+      while (o && o !== Object.prototype && o !== Function.prototype && guard++ < 4) {
+        Object.getOwnPropertyNames(o).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
+        o = Object.getPrototypeOf(o);
+      }
+    } catch (e) { return t + ' (not enumerable: ' + e.name + ')'; }
+    names.slice(0, 80).forEach(function (n) {
+      if (n === 'constructor' || n === 'prototype' || n === 'caller' || n === 'arguments' || n === 'callee') return;
+      try { out[n] = describe(obj[n], depth - 1); } catch (e) { out[n] = 'throws ' + e.name; }
+    });
+    return out;
+  }
+  safe('tizentvwasm', function () { return typeof tizentvwasm === 'undefined' ? 'undefined' : describe(tizentvwasm, 3); });
+  safe('webapisKeys', function () { return typeof webapis === 'undefined' ? 'undefined' : describe(webapis, 1); });
+  safe('tizenKeys', function () { return typeof tizen === 'undefined' ? 'undefined' : describe(tizen, 1); });
+
+  safe('product', function () {
+    var p = webapis.productinfo, o = {};
+    ['getModel', 'getRealModel', 'getModelCode', 'getFirmware', 'getVersion', 'getSmartTVServerVersion', 'getLocalSet', 'isUdPanelSupported', 'isUHDAModel', 'is8KPanelSupported'].forEach(function (f) {
+      try { o[f] = typeof p[f] === 'function' ? p[f]() : 'n/a'; } catch (e) { o[f] = 'throws ' + e.name; }
+    });
+    return o;
+  });
+  safe('network', function () {
+    var n = webapis.network, o = {};
+    ['getActiveConnectionType', 'getIp', 'getGateway', 'getDns', 'getSubnet', 'isConnectedToGateway', 'getIpMode', 'getWiFiSecurityMode', 'getWiFiSignalStrengthLevel'].forEach(function (f) {
+      try { o[f] = typeof n[f] === 'function' ? n[f]() : 'n/a'; } catch (e) { o[f] = 'throws ' + e.name; }
+    });
+    return o;
+  });
+  safe('keys', function () {
+    return tizen.tvinputdevice.getSupportedKeys().map(function (k) { return k.name + '=' + k.code; });
+  });
+  safe('caps', function () {
+    var o = {};
+    ['http://tizen.org/feature/platform.version', 'http://tizen.org/feature/platform.web.api.version', 'http://tizen.org/feature/platform.native.api.version', 'http://tizen.org/system/model_name', 'http://tizen.org/feature/screen.width', 'http://tizen.org/feature/screen.height', 'http://tizen.org/feature/network.ethernet', 'http://tizen.org/feature/network.wifi'].forEach(function (c) {
+      try { o[c.replace('http://tizen.org/', '')] = tizen.systeminfo.getCapability(c); } catch (e) { o[c] = 'throws ' + e.name; }
+    });
+    return o;
+  });
+  safe('avplay', function () { return typeof webapis.avplay === 'object' ? describe(webapis.avplay, 1) : typeof webapis.avplay; });
+
+  var st = document.getElementById('st');
+  function send(done) {
+    var x = new XMLHttpRequest();
+    x.open('POST', REPORT_URL, true);
+    x.setRequestHeader('Content-Type', 'text/plain');
+    x.timeout = 8000;
+    x.onload = function () { done(true, x.status); };
+    x.onerror = function () { done(false, 'error'); };
+    x.ontimeout = function () { done(false, 'timeout'); };
+    x.send(JSON.stringify(R));
+  }
+  function finish() {
+    st.textContent = 'Sende Ergebnis an ' + REPORT_URL + ' …';
+    send(function (ok, info) {
+      st.textContent = ok ? 'Ergebnis gesendet. Die App beendet sich gleich selbst.' : 'Senden fehlgeschlagen (' + info + '). Zurück-Taste beendet die App.';
+      if (ok) setTimeout(function () { try { tizen.application.getCurrentApplication().exit(); } catch (e) {} }, 2500);
+    });
+  }
+
+  // SharedArrayBuffer transfer to a worker (needed for pthreads)
+  var workerDone = false;
+  function workerResult(v) { if (workerDone) return; workerDone = true; R.workerSab = v; finish(); }
+  try {
+    var src = 'onmessage=function(e){var r={};try{r.sabInWorker=typeof SharedArrayBuffer;r.got=Object.prototype.toString.call(e.data);if(e.data&&e.data.byteLength){var a=new Int32Array(e.data);Atomics.store(a,0,42);r.atomics=true}r.tizentvwasm=typeof tizentvwasm;r.webapis=typeof webapis;r.tizen=typeof tizen;var g=[];Object.getOwnPropertyNames(self).forEach(function(k){if(/tizen|samsung|wasm|socket|emss|elementary/i.test(k))g.push(k)});r.globals=g}catch(x){r.err=x.name+" "+x.message}postMessage(r)}';
+    var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    var sab = typeof SharedArrayBuffer !== 'undefined' ? new SharedArrayBuffer(16) : null;
+    w.onmessage = function (e) {
+      var r = e.data;
+      if (sab) r.mainSeesWrite = new Int32Array(sab)[0] === 42;
+      workerResult(r);
+    };
+    w.onerror = function (e) { workerResult({ err: 'worker error ' + (e && e.message) }); };
+    w.postMessage(sab);
+    setTimeout(function () { workerResult({ err: 'worker timeout' }); }, 4000);
+  } catch (e) { workerResult({ err: e.name + ' ' + e.message }); }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.keyCode === 10009) { try { tizen.application.getCurrentApplication().exit(); } catch (x) {} }
+  });
+})();
+</script>
+</body>
+</html>

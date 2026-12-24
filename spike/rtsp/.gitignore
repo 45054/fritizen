@@ -1,0 +1,3 @@
+__pycache__/
+# transcripts and JSONL results of runs
+logs/

@@ -1,0 +1,70 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* E3 round A page (dev only). Chromium 76 baseline like the app: no inset, no flexbox gap. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: block;
+  src: url('../../fonts/Inter-latin-variable.woff2') format('woff2');
+}
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+/* dark on #stage, above the player object (as the app does): a radio channel, tuning, the
+   questions without a picture; transparent while a TV channel plays */
+body.is-dark #stage { background: #0A0C10; }
+body.is-plane #stage { background: transparent; }
+#av-player { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#stage {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  font-family: 'Inter', sans-serif; color: #F2F2F2; line-height: 1.3;
+}
+.off { display: none !important; }
+
+/* the question panel: in the middle on a dark page, at the bottom over a picture */
+#panel {
+  position: absolute; left: 160px; width: 1600px; top: 120px; box-sizing: border-box;
+  padding: 36px 56px 30px 56px; border-radius: 18px; background: #14171D;
+}
+/* over a picture: low and compact, the answers left and the extra entries right */
+body.is-plane #panel { top: auto; bottom: 30px; background: rgba(10, 12, 16, 0.86); padding: 18px 40px 16px 40px; }
+body.is-plane #title { font-size: 26px; }
+body.is-plane #step { font-size: 24px; }
+body.is-plane #playing { margin-top: 4px; font-size: 26px; }
+body.is-plane #ask { margin-top: 4px; font-size: 32px; }
+body.is-plane #note { margin-top: 2px; font-size: 24px; }
+body.is-plane #items { display: flex; margin-top: 10px; }
+body.is-plane #items-main { width: 58%; padding-right: 24px; box-sizing: border-box; }
+body.is-plane #items-extra { width: 42%; }
+body.is-plane #keys { margin-top: 6px; font-size: 24px; }
+body.is-plane #timer { margin-top: 2px; font-size: 22px; }
+#head { display: flex; align-items: baseline; justify-content: space-between; }
+#title { font-size: 34px; font-weight: 700; color: #8AB4F8; }
+#step { font-size: 28px; color: #9AA0A6; font-weight: 600; }
+#playing { margin-top: 14px; font-size: 32px; font-weight: 600; color: #F5C518; }
+#ask { margin-top: 12px; font-size: 38px; font-weight: 700; white-space: pre-line; }
+#note { margin-top: 8px; font-size: 27px; color: #C4C8CE; white-space: pre-line; }
+#items { margin-top: 18px; }
+.item {
+  height: 62px; line-height: 62px; padding: 0 26px; margin-bottom: 8px; border-radius: 10px;
+  font-size: 31px; background: rgba(242, 242, 242, 0.06); white-space: nowrap; overflow: hidden;
+}
+.item.extra { color: #C4C8CE; font-size: 27px; }
+.item.sel { background: #2563EB; color: #FFFFFF; font-weight: 600; }
+.item.sel::before { content: '► '; }
+body.is-plane .item { height: 48px; line-height: 48px; font-size: 27px; margin-bottom: 6px; padding: 0 20px; }
+body.is-plane .item.extra { font-size: 24px; }
+#keys { margin-top: 16px; font-size: 27px; color: #F2F2F2; }
+#timer { margin-top: 6px; font-size: 24px; color: #9AA0A6; }
+
+/* the strip while a channel plays: small, at the top */
+#strip {
+  position: absolute; left: 160px; width: 1600px; top: 36px; box-sizing: border-box;
+  padding: 16px 32px; border-radius: 14px; background: rgba(10, 12, 16, 0.78);
+}
+body.is-dark #strip { top: 420px; padding: 34px 48px; background: #14171D; }
+#strip-what { font-size: 31px; font-weight: 600; white-space: pre-line; }
+#strip-keys { margin-top: 6px; font-size: 25px; color: #C4C8CE; }
+body.is-dark #strip-what { font-size: 38px; }
+body.is-dark #strip-keys { font-size: 28px; margin-top: 14px; }
+
+#corner { position: absolute; right: 40px; bottom: 12px; font-size: 18px; color: rgba(242, 242, 242, 0.45); }
+body.is-plane #corner { display: none; }

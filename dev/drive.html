@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fritizen – scripted run</title>
+<style>
+html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+iframe { display: block; border: 0; width: 1920px; height: 1080px; }
+#drive-report { display: none; }
+</style>
+</head>
+<body>
+<!-- Runs the real index.html (mock engine) and presses keys from the URL. Dev only.
+     Serve with tools/serve.sh (the iframe must be same-origin). Parameters: see drive.js. -->
+<iframe id="app" src="../index.html" width="1920" height="1080" scrolling="no"></iframe>
+<pre id="drive-report"></pre>
+<script src="drive.js"></script>
+</body>
+</html>

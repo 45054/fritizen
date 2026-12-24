@@ -1,0 +1,6 @@
+acorn 6.0.5 (https://github.com/acornjs/acorn), MIT licence (LICENSE here), unchanged:
+dist/acorn.js of the copy inside Samsung's Emscripten SDK 1.39.4.7
+(fastcomp/emscripten/tools/node_modules/acorn), sha256
+29f0bb98d64b84360b6cfbe0d96eab5f9c93091ddf2b8552e7edf055e17b15db.
+Used only by the language-level checks test/engine.es.test.js and service/test/check-es.js
+(ES2017 page scripts, ES2019 service); never packaged.

@@ -1,0 +1,132 @@
+Fritizen: what this package contains, and under which licences
+=============================================================
+
+Fritizen itself
+--------------
+Copyright (C) 2026 the Fritizen contributors.
+
+Fritizen is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. Fritizen is distributed in the hope
+that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The licence text is the file COPYING
+in this package (also at https://www.gnu.org/licenses/).
+
+The file wasm/channel_core.wasm is compiled from the Rust sources in channel_core/ of
+Fritizen's source code. The source code belongs to this package and is available at
+https://github.com/45054/fritizen.
+
+Fritizen is not a product of FRITZ! GmbH (formerly AVM) or of Samsung and is not connected
+with either. "FRITZ!" and "FRITZ!Box" are marks of FRITZ! GmbH; "Samsung" and "Tizen" are
+marks of their owners. They are named only to say what Fritizen works with.
+
+Parts taken from televido-fritz
+-------------------------------
+Parts of the channel module (channel list, programme data) and the rule for the file name
+of a channel's logo with its tables of exceptions (js/logo-names.js) are derived from
+televido-fritz (https://github.com/45054/televido-fritz).
+Copyright (C) 2026 Televido contributors. GPL-3.0-or-later (file COPYING).
+
+Tables taken from FFmpeg
+------------------------
+The lengths of the AAC Huffman codes in service/lib/aacdata.js are derived from FFmpeg
+(https://ffmpeg.org), libavcodec/aactab.c. Copyright (c) 2005-2006 Oded Shimon, Copyright
+(c) 2006-2007 Maxim Gavrilov. LGPL-2.1-or-later, used here under GPL-3.0-or-later (file
+COPYING).
+
+Fonts
+-----
+fonts/Inter-latin-variable.woff2: Inter, Copyright 2020 The Inter Project Authors
+(https://github.com/rsms/inter), SIL Open Font License 1.1: fonts/OFL-Inter.txt.
+fonts/JetBrainsMono-latin-500.woff2: JetBrains Mono, Copyright 2020 The JetBrains Mono
+Project Authors (https://github.com/JetBrains/JetBrainsMono), SIL Open Font License 1.1:
+fonts/OFL-JetBrainsMono.txt.
+Both files are the Latin subsets served by Google Fonts, unchanged.
+
+Channel logos
+-------------
+The package contains no logo. With the setting "Senderlogos" on, Fritizen loads logos from
+tv.avm.de, the server of the FRITZ!Box's maker that the FRITZ!Box's own interface takes
+its channel logos from. No licence is stated for those files. The logos themselves are
+marks of the broadcasters.
+
+Compiled into wasm/channel_core.wasm
+------------------------------------
+The Rust standard library: Copyright (c) The Rust Project Developers and contributors
+(https://thanks.rust-lang.org), licensed under the Apache License 2.0 or the MIT license;
+used here under the MIT license. It includes tables derived from the Unicode Character
+Database, Copyright (c) 1991-2024 Unicode, Inc., under the Unicode License v3 (below), and
+crates of other authors under the same MIT terms.
+
+The crates serde, serde_core and serde_json (by Erick Tryzelaar and David Tolnay), itoa
+and zmij (by David Tolnay): MIT OR Apache-2.0 (zmij: MIT); used here under the MIT
+license. The crate memchr: Copyright (c) 2015 Andrew Gallant, "Unlicense OR MIT"; used
+here under the MIT license.
+
+The MIT license, as these projects word it:
+
+    Permission is hereby granted, free of charge, to any
+    person obtaining a copy of this software and associated
+    documentation files (the "Software"), to deal in the
+    Software without restriction, including without
+    limitation the rights to use, copy, modify, merge,
+    publish, distribute, sublicense, and/or sell copies of
+    the Software, and to permit persons to whom the Software
+    is furnished to do so, subject to the following
+    conditions:
+
+    The above copyright notice and this permission notice
+    shall be included in all copies or substantial portions
+    of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+    ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+    TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+    PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+    SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+    OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+    IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+The Unicode License v3:
+
+    UNICODE LICENSE V3
+
+    COPYRIGHT AND PERMISSION NOTICE
+
+    Copyright © 1991-2024 Unicode, Inc.
+
+    NOTICE TO USER: Carefully read the following legal agreement. BY
+    DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+    SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+    TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+    DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of data files and any associated documentation (the "Data Files") or
+    software and any associated documentation (the "Software") to deal in the
+    Data Files or Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, and/or sell
+    copies of the Data Files or Software, and to permit persons to whom the
+    Data Files or Software are furnished to do so, provided that either (a)
+    this copyright and permission notice appear with all copies of the Data
+    Files or Software, or (b) this copyright and permission notice appear in
+    associated Documentation.
+
+    THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+    KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+    THIRD PARTY RIGHTS.
+
+    IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+    BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+    OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+    WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+    FILES OR SOFTWARE.
+
+    Except as contained in this notice, the name of a copyright holder shall
+    not be used in advertising or otherwise to promote the sale, use or other
+    dealings in these Data Files or Software without prior written
+    authorization of the copyright holder.

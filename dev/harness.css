@@ -1,0 +1,99 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Dev harness page. Colours, sizes and the remote follow the outer page of the design
+   mockup. Desktop Chromium only, not packaged. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  src: url('../fonts/Inter-latin-variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  src: url('../fonts/JetBrainsMono-latin-500.woff2') format('woff2');
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 20px 24px 16px;
+  min-width: 900px; min-height: 560px;
+  background: #E8E9EC; color: #1B1D21;
+  font-family: Inter, system-ui, sans-serif;
+  overflow: hidden;
+}
+button { font-family: inherit; border: 0; cursor: pointer; }
+button:hover { filter: brightness(1.2); }
+
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; flex: none; }
+.head h1 { margin: 0 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -0.3px; }
+.head p { margin: 0; font-size: 14px; line-height: 1.35; color: #4B5058; max-width: 1100px; }
+.head-note { font-size: 13px; color: #4B5058; white-space: nowrap; }
+
+.main { flex: 1; min-height: 0; display: flex; gap: 24px; align-items: flex-start; }
+.left { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
+
+/* TV frame: width/height of .bezel and .scaler and the iframe's transform are set by harness.js */
+.tv-box { flex: none; display: flex; align-items: flex-start; justify-content: flex-start; }
+.bezel { flex: none; padding: 16px; background: #0B0C0E; border-radius: 18px; }
+.scaler { position: relative; overflow: hidden; background: #000; }
+#app { position: absolute; left: 0; top: 0; display: block; border: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+.state {
+  flex: none; display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: baseline;
+  padding: 8px 14px; border-radius: 10px; background: #1D2026; color: #E8EAED;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500;
+}
+.state b { color: #9AA0A6; font-weight: 500; margin-right: 4px; }
+.state-item { white-space: nowrap; }
+.state.warn { background: #5B2A2C; }
+
+/* remote: natural size 320x1112 as in the mockup, shrunk with zoom when the window is short */
+.remote {
+  flex: none; width: 320px; height: 1112px; padding: 30px 28px;
+  background: #1D2026; border-radius: 44px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.remote-title { font-size: 15px; letter-spacing: 2px; color: #9AA0A6; font-weight: 600; }
+.grid3, .grid2, .grid4 { width: 100%; display: grid; }
+.grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.grid3.digits { gap: 10px; }
+.rbtn { color: #E8EAED; }
+.rbtn:active, .rbtn.down { transform: translateY(1px); filter: brightness(1.35); }
+.pill { height: 52px; border-radius: 26px; background: #2C3038; font-size: 15px; font-weight: 600; }
+.dpad {
+  width: 232px; height: 232px; border-radius: 50%; background: #2C3038;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr));
+  place-items: center;
+}
+.arrow { border-radius: 14px; background: transparent; display: flex; align-items: center; justify-content: center; }
+.ok { grid-column: 2; grid-row: 2; width: 84px; height: 84px; border-radius: 50%; background: #2563EB; color: #FFFFFF; font-size: 22px; font-weight: 700; }
+.chbtn { height: 56px; border-radius: 16px; background: #343943; font-size: 18px; font-weight: 700; }
+.colour { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.colour .rbtn { width: 100%; height: 40px; border-radius: 8px; }
+.colour span { font-size: 13px; color: #C4C8CE; }
+.num { height: 50px; border-radius: 25px; background: #2C3038; font-size: 20px; font-weight: 600; }
+.remote-hint { margin-top: auto; font-size: 14px; line-height: 1.5; color: #9AA0A6; }
+
+.scenarios { flex: none; display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+.scenarios-label { font-size: 16px; font-weight: 600; }
+.sbtn {
+  height: 40px; padding: 0 18px; border-radius: 20px; background: #FFFFFF;
+  border: 2px solid #C9CCD2; color: #1B1D21; font-size: 15px; font-weight: 600;
+}
+.sbtn.reset { border-color: #8A8F98; background: #F4F5F7; }
+.sbtn.on { background: #1B1D21; color: #FFFFFF; border-color: #1B1D21; }
+.scenarios-note { margin-left: auto; font-size: 14px; color: #4B5058; }
+
+#selftest { position: fixed; left: 0; bottom: 0; margin: 0; max-height: 40vh; overflow: auto; background: #fff; font-size: 11px; z-index: 9; }
+#selftest[hidden] { display: none; }
+
+/* small windows: drop the long texts so the remote and the frame keep the room */
+@media (max-width: 1700px) { .scenarios-note { display: none; } }
+@media (max-width: 1400px) { .sbtn { padding: 0 14px; font-size: 14px; height: 36px; } .scenarios-label { font-size: 15px; } }
+@media (max-height: 800px) { .head p { display: none; } .head h1 { margin: 0; } }

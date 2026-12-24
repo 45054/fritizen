@@ -1,0 +1,104 @@
+Das Erste HD|h264|1280x720|progressive|ac3x1,mp2x3
+DF 1 HD|h264|1920x1080|tt|mp2x1
+Netz Infokanal HD|h264|1920x1080|tt|mp2x1
+QVC HD|h264|1920x1080|tt|ac3x1
+HSE HD|h264|1280x1080|tt|ac3x1
+QVC ZWEI HD|h264|1920x1080|tt|ac3x1
+sonnenklar.TV HD|h264|1280x1080|tt|ac3x1
+ZDF HD|h264|1280x720|progressive|ac3x1,mp2x3
+QVC STYLE HD|h264|1920x1080|tt|ac3x1
+ShopLC HD|h264|1920x1080|tt|aacx1,mp2x1
+HSE EXTRA HD|h264|1280x1080|tt|ac3x1
+rbb Berlin HD|h264|1280x720|progressive|ac3x1,mp2x3
+rbb Brandenburg HD|h264|1280x720|progressive|ac3x1,mp2x3
+MDR Sachsen HD|h264|1280x720|progressive|ac3x1,mp2x3
+WDR HD Köln|h264|1280x720|progressive|ac3x1,mp2x3
+1-2-3.tv HD|h264|1280x1080|tt|ac3x1
+BR Fernsehen Süd HD|h264|1280x720|progressive|ac3x1,mp2x3
+SWR BW HD|h264|1280x720|progressive|ac3x1,mp2x3
+hr-fernsehen HD|h264|1280x720|progressive|ac3x1,mp2x3
+SR Fernsehen HD|h264|1280x720|progressive|ac3x1,mp2x3
+arte HD|h264|1280x720|progressive|mp2x4
+zdf_neo HD|h264|1280x720|progressive|ac3x1,mp2x3
+NDR FS HH HD|h264|1280x720|progressive|ac3x1,mp2x3
+3sat HD|h264|1280x720|progressive|ac3x1,mp2x3
+ONE HD|h264|1280x720|progressive|ac3x1,mp2x3
+wedotv Movies HD|h264|1920x1080|progressive|aacx1
+KiKA HD|h264|1280x720|progressive|ac3x1,mp2x3
+8Sport HD|h264|1920x1080|tt|mp2x1
+phoenix HD|h264|1280x720|progressive|mp2x2
+tagesschau24 HD|h264|1280x720|progressive|ac3x1,mp2x3
+ZDFinfo HD|h264|1280x720|progressive|ac3x1,mp2x3
+Bibel TV HD|h264|1920x1080|tt|mp2x1
+teltOwkanal HD|h264|1920x1080|tt|mp2x1
+NDR FS MV HD|h264|1280x720|progressive|ac3x1,mp2x3
+NDR FS NDS HD|h264|1280x720|progressive|ac3x1,mp2x3
+NDR FS SH HD|h264|1280x720|progressive|ac3x1,mp2x3
+Radio Bremen HD|h264|1280x720|progressive|mp2x3
+ALEX BERLIN HD|h264|1920x1080|tt|mp2x1
+ARD alpha HD|h264|1280x720|progressive|ac3x1,mp2x3
+TV5MONDE|h264|1920x1080|tt|mp2x1
+EspresoTV HD|h264|1920x1080|tt|aacx1,mp2x1
+Saudi TV HD|h264|1920x1080|tt|ac3x1
+Al Jazeera Satellite Channel HD|h264|1920x1080|tt|mp2x1
+ARD-Test-1|h264|1280x720|progressive|ac3x1,mp2x3
+ARD-Test-R|h264|1280x720|progressive|mp2x1
+Lilo.TV|h264|720x576|tt|mp2x1
+kw-tv HD|h264|1920x1080|tt|mp2x1
+ANIXE+|h264|720x576|tt|mp2x1
+EURONEWS GERMAN SD|mpeg2video|720x576|tt|mp2x1
+Melodie TV|mpeg2video|720x576|bb|mp2x1
+DMF|h264|720x576|tt|mp2x1
+volksmusik.TV|h264|720x576|tt|mp2x1
+Schlager Deluxe|h264|544x576|tt|mp2x1
+Handystar TV|h264|720x576|tt|mp2x1
+TELEGOLD|h264|720x576|tt|mp2x1
+sonnenklar.TV|h264|544x576|tt|mp2x1
+Shop LC|h264|720x576|tt|mp2x1
+DOKUSAT|h264|720x576|tt|mp2x1
+K-TV|h264|720x576|tt|mp2x1
+BBC News|h264|720x576|tt|ac3x1
+Bloomberg Europe TV|h264|544x576|tt|mp2x1
+TV BERLIN|mpeg2video|720x576|tt|mp2x1
+HSE Trend|h264|544x576|tt|mp2x1
+nice Berlin|mpeg2video|720x576|tt|mp2x1
+VOXup SD|h264|720x576|tt|mp2x1
+DELUXE MUSIC|h264|544x576|tt|mp2x1
+QVC|h264|544x576|tt|mp2x1
+FREEDOM|h264|720x576|tt|mp2x1
+8Sport|h264|1920x1080|tt|mp2x1
+HGTV|mpeg2video|720x576|progressive|mp2x1
+Spreekanal|mpeg2video|720x576|tt|mp2x1
+RTLup|mpeg2video|720x576|tt|mp2x1
+SAT.1 Gold|mpeg2video|720x576|progressive|mp2x1
+N24 DOKU|mpeg2video|720x576|progressive|mp2x1
+Kabel Eins Doku|mpeg2video|720x576|progressive|mp2x1
+HSE EXTRA SD|mpeg2video|720x576|tt|mp2x1
+Sonlife|mpeg2video|720x576|tt|mp2x2
+CNN|mpeg2video|720x576|tt|mp2x1
+TOGGO Plus|mpeg2video|720x576|tt|mp2x1
+Sat.1|mpeg2video|720x576|progressive|ac3x1,mp2x1
+ProSieben|mpeg2video|720x576|progressive|ac3x1,mp2x1
+VOX|mpeg2video|720x576|tt|mp2x1
+RTLZWEI|mpeg2video|720x576|tt|mp2x1
+Kabel Eins|mpeg2video|720x576|progressive|mp2x1
+SUPER RTL|mpeg2video|720x576|tt|mp2x1
+DMAX|mpeg2video|720x576|tt|mp2x1
+RTL Television|mpeg2video|720x576|bb|ac3x1,mp2x1
+sixx|mpeg2video|720x576|progressive|mp2x1
+TLC|mpeg2video|720x576|progressive|mp2x1
+RTLNITRO|mpeg2video|720x576|tt|mp2x1
+Disney Channel|mpeg2video|720x576|progressive|ac3x1,mp2x1
+Pro7 MAXX|mpeg2video|720x576|progressive|mp2x1
+NICK/CC+1|mpeg2video|720x576|tt|mp2x2
+TELE 5|mpeg2video|720x576|progressive|mp2x1
+SPORT1|mpeg2video|720x576|tt|mp2x1
+Comedy Central|mpeg2video|720x576|tt|mp2x2
+MTV|mpeg2video|720x576|tt|mp2x2
+ntv|mpeg2video|720x576|tt|mp2x2
+WELT|mpeg2video|720x576|tt|mp2x1
+HSE|mpeg2video|720x576|bb|mp2x1
+Bibel TV|mpeg2video|720x576|tt|mp2x1
+Eurosport 1 Deutschland|mpeg2video|720x576|tt|mp2x1
+Service 11000|none|?x?|?|none
+Service 65534|none|?x?|?|none

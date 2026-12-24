@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The teletext page on the PC (dev/teletext/index.html). The stage is the TV's 1920x1080; the tokens
+   are the app's (css/app.css). */
+@font-face { font-family: 'Inter'; src: url('../../fonts/Inter-latin-variable.woff2') format('woff2'); font-weight: 400 700; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../../fonts/JetBrainsMono-latin-500.woff2') format('woff2'); font-weight: 500; }
+html, body { margin: 0; background: #000; overflow: hidden; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000;
+  font-family: 'Inter', sans-serif; color: #f4f4f5; transform-origin: 0 0; }
+/* stands in for the TV picture, which lies below the page on the TV */
+#picture { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+  background: linear-gradient(135deg, #27405a 0%, #5b4a6b 45%, #a8704e 100%); }
+#ttx { position: absolute; left: 328px; top: 40px; width: 1264px; }
+#ttx-page { display: block; width: 1224px; height: 924px; padding: 2px 20px; background: #000; border-radius: 20px; }
+#ttx.is-mix #ttx-page { background: transparent; }
+#ttx-bar { display: flex; margin-top: 14px; height: 56px; }
+.ttx-item { display: flex; align-items: center; justify-content: center; height: 56px; padding: 0 26px;
+  margin-right: 12px; border-radius: 16px; background: rgba(16, 17, 20, 0.86); font-size: 28px; font-weight: 600;
+  font-variant-numeric: tabular-nums; }
+.ttx-item.is-sel { background: #f4f4f5; color: #101114; }
+.ttx-item.is-off { display: none; }
+.ttx-label { font-weight: 500; opacity: 0.72; margin-right: 12px; }
+.chev { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#ttx-prev .chev { margin-right: 8px; }
+#ttx-next .chev { margin-left: 8px; }
+.ttx-digits span { display: inline-block; width: 24px; text-align: center; border-radius: 6px; }
+#ttx-number.is-entry { background: rgba(16, 17, 20, 0.96); color: #f4f4f5; box-shadow: inset 0 0 0 2px #f4f4f5; }
+#ttx-number.is-entry .ttx-digits span.is-sel { background: #f4f4f5; color: #101114; }
+#ttx-hint { align-self: center; margin-left: 8px; font-size: 22px; font-weight: 500; opacity: 0.8; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+#ttx-note { position: absolute; left: 24px; bottom: 16px; font: 500 18px 'JetBrains Mono', monospace; opacity: 0.6; }
