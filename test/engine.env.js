@@ -301,13 +301,14 @@ function serviceAsk(world, req, res, u) {
 }
 
 // The late start for a run's checks: { delayMs, asks, starts, firstAskAt, startedAt, firstSetupAt,
-// ok } (ok: the page asked, the service listened delayMs later, the first SETUP came after it)
+// ok } (ok: the page asked, the service listened delayMs later, the first SETUP came after it;
+// 2 ms less count too: a timer and the wall clock round differently)
 function lateSummary(world, boxLog) {
   const L = world.lateInfo;
   if (!L) return { delayMs: 0, ok: true, info: 'the service ran from the start (--late-ms 0)' };
   const ask = L.asks[0] || null, start = L.starts[0] || null;
   const setup = (boxLog || world.box.log()).find((r) => r.method === 'SETUP') || null;
-  const ok = !!(ask && start && !start.error && start.at - ask.at >= L.delayMs && (!setup || setup.t >= start.at));
+  const ok = !!(ask && start && !start.error && start.at - ask.at >= L.delayMs - 2 && (!setup || setup.t >= start.at));
   const info = !ask ? 'the page never asked for the service' : 'asked ' + L.asks.length + 'x (' + L.asks.map((a) => a.via + (a.dead ? '' : ' (running)')).join(', ') + '), ' +
     (start ? 'listening ' + (start.at - ask.at) + ' ms after the first ask' + (start.error ? ' FAILED ' + start.error : '') : 'never started') +
     (setup ? ', first SETUP ' + (setup.t - ask.at) + ' ms after it' : ', no SETUP');
