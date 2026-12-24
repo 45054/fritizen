@@ -18,7 +18,7 @@ mkdir -p "$stage" "$(dirname "$out")"
 for f in "$@"; do
   [ -e "$f" ] || { echo "pack.sh: $f is missing" >&2; exit 1; }
   mkdir -p "$stage/$(dirname "$f")"
-  cp -r "$f" "$stage/$f"
+  cp -R "$f" "$stage/$f"
 done
 find "$stage" -name .gitkeep -delete
 rm -f "$stage/js/engine.mock.js"

@@ -45,7 +45,7 @@ puts `main.js` and `lib/` into the package.
 ## Tests
 
 ```sh
-make test-service                 # node --test service/test/ and the ES2019 / Node 12 API check
+make test-service                 # node --test service/test/*.test.js and the ES2019 / Node 12 API check
 service/test/node12.sh            # the same tests under Node 12.16.3 (docker node:12.16.3-alpine, no network)
 node service/test/run-all.js      # every test file in its own process, without node:test
 ```

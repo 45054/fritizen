@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Not here on purpose: the Rust release (channel_core/rust-toolchain.toml) and the Node 12.16.3
+# image (service/test/node12.sh). Both follow the TV (Tizen 6.5), not the newest version.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /channel_core
+    schedule:
+      interval: monthly
+    groups:
+      crates:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

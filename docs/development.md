@@ -83,6 +83,11 @@ node dev/q1/desktop.js --run memory2,memory2denied,lost,lostStart,lostOff,lostBo
 - Under Node 12.16.3 `service/test/tunegap.test.js`, a test of waiting times, failed once
   and passed in the four runs after it; not looked into.
 - Nothing in the tests or the desktop runs loads from the internet or tunes the box.
+- On GitHub, `.github/workflows/ci.yml` runs the checks without the desktop runs for every pull
+  request and every push to `main`, the service also under Node 12.16.3; `desktop.yml` runs the
+  desktop runs weekly and by hand, in the runner's current Chrome. `codeql.yml` and `audit.yml`
+  look for known faults and vulnerable crates. The package CI attaches to a run is for trying a
+  change, never for a release (section 9).
 
 ## 4. The app on the PC
 

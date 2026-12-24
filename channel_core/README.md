@@ -39,7 +39,7 @@ The upstream unit tests are kept in their files; Fritizen tests are marked "Frit
 ```
 channel_core/build.sh             # → wasm/channel_core.wasm (git-ignored), runs wasm-opt -Oz if present
 (cd channel_core && cargo test)   # native tests
-node --test test/                 # JS tests; the wasm tests are skipped without wasm/channel_core.wasm
+node --test test/*.test.js        # JS tests; the wasm tests are skipped without wasm/channel_core.wasm
 FRITZ_BOX_LIVE=1 node --test test/core.live.test.js          # plain GETs of the four lists
 FIXTURES_DIR=fixtures [FRITZ_BOX_LIVE=1] node --test test/core.fixture.test.js
 ```

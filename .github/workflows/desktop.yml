@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The desktop runs of docs/development.md section 3: the measurement packages in headless
+# Chrome against a fake TV and a fake box. Too long for every change: weekly, by hand, and when
+# this file changes. The browser is the runner's current Chrome, not the TV's Chromium 85.
+name: Desktop runs
+
+on:
+  schedule:
+    - cron: '23 2 * * 6'
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/desktop.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: engine
+            command: dev/engine-run.js
+          - name: e3 round a
+            command: dev/e3/desktop.js --mode all
+          - name: e3 round b
+            command: dev/e3/desktop-u.js --run b
+          - name: e3 gap
+            command: dev/e3/desktop-u.js --run g
+          - name: e3 round c
+            command: dev/e3/desktop-u.js --run c
+          - name: e3 zap
+            command: dev/e3/desktop-u.js --run z
+          - name: q1
+            command: dev/q1/desktop.js
+          - name: q1 memory and lost streams
+            command: dev/q1/desktop.js --run memory2,memory2denied,lost,lostStart,lostOff,lostBox
+          - name: q1 parts
+            command: dev/q1/desktop.js --run stations,logosCount,logos,programmes,teletext
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build channel_core
+        run: |
+          (cd channel_core && rustup toolchain install)
+          npm install --prefix "$RUNNER_TEMP/binaryen" --ignore-scripts --no-audit --no-fund binaryen@134.0.0
+          PATH="$RUNNER_TEMP/binaryen/node_modules/.bin:$PATH" make core
+      - run: node ${{ matrix.command }}
+        env:
+          CHROMIUM: google-chrome
