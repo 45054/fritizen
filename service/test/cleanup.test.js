@@ -57,6 +57,29 @@ test('a run killed with SIGKILL leaves its session; the next start tears it down
   }
 });
 
+test('a slow write of the state file does not shorten the gap between tunes, nor the time kept for a restart', async function () {
+  const dir = tmpDir();
+  const env = await setup({ box: { sources: { default: SRC } }, stateDir: dir });
+  try {
+    const persist = env.svc.persist;
+    const write = persist._write;
+    persist._write = function () {
+      write.call(persist);
+      const end = Date.now() + 100;
+      while (Date.now() < end) { /* a slow disk */ }
+    };
+    assert.equal((await env.tune(URL)).status, 200);
+    const file = JSON.parse(fs.readFileSync(path.join(dir, 'fritizen-relay-sessions.json'), 'utf8'));
+    const play = env.box.log()[1];
+    assert.equal(play.method, 'PLAY');
+    assert.ok(play.t - file.lastTuneAt < 50, 'time kept ' + (play.t - file.lastTuneAt) + ' ms before PLAY');
+    assert.equal((await env.tune(URL.replace(/freq=[0-9]+/, 'freq=330'))).status, 200);
+    const setups = env.box.log().filter(function (r) { return r.method === 'SETUP'; });
+    assert.equal(setups.length, 2);
+    assert.ok(setups[1].t - play.t >= 1490, 'PLAY to SETUP: ' + (setups[1].t - play.t) + ' ms');
+  } finally { await env.close(); }
+});
+
 test('stale entries older than the box session timeout are ignored; other boxes are left alone', async function () {
   const dir = tmpDir();
   fs.writeFileSync(path.join(dir, 'fritizen-relay-sessions.json'), JSON.stringify({ v: 1, lastTuneAt: Date.now() - 100000, sessions: [

@@ -8,6 +8,11 @@ Every version is checked on one TV (Samsung The Frame 2022, Tizen 6.5, on Wi-Fi)
 FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
 
+## [Unreleased]
+
+- The relay service counts the least time between two channel changes from the moment the
+  request leaves, no longer from before its state file is written: a slow write shortened it.
+
 ## [1.0.0] - 2026-12-24
 
 The first public version.
