@@ -36,9 +36,9 @@ async function browser(run) {
     const page = targets.find((t) => t.type === 'page');
     const ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
-    let id = 0; const wait = {};
-    ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && wait[d.id]) { wait[d.id](d); delete wait[d.id]; } };
-    const send = (method, params) => new Promise((r) => { const n = ++id; wait[n] = r; ws.send(JSON.stringify({ id: n, method, params: params || {} })); });
+    let id = 0; const wait = new Map();
+    ws.onmessage = (m) => { const d = JSON.parse(m.data); const answer = wait.get(d.id); if (typeof answer === 'function') { wait.delete(d.id); answer(d); } };
+    const send = (method, params) => new Promise((r) => { const n = ++id; wait.set(n, r); ws.send(JSON.stringify({ id: n, method, params: params || {} })); });
     const evalJs = async (expr) => {
       const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
       if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));

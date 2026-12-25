@@ -279,8 +279,8 @@ class Connection:
         self.buf += data
 
 
-def bind_udp_pair(family=socket.AF_INET, rcvbuf=4 << 20, addr="", dualstack=False):
-    """Even RTP port + RTCP port. dualstack: IPv6 sockets on :: that also
+def bind_udp_pair(addr, family=socket.AF_INET, rcvbuf=4 << 20, dualstack=False):
+    """Even RTP port + RTCP port on the local address addr. dualstack: IPv6 sockets on :: that also
     receive IPv4 datagrams (IPV6_V6ONLY=0)."""
     if dualstack:
         family, addr = socket.AF_INET6, "::"
@@ -326,7 +326,7 @@ class Session:
         self.conn = conn or Connection(host, source=source, user_agent=user_agent)
         family = socket.AF_INET6 if ":" in host else socket.AF_INET
         self.rtp, self.rtcp, self.client_port = bind_udp_pair(
-            family, addr=(source or "").split("%")[0], dualstack=dualstack)
+            (source or self.conn.local).split("%")[0], family, dualstack=dualstack)
         self.id = None          # session id without ;timeout
         self.timeout = None
         self.stream_id = None

@@ -58,7 +58,9 @@ try {
   main = require('./main.js');
   note('main.js loaded');
 } catch (e) {
-  mainError = String(e && e.stack || e).slice(0, 800);
+  // the page gets the message (GET /probe), the stack goes to the service's own output only
+  mainError = errMsg(e);
+  console.error(e);
   note('main.js failed: ' + mainError);
 }
 
@@ -73,11 +75,11 @@ function cpuTotals() {
       // [busy ms, idle ms] per core
       out.perCore.push([t.user + t.nice + t.sys + t.irq, t.idle]);
     }
-  } catch (e) { out.error = String(e && e.message || e); }
+  } catch (e) { out.error = errMsg(e); }
   return out;
 }
 
-function errMsg(e) { return String(e && e.message || e).slice(0, 160); }
+function errMsg(e) { return e && e.message ? String(e.message).slice(0, 160) : 'thrown: ' + typeof e; }
 
 // rss / heapUsed / external in bytes from whatever the sandbox allows; errors kept
 function memory() {
@@ -239,11 +241,12 @@ function statLine(s) {
 function threads(pid) {
   const out = { at: Date.now(), pid: pid, list: [], error: null, hz: 100 };
   if (!/^\d+$/.test(String(pid))) { out.error = 'pid missing'; return out; }
+  const dir = ROOT + '/proc/' + Number(pid) + '/task';
   let names;
-  try { names = fs.readdirSync('/proc/' + pid + '/task'); } catch (e) { out.error = 'readdir task: ' + errMsg(e); return out; }
+  try { names = fs.readdirSync(dir); } catch (e) { out.error = 'readdir task: ' + errMsg(e); return out; }
   for (let i = 0; i < names.length; i++) {
     try {
-      const t = statLine(fs.readFileSync('/proc/' + pid + '/task/' + names[i] + '/stat', 'utf8'));
+      const t = statLine(fs.readFileSync(dir + '/' + names[i] + '/stat', 'utf8'));
       t.tid = Number(names[i]);
       out.list.push(t);
     } catch (e) { /* gone or not readable */ }
@@ -276,7 +279,8 @@ function startServer() {
     if (u.pathname === '/mem') { send(res, 200, mem(u.query.all === '1')); return; }
     if (u.pathname === '/threads') { send(res, 200, threads(u.query.pid)); return; }
     if (u.pathname === '/relaunch') {
-      const after = Math.max(0, Math.min(60000, Number(u.query.after) || 3000));
+      const asked = Number(u.query.after) || 3000;
+      const after = asked < 60000 ? Math.max(0, asked) : 60000;
       const app = String(u.query.app || '');
       note('relaunch asked: ' + app + ' after ' + after + ' ms');
       setTimeout(function () {

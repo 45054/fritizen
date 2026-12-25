@@ -337,10 +337,17 @@ test('U8: an error without buttons has the detail line too, also on a radio chan
   }
 });
 
+// removes every match, also one that only the removal of another put together
+function strip(text, re) {
+  let before;
+  do { before = text; text = text.replace(re, ''); } while (text !== before);
+  return text;
+}
+
 test('U8: no technical terms or project references in the interface texts', () => {
   const FORBIDDEN = /\bEIT\b|televido|sweep|SETUP|scrambl|RTSP|\bMux|SAT>IP|Kap\.|\btizen\.|webapis|\.m3u|#EXTM3U|\bPID|\bTuner|TEARDOWN|Konzept|Diagnose/i;
   // index.html without the technical page, comments and scripts
-  let html = HTML.replace(/<!--[\s\S]*?-->/g, '');
+  let html = strip(HTML, /<!--[\s\S]*?--!?>/g);
   html = html.slice(0, html.indexOf('id="ov-diag"')) + html.slice(html.indexOf('id="ov-list"'));
   // the page "Über Fritizen" names the projects and licences it has to name; its own check is below
   const about = html.slice(html.indexOf('id="ov-about"'), html.indexOf('id="ov-infobar"')).replace(/<[^>]+>/g, ' ');
@@ -350,7 +357,7 @@ test('U8: no technical terms or project references in the interface texts', () =
   assert.ok(/Inter und JetBrains Mono/.test(about) && /serde/.test(about) && /FFmpeg \(LGPL/.test(about) && /NOTICE\.txt/.test(about), 'what else the package holds, as NOTICE.txt names it');
   assert.ok(/Den Quelltext gibt es unter github\.com\/45054\/fritizen\./.test(about), 'where the source is');
   assert.ok(!/\bEIT\b|sweep|SETUP|scrambl|RTSP|\bMux|SAT>IP|\btizen\.|webapis|\.m3u|\bPID|\bTuner|Diagnose/i.test(about), 'no technical terms there either');
-  html = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+  html = strip(strip(html, /<script\b[\s\S]*?<\/script\b[^>]*>/gi), /<style\b[\s\S]*?<\/style\b[^>]*>/gi);
   const text = html.replace(/<[^>]+>/g, ' ');
   assert.ok(!FORBIDDEN.test(text), 'index.html: ' + (FORBIDDEN.exec(text) || [])[0]);
   // errors and settings

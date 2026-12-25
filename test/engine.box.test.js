@@ -51,7 +51,7 @@ test('box address: a service with another address is told the one of the channel
     assert.deepStrictEqual(e.of('error'), []);
     assert.strictEqual(world.svc.box.host, env.BOX);
     assert.strictEqual(boxLines(e).length, 1, boxLines(e).join('\n'));
-    assert.match(boxLines(e)[0], new RegExp('box address ' + env.BOX.replace(/\./g, '\\.') + ' set'));
+    assert.match(boxLines(e)[0], new RegExp('box address ' + env.BOX.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&') + ' set'));
     // the next change asks nothing
     e.engine.send('tune', { channelId: e.channel('Test SD').id });
     await e.playing('Test SD');

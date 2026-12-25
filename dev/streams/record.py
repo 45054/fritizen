@@ -47,12 +47,14 @@ def main(url, out, secs):
         print("%s %s -> %d in %.1f ms" % (time.strftime("%H:%M:%S"), method, status, (time.monotonic() - t0) * 1000), flush=True)
         return status, hdrs
 
+    # only on the address the box is reached from: that is where it sends the RTP
+    local = ctrl.getsockname()[0]
     rtp = rtcp = None
     for p in range(20000, 20200, 2):
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
-            s.bind(("", p)); s2.bind(("", p + 1))
+            s.bind((local, p)); s2.bind((local, p + 1))
             rtp, rtcp = s, s2
             break
         except OSError:
