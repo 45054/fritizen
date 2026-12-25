@@ -9,7 +9,7 @@
 //
 // Only file names and the collection's three index files are read, no logo. The collection
 // covers all of Europe; the table takes the logos of the channels that its index names for the
-// German cable networks, and those of dev/logos/names.txt and names-vodafone.txt.
+// German cable networks, and those of the name lists beside this file (names*.txt).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -30,10 +30,16 @@ const FIXES = { melodietv: 'melodietv', nick: 'nick', nickelodeon: 'nick',
   arabellamuenchen: 'radioarabella', cnbceuropeeng: 'cnbceurope', inforadio: 'rbb24inforadio', nhkworldjapaneng: 'nhkworldjapan',
   oe2radiooberoesterreich: 'oe2oberoesterreich', oe2radiosalzburg: 'oe2salzburg', oesterreich1: 'oe1', oesterreich3: 'oe3hitradio',
   osterreich3: 'oe3hitradio', radiobobnational: 'radiobobdeutschlandsrockradio', radiocharivarimuenchen: '955charivari', radioffnoldenburg: 'ffn',
-  radiosunshinelive: 'sunshinelive', radioteddyby: 'radioteddy', radioteddyhb: 'radioteddy' };
+  radiosunshinelive: 'sunshinelive', radioteddyby: 'radioteddy', radioteddyhb: 'radioteddy',
+  // the regional windows of a channel, and other spellings of the operators
+  atv: 'augsburgtv', atvhd: 'augsburgtv', rtlhbnds: 'rtl', rtlhhsh: 'rtl', rtlregionalnrw: 'rtl', rtlbayerna: 'rtl', rtlbayernm: 'rtl', rtlbayernn: 'rtl', rtlbayernwue: 'rtl',
+  sat1hhsh: 'sat1', sat1nsbremen: 'sat1', disneytv: 'disneychannel', trttuerk: 'trtturk', euronewsenglisch: 'euronews',
+  aljazeerahdarab: 'aljazeera', aljazeeraarabisch: 'aljazeera', asharqnews: 'asharqnews', asharqnewschannel: 'asharqnews', asharqnewschannelhd: 'asharqnews', dunaworldhd: 'dunaworld', fenfolktv: 'fenfolk',
+  rfo: 'rfooberbayern', allgaeutv: 'allgautv_regiotvschwalben', regiotvschwaben: 'allgautv_regiotvschwalben',
+  suryoyosat: 'suryoyo', schlagerparadies: 'radioschlagerparadies' };
 // Files the app's loader does not take: over 1 MB, or an SVG with a filter, a picture or more
 // in it (js/logos.js, December 2026). Left out, so that nothing is asked for in vain.
-const UNUSABLE = ['atvhd.default', 'atvhd.light', 'babytv.default', 'bn2.default', 'canalalgerie.default', 'halk.default',
+const UNUSABLE = ['atvhd.default', 'atvhd.light', 'augsburgtvhd.default', 'babytv.default', 'bn2.default', 'canalalgerie.default', 'halk.default',
   'hitradiooe3.default', 'nickelodeon.default', 'nickjr.default', 'nickjrhd.default', 'radiosrf2kultur.default',
   'rneradioexterior.default', 'skycrimehd.default', 'sonycrimechannel.default', 'sonycrimechannel.light'];
 
@@ -67,7 +73,7 @@ for (const [ref, logo] of pairs('srp.index')) {
 }
 const read = (file) => fs.readFileSync(path.join(__dirname, file), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && l[0] !== '#');
 const sample = read('names.txt');
-sample.concat(read('names-vodafone.txt')).forEach((n) => { const l = lookup(n); if (l) used.add(l); });
+sample.concat(read('names-vodafone.txt'), read('names-operators.txt')).forEach((n) => { const l = lookup(n); if (l) used.add(l); });
 
 const keys = new Map([...used].map((l) => [l, []]));
 for (const [k, logo] of names) {

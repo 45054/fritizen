@@ -95,8 +95,8 @@ node dev/logos/count.js --mock --save build/logos/mirror     # and a copy of the
 
 ### Picons
 
-The collection names its files its own way, so a table is needed: `js/picons-table.js` (754
-logos, 2852 names, 41 kB, about 13 kB packed), read by `js/picons.js` when the source is first
+The collection names its files its own way, so a table is needed: `js/picons-table.js` (791
+logos, 2954 names, 43 kB, about 14 kB packed), read by `js/picons.js` when the source is first
 used. It holds file and channel names only.
 
 1. **The key:** the channel name in lower case, `ä ö ü ß` written out, `+` as `plus`, `&` as
@@ -108,8 +108,8 @@ used. It holds file and channel names only.
    the table: a channel name cannot lead anywhere else.
 
 `dev/logos/picons.js` makes the table from the collection's index files: the channels its index
-names for the German cable networks, and the names of `dev/logos/names.txt` and
-`names-vodafone.txt` (free channels of Vodafone's networks). Files that the
+names for the German cable networks, and the names in `dev/logos/names*.txt` (one cable list, and
+the free channels of Vodafone, PYUR, NetCologne, M-net, wilhelm.tel and willy.tel). Files that the
 rules of [section 4](#4-what-a-file-may-be) refuse are left out.
 
 ```sh
@@ -287,10 +287,23 @@ at on the sheet:
 - AVM, not found: the operator's information channel, four radio stations, and three names that
   have a stand-in picture (Service 11000, Service 65534, ARD-Test-R).
 - Picons, first candidates of the sample: 170 files, 4.6 MB in all.
-- Vodafone's free channels, by the names of channel scans published at GitHub, December 2026.
-  Berlin with the line-up of 2026: 92 of 93 TV channels at AVM, 92 at Picons. Munich's radio of
-  2026: 105 of 106 and 97. Baden-Württemberg, a list without shopping channels: all 57 at both.
-  Encrypted channels are not in these lists. No list of another operator was at hand.
+- The free channels of the larger cable operators, December 2026, as channels / with a logo at AVM /
+  with a logo in the picons table:
+
+  | operator | TV | radio |
+  |---|---|---|
+  | Vodafone, Berlin and Munich (scan) | 93 / 92 / 92 | 106 / 105 / 97 |
+  | Vodafone West | 86 / 85 / 86 | 87 / 86 / 84 |
+  | PYUR | 105 / 105 / 105 | 72 / 72 / 71 |
+  | NetCologne | 81 / 81 / 81 | 72 / 71 / 68 |
+  | M-net, Munich | 124 / 119 / 124 | not listed |
+  | wilhelm.tel | 162 / 152 / 152 | not listed |
+  | willy.tel | 166 / 157 / 155 | 111 / 111 / 85 |
+
+  Vodafone's first row has the names of channel scans published at GitHub; the others are the
+  operators' lists (Vodafone West: a forum's), where a printed name was put into the broadcast form
+  when the two are known to differ. What a box reads there may be spelled otherwise and then has no
+  logo. Encrypted channels are not counted: the app cannot play them.
 - The channel list was looked at with both sources, for Picons at the real addresses under the
   page's own Content-Security-Policy, the files answered from the copy.
 - The rules of sections 3 to 5 and the interface's part: `test/logos.test.js`; the setting and

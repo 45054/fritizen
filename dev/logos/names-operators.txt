@@ -1,0 +1,497 @@
+# Free channels of M-net (Munich), NetCologne, PYUR, Vodafone West, wilhelm.tel and willy.tel, from their channel
+# lists of 2026. Names as printed there, some put into the form they are broadcast in. For dev/logos/picons.js.
+1-2-3.tv
+1-2-3.tv HD
+1-2-3.tv HD2
+123.live
+123.live HD
+1LIVE
+1LIVE diGGi
+1LIVE diggi
+3Sat HD
+3sat
+3sat HD
+80s80s
+80s80s MV
+89.0 RTL
+90s90s
+917xfm
+ANIXE
+ANIXE HD
+ANIXE+
+ARD alpha HD
+ARD-Test-R
+ARD-alpha HD
+ARTE HD
+ATN Bangla UK
+Al Jazeera English
+Al Jazeera HD
+Al Jazeera HD (arab)
+Al Jazeera Satellite Channel HD
+Al Jazeera arabisch
+Antenne Bayern
+Antenne Brandenburg
+Antenne Niedersachsen HH
+Antenne Niedersachsen Han.
+AntenneSaar
+Arirang TV
+Arirang TV HD
+Armenia 1 TV
+Asharq News
+Asharq News Channel HD
+B5 aktuell
+B5 plus
+BAYERN 3
+BBC News
+BBC News Europe
+BBC Radio (engl.)
+BR Fernsehen Nord HD
+BR Fernsehen Süd HD
+BR Heimat
+BR Klassik
+BR Nord HD
+BR Schlager
+BR Süd HD
+BR-Heimat
+BR-KLASSIK
+BR24
+BR24live
+BVN
+BVN TV
+Bayern 1
+Bayern 2
+Bayern 3
+Bayern 4 Klassik
+Beats Radio
+Bibel TV
+Bibel TV HD
+Bloomberg
+Bloomberg Europe TV
+Bloomberg TV Europe
+Bremen Eins
+Bremen NEXT
+Bremen Vier
+Bremen Zwei
+Byte FM
+CCTV-4
+CGTN
+CGTN News
+CNBC
+CNBC Europe
+CNBC HD
+CNN
+CNN Int.
+CNN International Europe
+COSMO
+Camera Deputati
+Channel 21 HD
+Channel21
+Comedy Central
+Cosmo
+DASDING
+DELUXE MUSIC
+DF1 HD
+DM-SAT
+DMAX
+DMF
+DOKUSAT
+DOKUSAT HD
+DOKUSAT SD
+DRadio DokDeb
+Das Erste HD
+DasDing
+Delta Radio
+Deluxe
+Deluxe Music
+Deutsches Musik Fernsehen
+Deutschlandfunk
+Deutschlandfunk Kultur
+Die Maus
+Die Neue Zeit TV
+Disney Channel
+Disney TV
+Dlf
+Dlf Kultur
+Dlf Nova
+Duna HD
+Duna HD (Europa)
+Duna World HD
+ERF Plus
+EURONEWS GERMAN
+EWTN katholisches TV
+EWTN katholisches TV HD
+Energy 97.1
+Espreso TV
+Espreso TV HD
+Euronews
+Euronews deutsch
+Euronews englisch
+Eurosport 1
+Eurosport 1 Deutschland
+FEN TV
+FREEDOM
+FSK
+Fen Folk TV
+France 2
+France 2 HD
+France 24
+France 24 (en Francais) HD
+France 24 (en Français)
+France 24 (in English)
+France 24 (in English) HD
+France 3
+France 3 HD
+France 4
+France 5 HD
+Franken Fernsehen HD
+Franken Plus HD
+Fritz
+GOD TV
+Genius TV
+HALK TV HD
+HAMBURG.live
+HGTV
+HH ZWEI
+HSE
+HSE Extra
+HSE Extra HD
+HSE HD
+HSE SD
+HSE Trend
+HSE24
+Hamburg 1 HD
+Hamburger Lokalradio
+Handystar
+Handystar TV
+Hope TV
+INPLUS HD
+Inforadio
+JAM FM
+Juwelo HD
+Juwelo TV
+Juwelo TV HD
+JuweloTV
+K-TV
+K-TV HD
+KBS World HD
+Kabel Eins
+Kabel Eins Doku
+Kanal Avrupa
+Kanal Avrupa HD
+KiKA
+KiKA HD
+KiKa HD
+Kiel TV HD
+Klassik Radio
+L-TV
+Lilo.tv
+MC EU
+MC EU HD
+MDR AKTUELL
+MDR Aktuell
+MDR Figaro
+MDR Info
+MDR JUMP
+MDR Jump
+MDR KLASSIK
+MDR KULTUR
+MDR Klassik
+MDR Kultur
+MDR S-ANHALT MD
+MDR S-Anhalt HD
+MDR SACHSEN
+MDR SACHSEN DD
+MDR SPUTNIK
+MDR Sachsen HD
+MDR Sachsen-Anhalt HD
+MDR Sputnik
+MDR THÜR Mitte-W
+MDR THÜRINGEN
+MDR Thüringen HD
+MTV
+MediaShop- Meine Einkaufswelt
+Melodie TV
+N-JOY
+N24 DOKU
+N24 Doku
+NDR 1 NDS Nordost
+NDR 1 Nieders. HAN
+NDR 1 Niedersachsen
+NDR 1 Radio MV
+NDR 1 Radio MV SN
+NDR 1 Welle Nord
+NDR 1 Welle Nord NOR
+NDR 2
+NDR 2 (Hamburg)
+NDR 2 NDS
+NDR 90,3
+NDR Blue
+NDR FS HH HD
+NDR FS MV HD
+NDR FS NDS HD
+NDR FS SH HD
+NDR Info
+NDR Info (Hamburg)
+NDR Info NDS
+NDR Info Spezial
+NDR Kultur
+NDR Schlager
+NDR1 Radio MV SN
+NDR1 Welle Nord KI
+NHK World-Japan HD
+NICK/CC+1
+NIEDERBAYERN TV HD
+NITRO
+NRWision HD
+NTD TV
+Nitro
+Nordwestradio
+ONE HD
+ORF 2 Europe HD
+ORF2 Europe
+ORF2E HD
+OTVA HD
+Oldie Antenne
+One HD
+OstWest 24 HD
+OstWest24 HD
+PCNE Chinese
+PCNE Chinese HD
+PHOENIX HD
+PRO TV International
+Parlamento
+Pro7 MAXX
+ProSieben
+ProSieben MAXX
+QVC
+QVC Deutschland
+QVC HD
+QVC STYLE HD
+QVC Style HD
+QVC ZWEI HD
+QVC2 HD
+R.SH
+RADIO 21
+RADIO BOB!
+RFI France
+RHH
+ROCK ANTENNE
+ROCK ANTENNE Hamburg
+ROCK FM
+RPR1
+RPR1.
+RSI LA 1 HD
+RSI LA 2 HD
+RTL
+RTL Bayern A
+RTL Bayern M
+RTL Bayern N
+RTL Bayern WÜ
+RTL HB NDS
+RTL HH SH
+RTL RADIO
+RTL Regional NRW
+RTL Television
+RTL Up
+RTL up
+RTLZWEI
+RTLup
+Radio 21
+Radio BOB!
+Radio Bollerwagen
+Radio Bremen
+Radio Bremen HD
+Radio Bremen TV HD
+Radio Hannover
+Radio Horeb
+Radio Paloma
+Radio Regenbogen
+Radio Salü
+Radio TEDDY
+Radio Teddy
+Record TV
+Record TV HD
+Regio TV Schwaben HD
+RiC
+Rock Antenne
+SAT.1
+SAT.1 Bayern
+SAT.1 Gold
+SAT.1 HH/SH
+SAT.1 NRW
+SAT.1 NS/Bremen
+SCHLAGER DELUXE
+SCHLAGERPARADIES
+SIXX
+SPORT1
+SR 1 Europawelle
+SR 2 KulturRadio
+SR 3 Saarlandwelle
+SR Fernsehen HD
+SR kultur
+SRF 1 HD
+SRF info HD
+SRF zwei HD
+SUPER RTL
+SWR 1 BW
+SWR 1 RP
+SWR 3
+SWR 4 BW
+SWR 4 RP
+SWR 5.1 Kultur
+SWR Aktuell
+SWR BW HD
+SWR Fernsehen RP HD
+SWR Info
+SWR Kultur
+SWR RP HD
+SWR1 BW
+SWR1 RP
+SWR2
+SWR2 5.1
+SWR3
+SWR4 BW
+SWR4 RP
+SYLT1 HD
+Sat.1 Gold
+Saudi TV HD
+Schlager
+Schlager Deluxe
+Schlager Radio
+Schwarzwaldradio
+Shop LC
+Shop LC HD
+Sky News Intl
+Sonlife
+Sonnenklar TV
+Sparhandy TV
+Spirit TV
+Spirit TV SD
+Super RTL
+Suryoyo SAT
+Suryoyo Sat
+Sylt 1 HD
+TELE 5
+TELEGOLD
+TIDE TV HD
+TIDE.radio
+TIDE.tv HD
+TLC
+TOGGO plus
+TRT Türk
+TRT Türk HD
+TV 5 turk.
+TV Hamburg DIREKT
+TV Mainfranken HD
+TV5MONDE
+TV5MONDE EUROPE
+TV5MONDE EUROPE HD
+TVC News
+TVR International
+TVRUS
+Tele 5
+Toggo plus
+Tunisie Nationale
+UNSERDING
+UnserDing
+VOX
+VOXup
+Volksmusik
+Volksmusik TV
+Volksmusik.TV
+WDR 2
+WDR 2 Rheinland
+WDR 3
+WDR 4
+WDR 5
+WDR Aachen HD
+WDR Bielefeld HD
+WDR Bonn HD
+WDR Dortmund HD
+WDR Duisburg HD
+WDR Düsseldorf HD
+WDR Essen HD
+WDR Event
+WDR HD Aachen
+WDR HD Bielefeld
+WDR HD Bonn
+WDR HD Dortmund
+WDR HD Duisburg
+WDR HD Düsseldorf
+WDR HD Essen
+WDR HD Köln
+WDR HD Münster
+WDR HD Siegen
+WDR HD Wuppertal
+WDR Köln HD
+WDR Mediathek (Internet)
+WDR Münster HD
+WDR Siegen HD
+WDR Test A
+WDR Wuppertal HD
+WELT
+Welt der Wunder HD
+Welt der Wunder TV
+YOL TV
+YOU FM
+ZDF
+ZDF HD
+ZDFinfo
+ZDFinfo HD
+ZDFneo HD
+a.tv
+a.tv HD
+allgäu.tv HD
+arte HD
+bigFM
+bigFM Saarland
+egoFM
+euronews
+ffn
+ffn Hannover
+h1 HD
+hr 1
+hr 2
+hr 3
+hr 4
+hr HD
+hr INFO
+hr fernsehen HD
+hr iNFO
+hr-fernsehen HD
+hr-iNFO
+hr1
+hr2
+hr3
+hr4
+kabel eins
+kabel eins Doku
+münchen.tv HD
+n-tv
+noa4 Hamburg HD
+noa4 Norderstedt HD
+ntv
+pearl.tv HD Shop
+phoenix HD
+radio SAW
+radio horeb
+radio3
+radioBERLIN 88,8
+radioeins
+rbb 88.8
+rbb Berlin HD
+rbb Brandenburg HD
+rbb24 Inforadio
+rbbKultur
+revelation
+rfo HD
+sixx
+sonnenklar.TV
+sonnenklar.TV HD
+sunshine live
+tagesschau24 HD
+tv.ingolstadt HD
+volksmusik.tv
+wedo movies HD
+zdf_neo
+zdf_neo HD
