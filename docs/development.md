@@ -244,15 +244,16 @@ write to the repository see.
 1. Set the version in `config.xml`, `package.json`, `APP_VERSION` (`js/state.js`; the app shows
    it in the settings and on the technical page) and `VERSION` (`service/lib/service.js`). Give the section of
    [CHANGELOG.md](../CHANGELOG.md) the version and a date. Merge that into `main`.
-2. Tag that commit as a release candidate and push the tag:
-   `git tag v<version>-rc.1 <commit> && git push origin v<version>-rc.1`. The workflow checks the
+2. On GitHub: Actions, "Release draft", "Run workflow", branch `main`. Or tag the commit as a
+   release candidate, `git tag v<version>-rc.1 <commit> && git push origin v<version>-rc.1`; the
+   tag must name the version of step 1. The workflow checks the
    versions, the change log and that the commit is on `main` (`tools/release.js`), runs all checks
    of `ci.yml`, builds the package and makes the draft "Fritizen <version>": the change log's
    section, `fritizen-<version>.wgt` and its SHA-256.
 3. Download the package **from the draft**, install that very file (section 7) and check it on
    the TV, so that the package released is the package checked: a package built again is not the
    same file (section 2).
-4. A fault: mend it on `main` and push `-rc.2`. The draft gets the new package and its notes are
+4. A fault: mend it on `main` and start the workflow again (with a tag: `-rc.2`). The draft gets the new package and its notes are
    written anew; what was changed by hand in them is lost.
 5. In order: publish the draft. GitHub sets the tag `v<version>` on the commit the package was
    built from. Attach the archive of the recorded reports (section 8), if there are any.
