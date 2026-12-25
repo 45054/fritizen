@@ -241,8 +241,8 @@ A release is a git tag `v<version>` and the package that was checked on the TV. 
 the package (`.github/workflows/release.yml`) and puts it into a draft that only those who may
 write to the repository see.
 
-1. Set the version in `config.xml`, `package.json` and `APP_VERSION` (`js/state.js`; the
-   app shows it in the settings and on the technical page). Give the section of
+1. Set the version in `config.xml`, `package.json`, `APP_VERSION` (`js/state.js`; the app shows
+   it in the settings and on the technical page) and `VERSION` (`service/lib/service.js`). Give the section of
    [CHANGELOG.md](../CHANGELOG.md) the version and a date. Merge that into `main`.
 2. Tag that commit as a release candidate and push the tag:
    `git tag v<version>-rc.1 <commit> && git push origin v<version>-rc.1`. The workflow checks the

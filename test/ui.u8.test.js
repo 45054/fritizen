@@ -188,7 +188,7 @@ test('U8: every field has a value from the mock engine, and the buffer and servi
   assert.strictEqual(t.v(15), '13 %');
   assert.strictEqual(t.v(16), '–', 'no reading of the TV yet');
   assert.strictEqual(t.v(17), '–');
-  assert.strictEqual(t.v(18), 'Fritizen 1.0.1');
+  assert.strictEqual(t.v(18), 'Fritizen 1.1.0');
   assert.strictEqual(t.v(19), '–');
   t.engine.mock.scenario('loss');
   t.clock.advance(2000);

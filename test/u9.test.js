@@ -28,7 +28,7 @@ test('menu: the entries, in this order', () => {
   assert.deepStrictEqual(rows.map((r) => r.icon), MENU_KEYS);
   // three groups: the channels and their programmes, the favourites, the channel that plays and the app
   assert.deepStrictEqual(rows.filter((r) => r.group).map((r) => r.key), ['favlist', 'chan']);
-  assert.strictEqual(createStore.VERSION, 'Fritizen 1.0.1');
+  assert.strictEqual(createStore.VERSION, 'Fritizen 1.1.0');
 });
 
 test('menu: up/down wrap, back closes, every entry opens its screen', () => {

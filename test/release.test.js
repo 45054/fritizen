@@ -7,7 +7,8 @@ const { versionOf, sectionOf, problems, notes } = require('../tools/release.js')
 
 const LOG = '# Changelog\n\n## [Unreleased]\n\n- later\n\n## [1.1.0] - 2027-01-02\n\n- new\n\n### More\n\n- text\n\n## [1.0.10] - 2026-12-24\n\n- old\n\n## [1.0.1] - 2026-12-24\n';
 const files = (v) => ({ config: '<?xml version="1.0"?>\n<widget id="x"\n  version="' + v + '" viewmodes="maximized">', pkg: '{ "version": "' + v + '" }',
-  state: "  var APP_VERSION = 'Fritizen " + v + "';", changelog: LOG });
+  state: "  var APP_VERSION = 'Fritizen " + v + "';",
+  service: "'use strict';\nconst VERSION = '" + v + "';", changelog: LOG });
 
 test('release: only a tag of a release candidate names a version', () => {
   assert.strictEqual(versionOf('v1.1.0-rc.1'), '1.1.0');
@@ -25,6 +26,6 @@ test('release: the notes are the section of the version and the checksum of the 
 
 test('release: every place that names the version must name that of the tag', () => {
   assert.deepStrictEqual(problems('1.1.0', files('1.1.0')), []);
-  assert.strictEqual(problems('1.0.10', files('1.1.0')).length, 3);
+  assert.strictEqual(problems('1.0.10', files('1.1.0')).length, 4);
   assert.strictEqual(problems('1.2.0', files('1.2.0')).length, 1, 'no section in the change log');
 });

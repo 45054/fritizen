@@ -8,9 +8,9 @@ Unless its section says otherwise, a version is checked on one TV (Samsung The F
 FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-25
 
-Checked by the PC tests and desktop runs only, not yet on the TV.
+Channel logos: a choice of the source, and none unasked.
 
 - "Senderlogos" is now a choice of three: "Aus", "Von FRITZ! (AVM)" and "Picons", the free
   collection at GitHub with mostly newer logos, many of them made for a dark ground. Each source
