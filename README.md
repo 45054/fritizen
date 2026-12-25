@@ -10,7 +10,7 @@ a classic receiver. The interface is in German.
 - Infobar with the running and the next programme, a programme guide for all channels
 - Teletext, subtitles (DVB and teletext), choice of the sound track and the picture format
 - Radio with the text the station sends (title and artist)
-- Channel logos, loaded from the box maker's server (can be switched off)
+- Channel logos, off as delivered: from the box maker's server or from the free picons collection
 - Everything with the six keys ▲ ▼ ◄ ► OK and Back of Samsung's Smart Remote
 
 **Version 1.0.1.** Version 1.0.0 was tested on one TV (Samsung The Frame 2022, Tizen 6.5) and one FRITZ!Box 6690
@@ -22,7 +22,8 @@ and is not connected with either.
 
 How it works: a background service inside the app package tunes the box by RTSP, receives
 the channel as RTP over UDP and serves it on `http://127.0.0.1:8791`, where Samsung's player
-(AVPlay) plays it. Nothing but the request for channel logos leaves the home network.
+(AVPlay) plays it. Nothing leaves the home network, unless channel logos
+are switched on.
 Details: [docs/architecture.md](docs/architecture.md).
 
 ## What it needs
@@ -101,7 +102,7 @@ runs on the TV, releases): [docs/development.md](docs/development.md).
   pauses.
 - The box address is an IPv4 address (no host name, no IPv6).
 - The picture format "Zoom" looks like "Automatisch" on the test TV.
-- Channel logos come from the internet (a setting, on as delivered).
+- Channel logos come from the internet (a setting, off as delivered), and not every channel has one.
 
 The full list, with causes and what is unchecked: [docs/known-issues.md](docs/known-issues.md).
 
@@ -135,10 +136,11 @@ channel module, and tables from FFmpeg for the radio text. The app shows the sho
 under "Einstellungen", "Über Fritizen". `tools/vendor/acorn/` is acorn 6.0.5 (MIT), used
 only by the language-level check and not part of the package.
 
-The channel logos are those the FRITZ!Box's own interface shows. The TV loads them at run
-time from the box maker's server (`tv.avm.de`), which states no licence for them; they are
-the marks of their broadcasters. The repository and the package hold no logo file, only the
-rule that makes a file name from a channel name ([docs/logos.md](docs/logos.md)).
+The repository and the package hold no channel logo. When the user chooses a source, the TV
+loads the logos at run time: from the box maker's server (`tv.avm.de`), which states no licence
+for them, or from the [picons collection](https://github.com/picons/picons) (GPL-3.0). They are
+the marks of their broadcasters. `js/picons-table.js`, a table of file and channel names, is
+derived from the picons collection and under GPL-3.0 ([docs/logos.md](docs/logos.md)).
 
 "FRITZ!" and "FRITZ!Box" are marks of FRITZ! GmbH (AVM GmbH until 2025), "Tizen" is a mark
 of the Linux Foundation, "Samsung" a mark of Samsung. They are named only to say what

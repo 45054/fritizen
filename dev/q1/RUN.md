@@ -310,6 +310,7 @@ Five variants: `off` and `offAgain` (the setting "Senderlogos" off, at the begin
 end), `plain` (the large picture), `pinned` (the same, kept in memory), `small` (a list tile's size,
 kept in memory: the app as it is).
 
+The source is the one that is set, with "Aus" the box maker's; the setting is put back at the end.
 Per variant: 150 steps down and 150 up at a held key's pace, then as fast as frames come.
 `parts.logos.logos` counts `known` channels with a candidate, `have` logos shown, and in `loader`
 the loader's work. Logos not yet on the TV are loaded from the internet

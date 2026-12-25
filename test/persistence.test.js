@@ -98,7 +98,7 @@ test('restart: every setting of the settings page, the technical-page switch, fa
   setting(a, 'gap');                                   // a second step: 4 s
   a.store.setBox('192.168.178.1');                     // the address row
   const set = a.s().set;
-  assert.deepStrictEqual(set, { box: '192.168.178.1', separate: true, netOrder: true, radio: false, logos: false, arrowZap: false, buffer: 1, gap: 2, diag: true });
+  assert.deepStrictEqual(set, { box: '192.168.178.1', separate: true, netOrder: true, radio: false, logos: 1, arrowZap: false, buffer: 1, gap: 2, diag: true });
   assert.deepStrictEqual(stored(b, 'ftv.settings'), set);
   a.engine.emit('channels', fixture({ separate: true, radio: false }));
   a.store.zapTo('s2');
@@ -218,11 +218,12 @@ test('the last channel is tuned after the list has come, not before; without a s
   assert.deepStrictEqual(fresh.tunes(), ['h1']);
 });
 
-test('writes happen when the value changes, not before: a start without input writes only the zap of the start', () => {
+test('writes happen when the value changes, not before: a start without input writes the zap of the start, and the settings with the first one', () => {
   const b = fakeBackend();
   const t = run(b);
   t.settle();
-  assert.deepStrictEqual([...b.m.keys()].sort(), ['ftv.last']);
+  assert.deepStrictEqual([...b.m.keys()].sort(), ['ftv.last', 'ftv.settings'], 'the settings mark an installation of 1.1 or later');
+  assert.strictEqual(stored(b, 'ftv.settings').buffer, 0);
   setting(t, 'buffer');
   assert.deepStrictEqual(stored(b, 'ftv.settings').buffer, 1);
 });
@@ -325,7 +326,7 @@ test('stored content that is broken or wrong never breaks the app: defaults are 
   put('ftv.last', 12345);
   put('ftv.tab', 'nonsense');
   const t = run(b);
-  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: true, arrowZap: true, buffer: 0, gap: 0, diag: false });
+  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, gap: 0, diag: false });
   assert.deepStrictEqual(t.engine.of('init'), [{ box: '', profile: 'fast', bufferMs: 1000, minTuneGapMs: 2000 }]);
   assert.deepStrictEqual(t.s().favs, {});
   assert.strictEqual(t.s().tuned, 'h1');
@@ -345,7 +346,7 @@ test('stored content that is partly valid keeps what is valid', () => {
   put('ftv.settings', { buffer: 2, gap: 5, radio: 'no', box: '192.168.0.7' });
   put('ftv.favs', [{ id: 'h2', name: 'HD Sender 2', mux: 'm/2', kind: 'hd' }, 42, { nope: 1 }, 'zz']);
   const t = run(b);
-  assert.deepStrictEqual(t.s().set, { box: '192.168.0.7', separate: false, netOrder: false, radio: true, logos: true, arrowZap: true, buffer: 2, gap: 0, diag: false });
+  assert.deepStrictEqual(t.s().set, { box: '192.168.0.7', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 2, gap: 0, diag: false });
   assert.deepStrictEqual(Object.keys(t.s().favs).sort(), ['h2']);   // the bare id 'zz' has no name and is not in the list
 });
 
@@ -423,9 +424,9 @@ test('the settings written are exactly the known keys (nothing else leaks into s
   const old = fakeBackend();
   old.m.set('ftv.settings', JSON.stringify({ v: 1, d: { box: '', separate: false, radio: true, arrowZap: true, profile: 0, epgStart: true, diag: false, unknown: 1 } }));
   const u = run(old);
-  assert.deepStrictEqual(u.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: true, arrowZap: true, buffer: 0, gap: 0, diag: false });
+  assert.deepStrictEqual(u.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, gap: 0, diag: false });
   setting(u, 'radio');
-  assert.deepStrictEqual(stored(old, 'ftv.settings'), { box: '', separate: false, netOrder: false, radio: false, logos: true, arrowZap: true, buffer: 0, gap: 0, diag: false });
+  assert.deepStrictEqual(stored(old, 'ftv.settings'), { box: '', separate: false, netOrder: false, radio: false, logos: 0, arrowZap: true, buffer: 0, gap: 0, diag: false });
 });
 
 test('settings of 0.6: the buffer profile "Stabil" becomes the 2 s buffer, "Schnell" the 1 s buffer', () => {
@@ -439,12 +440,12 @@ test('settings of 0.6: the buffer profile "Stabil" becomes the 2 s buffer, "Schn
   };
   const init = (t) => t.engine.of('init');
   const stable = start({ profile: 1 });
-  assert.deepStrictEqual(stable.s().set, { box: '192.168.0.1', separate: false, netOrder: false, radio: true, logos: true, arrowZap: true, buffer: 1, gap: 0, diag: false });
+  assert.deepStrictEqual(stable.s().set, { box: '192.168.0.1', separate: false, netOrder: false, radio: true, logos: 1, arrowZap: true, buffer: 1, gap: 0, diag: false });
   assert.deepStrictEqual(init(stable), [{ box: '192.168.0.1', profile: 'stable', bufferMs: 2000, minTuneGapMs: 2000 }]);
   // the start alone writes nothing; the next change writes the new keys, and the buffer stays
   assert.strictEqual(stored(stable.b, 'ftv.settings').profile, 1);
   setting(stable, 'gap');
-  assert.deepStrictEqual(stored(stable.b, 'ftv.settings'), { box: '192.168.0.1', separate: false, netOrder: false, radio: true, logos: true, arrowZap: true, buffer: 1, gap: 1, diag: false });
+  assert.deepStrictEqual(stored(stable.b, 'ftv.settings'), { box: '192.168.0.1', separate: false, netOrder: false, radio: true, logos: 1, arrowZap: true, buffer: 1, gap: 1, diag: false });
   const again = run(stable.b, { withList: false });
   assert.deepStrictEqual([again.s().set.buffer, again.s().set.gap], [1, 1]);
   assert.deepStrictEqual(init(again), [{ box: '192.168.0.1', profile: 'stable', bufferMs: 2000, minTuneGapMs: 3000 }]);
@@ -495,4 +496,31 @@ test('a channel that ends in an error that does not pass is not the start channe
   assert.strictEqual(stored(b, 'ftv.last').id, 'h3');
   t.engine.emit('state', { phase: 'playing', channelId: 'h5' });
   assert.strictEqual(stored(b, 'ftv.last').id, 'h5');
+});
+
+test('settings of 1.0: "Senderlogos" on stays on, as the box maker\'s logos; off and a new installation are off', () => {
+  const start = (put) => {
+    const b = fakeBackend();
+    Object.keys(put).forEach((k) => b.m.set(k, JSON.stringify({ v: 1, d: put[k] })));
+    const t = run(b);
+    t.b = b;
+    return t;
+  };
+  const last = { id: 'h2', name: 'HD Sender 2', mux: 'm/2', kind: 'hd' };
+  assert.strictEqual(start({ 'ftv.settings': { logos: true } }).s().set.logos, 1);
+  assert.strictEqual(start({ 'ftv.settings': { logos: false }, 'ftv.last': last }).s().set.logos, 0);
+  assert.strictEqual(start({ 'ftv.settings': { logos: 2 } }).s().set.logos, 2);
+  assert.strictEqual(start({ 'ftv.settings': { logos: 3 } }).s().set.logos, 0);
+  // used, and no setting ever changed: logos were on as delivered
+  const used = start({ 'ftv.last': last });
+  assert.strictEqual(used.s().set.logos, 1);
+  used.store.zapTo('h3');
+  assert.strictEqual(run(used.b).s().set.logos, 1);
+  // a new installation is off, and still is at its second start
+  const fresh = start({});
+  assert.strictEqual(fresh.s().set.logos, 0);
+  fresh.store.zapTo('h3');
+  fresh.settle();
+  assert.ok(stored(fresh.b, 'ftv.last'));
+  assert.strictEqual(run(fresh.b).s().set.logos, 0);
 });

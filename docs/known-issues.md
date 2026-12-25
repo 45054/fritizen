@@ -398,33 +398,31 @@ transitions are three rules in `css/app.css` (`--fade`, the slide of `#ov-infoba
 
 ### 16. Channel logos
 
-A channel's tile shows the logo from the box maker's server `tv.avm.de`, kept on the TV; the
-setting "Senderlogos" switches it ([logos.md](logos.md)).
+The setting "Senderlogos" chooses where a channel's logo comes from: "Aus" (as delivered), "Von
+FRITZ! (AVM)" (`tv.avm.de`) or "Picons" (a free collection at GitHub)
+([logos.md](logos.md)).
 
-- **Several logos show a broadcaster's earlier look** (Das Erste HD, ZDF HD, ProSieben, kabel
-  eins and VOX among them): the server's files are partly from 2015
-  ([logos.md §2](logos.md#2-the-source)). A logo that changes at the server arrives within 30
-  days.
-- **Colours are changed in logos.** They are drawn for a light ground, so the app lightens the
-  dark parts that meet its dark tile (black becomes white, dark blue light blue) and takes out a
-  white page. Known flaws, all readable: a dim mid-blue can stay in a word mark, a very pale
-  part can nearly vanish, reds get a little lighter
-  ([logos.md §5](logos.md#5-from-a-candidate-to-a-tile)).
-- **No logo, the short name stays:** for channels the server has no file for, 8 of a sample of
-  211 names. The file name is made from the channel's name; nothing is guessed. A stand-in
-  picture the app does not know yet would be shown as a logo.
+- **AVM: several logos show a broadcaster's earlier look** (Das Erste HD, ZDF HD, ProSieben,
+  kabel eins and VOX among them): the server's files are partly from 2015. Most stand on a white
+  tile, a few with white letters on a dark one.
+- **Picons: more channels have none,** 28 of a sample of 211 names against 8 at AVM, most of them
+  local stations. Some mid-blue logos (NDR, Das Erste, phoenix) are dull on the dark tile. A
+  channel that is renamed needs a new table in the app
+  ([logos.md §3](logos.md#picons)).
+- **No logo, the short name stays.** Nothing is guessed, and the other source is not asked.
+- **Whatever the source has is shown.** Files are checked for being harmless, not for being the
+  right picture; a wrong or changed logo there appears on the TV within about 30 days.
 - **Wide word marks are small** in the list's tile (92 × 52 px): a logo is never cut or
   stretched.
-- **The first start with logos loads about 2 MB** in the background, 55 s for 199 logos on the
-  TV ([logos.md §8](logos.md#8-what-is-checked)). Until a logo is there its tile shows the short
-  name. Later starts load nothing for 30 days.
-- **With the setting on, the TV asks `tv.avm.de` for logo files,** which tells that server the
-  TV's public address and the names of the list's channels
-  ([logos.md §9](logos.md#9-what-leaves-the-home-network)). With "Aus" no request leaves the home
-  network.
-- **Not checked on the TV:** the lists scrolled with the logos of this server (with logos of
-  another source they ran as without logos), whether the picture holds during the first load,
-  and a TV without internet (PC tests only: the app stops asking after five failures).
+- **The first start with logos loads about 2 MB** (AVM; 55 s for 199 logos on the TV) or up to
+  about 5 MB (Picons, not timed) in the background. Until a logo is there its tile shows the
+  short name. Later starts load nothing for 30 days.
+- **With a source chosen, its server learns** the TV's public address and which channels are in
+  the list ([logos.md §9](logos.md#9-what-leaves-the-home-network)). With "Aus" no request leaves
+  the home network.
+- **Not checked on the TV:** the three values of the setting, the white tiles, and Picons with
+  its SVG files at all; the lists scrolled with the logos of AVM; whether the picture holds during
+  the first load; a TV without internet (PC tests only: the app stops asking after five failures).
 
 ## Security
 
@@ -438,8 +436,8 @@ The guards are described in [security.md](security.md). Left open, each with its
 - A device in the home network can answer the search for the box, and what answers at the box's
   address is believed: the box's lists and streams have neither a login nor encryption.
 - The broadcast's packets are taken by their sender's address only.
-- With "Senderlogos" on, the logos' server learns the TV's public address and the channels of
-  the list (issue 16).
+- With a source chosen under "Senderlogos", its server learns the TV's public address and the channels of
+  the list, and its files are not pinned to a known state (issue 16).
 
 Of the guards, the app's start, playing, the search and the reading of the kept programme data
 were checked on the TV, in one short run ([security.md §4](security.md#on-the-tv)).

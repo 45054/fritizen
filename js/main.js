@@ -33,7 +33,7 @@
 // setting "Senderlogos"; on a PC page (the harness, the test runs) only with `logos=1` in the
 // page URL or after `FTV.app.logos.enable()`. `logos=0` keeps it off on the TV too, and so does
 // `window.FTV_LOGOS = false`, which the fake TV of the PC runs sets. A PC page cannot read the
-// logos' server (it sends no CORS headers; the TV's app may read it all the same):
+// logos' server (the box maker's sends no CORS headers; the TV's app may read it all the same):
 // `enable({ mirror })` or `window.FTV_LOGO_MIRROR` names a copy of its files beside the page
 // (dev/logos/count.js).
 //
@@ -96,11 +96,11 @@
   // what the loader fetches in the background.
   function logoOrder(state) {
     var list = Object.keys(state.channels || {}).map(function (id) { return state.channels[id]; })
-      .filter(function (c) { return c.logo && c.logo.length; })
+      .filter(function (c) { return !!ui.logoUrls(state, c); })
       .sort(function (a, b) { return a.num - b.num; });
     var at = 0;
     for (var i = 0; i < list.length; i++) if (list[i].id === state.cur) { at = i; break; }
-    return list.slice(at).concat(list.slice(0, at)).map(function (c) { return c.logo; });
+    return list.slice(at).concat(list.slice(0, at)).map(function (c) { return ui.logoUrls(state, c); });
   }
 
   // What the store keeps between runs (js/store.js, docs/ui-store.md): the page's localStorage,
@@ -163,6 +163,8 @@
     if (FTV.createLogoLoader && doc === root.document && FTV.createLogoLoader.supported(root)) {
       logos = FTV.createLogoLoader({
         enabled: function () { return logosOn && !!store.getState().set.logos; },
+        // the box maker's logos are drawn for a light ground, the picons are taken for a dark one
+        drawnFor: function (url) { return FTV.picons && url.indexOf(FTV.picons.base) === 0 ? 'dark' : 'light'; },
         pinning: root.FTV_LOGO_PINNING !== false,      // false: the measurement dev/q1
         onReady: function (patch) { store.setLogos(patch); }
       });
@@ -188,11 +190,13 @@
       }
       if (prev && state.channels === prev.channels && state.set.logos === prev.set.logos) return;
       var order = logoOrder(state);
+      // the other source was chosen: what still waits is not asked for any more
+      if (prev && state.set.logos !== prev.set.logos) logos.pause();
       if (!order.length) return;
       if (!pruned && FTV.logoNames) {
-        // what was kept for another source of logos (a build before 1.0) is dropped once
+        // what was kept for a source that is no longer offered is dropped once
         pruned = true;
-        logos.prune(FTV.logoNames.base);
+        logos.prune([FTV.logoNames.base].concat(FTV.picons ? [FTV.picons.base] : []));
       }
       logos.warm(order, delayMs);
     }

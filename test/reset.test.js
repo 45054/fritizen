@@ -36,7 +36,7 @@ function createStorage() {
 }
 
 const SCRIPTS = Array.from(fs.readFileSync(path.join(env.ROOT, 'index.html'), 'utf8').matchAll(/<script src="(js\/[^"]+)">/g)).map((x) => x[1])
-  .filter((f) => f !== 'js/engine.mock.js' && !/^js\/ui\//.test(f));
+  .filter((f) => f !== 'js/engine.mock.js' && (f === 'js/ui/util.js' || !/^js\/ui\//.test(f)));
 
 // One page load of the app on `disk` = { local, session, idb }.
 function openPage(world, disk) {
@@ -127,6 +127,7 @@ async function use(page, disk) {
   page.press('right', 'right', 'up', 'ok', 'back');                          // a favourite
   page.toRow('buffer'); page.press('right', 'back');
   page.toRow('netOrder'); page.press('right', 'back');
+  page.toRow('logos'); page.press('right', 'back');
   page.toRow('diag'); page.press('ok', 'back');
   await page.wait((s) => s.order !== null, 'the list by numbers');
   const sd = page.store.listFor('all').find((c) => c.name === 'Test SD');

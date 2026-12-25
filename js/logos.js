@@ -21,10 +21,10 @@
 //      picture (a grey TV set) under a few names, so "a picture came" says nothing. The first
 //      candidate that is a logo is taken; if none is, the channel has none.
 //   3. The picture is cut to what is drawn, scaled to the largest tile and measured: how well
-//      what is drawn is seen on the dark tile. The server's logos are drawn for a light ground;
-//      what a dark tile swallows of one (a black word, a dark blue sign) is lightened
-//      (`relight`), so that every logo stands on the dark tile. The light tile is left for the
-//      logo that cannot be helped that way.
+//      what is drawn is seen on the light and on the dark tile. Its colours are not touched.
+//      The box maker's logos are drawn for a light ground and stand on the light tile, those
+//      of the picons collection on the dark one; a logo that would not be seen there gets the
+//      other tile. Of a picons logo its other versions are tried first.
 //   4. It is scaled a second time to the tile of the lists, which then draws it without
 //      scaling. Both are stored.
 //   5. The loader keeps an Image of every picture it hands out. A blob: picture that nothing
@@ -37,49 +37,34 @@
 // (a TV that is kept off it, an outage): the loader then stops asking, tries one logo after
 // `retryMs`, and gives up for this run after `retries` such rounds. Kept pictures are shown all
 // the same, also those that are due for a refresh.
-// The server's files are PNGs of 0.6 to 60 kB with and without margins; after step 4 every logo
-// is a PNG of at most 288 x 152 px and one of at most 74 x 38 px.
+// A file is a PNG or, under a name that ends in .svg, an SVG of a logo's size; an SVG with
+// anything in it that a logo does not need is not drawn (`svgText`). After step 4 every logo is a
+// PNG of at most 288 x 152 px and one of at most 74 x 38 px.
 (function (root) {
   'use strict';
   var FTV = root.FTV = root.FTV || {};
 
   // Content box of the largest tile (the radio screen: 320 x 180 less its padding).
   var OUT_W = 288, OUT_H = 152;
+  var SVG_SCALE = 3;                  // an SVG is drawn at this multiple of it, then cut and scaled down
   var MAX_SIDE = 4096;                // a source picture wider or higher than this is not a logo
-  var MAX_BYTES = 1048576;            // nor is a file larger than this (the largest seen: 59 kB)
+  var MAX_BYTES = 1048576;            // nor is a file larger than this (the largest seen: 969 kB)
   // Content box of the lists' tile (css/app.css: .badge-sm, 92 x 52 less its padding).
   var SM_W = 74, SM_H = 38;
   // A pixel counts as drawn from this alpha on.
   var ALPHA_MIN = 16;
   // Relative luminance of the two grounds (css/app.css: --tile-dark, --tile-light).
-  var L_DARK_TILE = 0.008, L_LIGHT_TILE = 0.88;
+  var L_DARK_TILE = 0.008, L_LIGHT_TILE = 1;
   // How well a pixel is seen on a ground, from its contrast ratio to it: nothing at 1.6:1 or
   // less, fully at 4.5:1 or more (the ratio WCAG asks of text), linear in between. Logos are
   // read from across a room: a mid blue on the dark tile (about 3:1) is there but dull.
   var C_NONE = 1.6, C_FULL = 4.5;
-  // On the light tile a colour is seen by being a colour as well: a lime green or an orange
-  // differs little from light grey in luminance and stands out all the same. Nothing at this
-  // much difference between the largest and the smallest of R, G, B (of 255) or less, fully at
-  // S_FULL or more. Not so on the dark tile: a dark blue is lost there whatever its hue.
-  var S_NONE = 64, S_FULL = 153;
-  // A logo stands on the dark tile when what is drawn of it is seen this well there on average.
-  var SEEN_MIN = 0.62;
-  // The server's logos are drawn for a light ground. One whose dark parts make up this share of
-  // what is drawn or more is relit for the dark tile (`relight`); a drawn pixel is such a dark
-  // part below the contrast C_LOST to the tile, and relit it has C_FLOOR at least.
-  var LOST_MIN = 0.06, C_LOST = 2.5, C_FLOOR = 3;
-  // A dark piece of a logo is lightened when that costs no more than this share of the edges at
-  // it (a white letter in a black box is such an edge), or no more edges than this share of its
-  // pixels. An edge: a contrast of EDGE_MIN:1 between two opaque pixels two apart. It is gone
-  // when less than 1.5:1 or less than EDGE_KEEP of it is left, unless one side is a mere
-  // outline of the other: the tile is within OUTLINE pixels behind the dark side, or within RIM
-  // pixels behind the light one.
-  var EDGE_LOSS_MAX = 0.12, EDGE_AREA_MAX = 0.01, EDGE_MIN = 2, EDGE_KEEP = 0.3, OUTLINE = 8, RIM = 4;
-  // A logo whose dark part stays stands on the dark tile when it is seen this well there at
-  // least (a dark box with white letters: about 0.2).
-  var GROUND_MIN = 0.12;
+  // A logo leaves the tile of its source when what is drawn of it is seen less well there than
+  // this on average, and better on the other tile: by MARGIN for the light one, because black
+  // letters beside a yellow sign would be lost on the dark tile.
+  var SEEN_ON_LIGHT = 0.36, MARGIN = 0.4, SEEN_ON_DARK = 0.3;
   // The rules a kept picture was made by: what another version of them made is loaded anew.
-  var RULES = 2;
+  var RULES = 3;
   var DB_NAME = 'fritizen-logos', DB_STORE = 'logos', DB_VERSION = 1;
   // What is kept is asked for again after this time (the server: `max-age=2592000`).
   var REFRESH_MS = 30 * 24 * 3600 * 1000;
@@ -98,6 +83,7 @@
     }
     return LIN[v];
   }
+  function lumOf(r, g, b) { return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); }
   function seen(contrast) {
     return contrast <= C_NONE ? 0 : (contrast >= C_FULL ? 1 : (contrast - C_NONE) / (C_FULL - C_NONE));
   }
@@ -106,13 +92,10 @@
   // { x0, y0, x1, y1 (the drawn box),
   //   onDark, onLight: how well the drawn area is seen on the dark and on the light tile, 0..1
   //     (weighted by alpha),
-  //   lost: the share of the drawn area that is as good as not seen on the dark tile,
-  //   box: 'light' | 'corners' | 'own' | null: the picture brings its own ground (all four
-  //     corners of the drawn box are opaque): a light one, a light one in the corners only, or
-  //     another,
-  //   paper: [r, g, b] of that ground when it is a light one }
+  //   box: 'light' | 'own' | null: the picture brings its own ground (all four corners of the
+  //     drawn box are opaque): a light one, or another }
   function analyse(data, w, h) {
-    var x0 = w, y0 = h, x1 = -1, y1 = -1, sum = 0, onDark = 0, onLight = 0, lost = 0;
+    var x0 = w, y0 = h, x1 = -1, y1 = -1, sum = 0, onDark = 0, onLight = 0;
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
         var i = (y * w + x) * 4, a = data[i + 3];
@@ -121,215 +104,32 @@
         if (x > x1) x1 = x;
         if (y < y0) y0 = y;
         if (y > y1) y1 = y;
-        var r = data[i], g = data[i + 1], b = data[i + 2];
-        var l = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-        var sat = Math.max(r, g, b) - Math.min(r, g, b);
-        var hue = sat <= S_NONE ? 0 : (sat >= S_FULL ? 1 : (sat - S_NONE) / (S_FULL - S_NONE));
+        var l = lumOf(data[i], data[i + 1], data[i + 2]);
         sum += a;
-        var cd = (l + 0.05) / (L_DARK_TILE + 0.05);
-        onDark += a * seen(cd);
-        if (cd < C_LOST) lost += a;
-        onLight += a * Math.max(seen((L_LIGHT_TILE + 0.05) / (l + 0.05)), hue);
+        onDark += a * seen((l + 0.05) / (L_DARK_TILE + 0.05));
+        onLight += a * seen((L_LIGHT_TILE + 0.05) / (l + 0.05));
       }
     }
     if (x1 < 0 || sum === 0) return null;
-    var corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]], opaque = 0, cl = 0, pr = 0, pg = 0, pb = 0;
+    var corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]], opaque = 0, cl = 0;
     for (var c = 0; c < 4; c++) {
       var j = (corners[c][1] * w + corners[c][0]) * 4;
-      if (data[j + 3] >= 250) {
-        opaque++;
-        pr += data[j]; pg += data[j + 1]; pb += data[j + 2];
-        cl += 0.2126 * lin(data[j]) + 0.7152 * lin(data[j + 1]) + 0.0722 * lin(data[j + 2]);
-      }
+      if (data[j + 3] >= 250) { opaque++; cl += lumOf(data[j], data[j + 1], data[j + 2]); }
     }
-    var box = opaque === 4 ? (cl / 4 > 0.7 ? 'light' : 'own') : null, paper = null;
-    if (box === 'light') {
-      // a light ground all around, or only light corners (a box with round corners on white)
-      paper = [Math.round(pr / 4), Math.round(pg / 4), Math.round(pb / 4)];
-      var ring = 0, same = 0;
-      var at = function (px, py) {
-        var q = (py * w + px) * 4;
-        ring++;
-        if (data[q + 3] >= 250 && Math.abs(data[q] - paper[0]) < 25 && Math.abs(data[q + 1] - paper[1]) < 25 && Math.abs(data[q + 2] - paper[2]) < 25) same++;
-      };
-      for (var bx = x0; bx <= x1; bx++) { at(bx, y0); at(bx, y1); }
-      for (var by = y0; by <= y1; by++) { at(x0, by); at(x1, by); }
-      if (same < 0.6 * ring) box = 'corners';
-    }
-    return { x0: x0, y0: y0, x1: x1, y1: y1, onDark: onDark / sum, onLight: onLight / sum, lost: lost / sum, box: box, paper: paper };
+    return { x0: x0, y0: y0, x1: x1, y1: y1, onDark: onDark / sum, onLight: onLight / sum,
+      box: opaque === 4 ? (cl / 4 > 0.7 ? 'light' : 'own') : null };
   }
 
-  // The ground of a measured picture: 'dark' (the dark tile) or 'plate' (the light tile, for
-  // the logo that is not seen on the dark one and could not be relit for it).
-  function verdict(m) {
-    // a white box with cut-out letters has nothing to show on the light tile
+  // The ground of a measured picture: 'dark' (the dark tile) or 'plate' (the light tile).
+  // `drawnFor`: the ground its source draws for, 'light' or 'dark'.
+  function verdict(m, drawnFor) {
+    // saved on a white page: the light tile goes on with the page. (A white box with cut-out
+    // letters has nothing to show there.)
     if (m.box === 'light') return m.onLight > 0.05 ? 'plate' : 'dark';
     // a picture with a ground of its own shows that ground; the tile is its margin
-    if (m.box === 'own') return 'dark';
-    return m.onDark >= SEEN_MIN || m.onDark >= m.onLight ? 'dark' : 'plate';
-  }
-
-  // ---- a logo drawn for a light ground, made for the dark tile (docs/logos.md §5)
-
-  function lumOf(r, g, b) { return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); }
-  // The light ground of a picture taken out of it: what is left is what was drawn on the paper,
-  // with the alpha it needs to give the same picture on that paper (white letters in it are
-  // paper as well). In place.
-  function unpaper(data, paper) {
-    for (var i = 0; i < data.length; i += 4) {
-      var a = data[i + 3];
-      if (!a) continue;
-      var t = 0, c, p, k;
-      for (c = 0; c < 3; c++) {
-        p = paper[c];
-        // (lighter than the paper is paper: a file's own noise around a white that is not 255)
-        k = data[i + c] < p ? (p - data[i + c]) / p : 0;
-        if (k > t) t = k;
-      }
-      if (t < 0.02) { data[i + 3] = 0; continue; }
-      for (c = 0; c < 3; c++) data[i + c] = Math.max(0, Math.round(paper[c] + (Math.min(data[i + c], paper[c]) - paper[c]) / t));
-      data[i + 3] = Math.round(a * t);
-    }
-  }
-  // One pixel for the dark tile: its lightness is mirrored when it is of the dark half (black
-  // becomes white, a dark blue a light blue; hue and the spread of the channels stay), and what
-  // is still not seen then (a pure blue) is mixed with white until it is. In place.
-  function relit(data, i) {
-    var r = data[i], g = data[i + 1], b = data[i + 2];
-    var k = 255 - Math.max(r, g, b) - Math.min(r, g, b);
-    if (k < 0) return;
-    r += k; g += k; b += k;
-    var need = C_FLOOR * (L_DARK_TILE + 0.05) - 0.05;
-    for (var n = 0; n < 8 && lumOf(r, g, b) < need; n++) {
-      r += Math.ceil((255 - r) / 8); g += Math.ceil((255 - g) / 8); b += Math.ceil((255 - b) / 8);
-    }
-    data[i] = r; data[i + 1] = g; data[i + 2] = b;
-  }
-  // The light ground in the corners of a picture taken out: a box with round corners that was
-  // saved on white. From each corner over what is mostly paper. In place.
-  function uncorner(data, w, h, paper) {
-    var seen = new Uint8Array(w * h), stack = [0, w - 1, (h - 1) * w, h * w - 1], one = new Uint8ClampedArray(4);
-    while (stack.length) {
-      var p = stack.pop(), i = p * 4;
-      if (seen[p]) continue;
-      seen[p] = 1;
-      if (data[i + 3] < ALPHA_MIN) continue;
-      one[0] = data[i]; one[1] = data[i + 1]; one[2] = data[i + 2]; one[3] = 255;
-      unpaper(one, paper);
-      if (one[3] > 127) continue;
-      data[i] = one[0]; data[i + 1] = one[1]; data[i + 2] = one[2];
-      data[i + 3] = Math.round(data[i + 3] * one[3] / 255);
-      var x = p % w;
-      if (x > 0) stack.push(p - 1);
-      if (x < w - 1) stack.push(p + 1);
-      if (p >= w) stack.push(p - w);
-      if (p < w * (h - 1)) stack.push(p + w);
-    }
-  }
-  // The RGBA picture of a logo (`m`: analyse of it) for the dark tile.
-  // -> { data: Uint8ClampedArray, m (analyse of it), how }: it stands on the dark tile like
-  // this; or null: it stays as it is, and `verdict` says on which tile. how:
-  //   'lift'    dark parts of it are lightened,
-  //   'ground'  nothing is: what is dark in it is the ground of what is light,
-  //   'paper'   nothing is, but its light ground was taken out.
-  // The dark parts are taken piece by piece (pixels of the dark half that hang together). A
-  // piece is lightened when it meets the tile, for there it is not seen: a black word, a dark
-  // blue sign. It is left alone when it lies inside a light shape (it is seen against that),
-  // and when lightening it would wipe out what is drawn in it or beside it: a dark box with
-  // white letters stays a dark box, the tile around it being as dark.
-  function relight(data, w, h, m) {
-    if (m.box === 'own') return null;
-    var src = new Uint8ClampedArray(data), n = w * h, i, p, q, x, y, c, cleaned = !!m.box;
-    if (m.box === 'light') unpaper(src, m.paper);
-    if (m.box === 'corners') uncorner(src, w, h, m.paper);
-    if (cleaned) m = analyse(src, w, h);
-    if (!m) return null;
-    var asItIs = m.onDark >= GROUND_MIN ? { data: src, m: m, how: cleaned ? 'paper' : 'ground' } : null;
-    if (m.lost < LOST_MIN && m.onDark >= SEEN_MIN) return cleaned ? asItIs : null;
-
-    // The pieces: label[p] = number of the piece a pixel belongs to (0: none).
-    var label = new Int32Array(n), pieces = [null], stack = [];
-    function dark(j) { return Math.max(src[j], src[j + 1], src[j + 2]) + Math.min(src[j], src[j + 1], src[j + 2]) <= 255; }
-    function drawn(t) { return src[t * 4 + 3] >= ALPHA_MIN; }
-    for (p = 0; p < n; p++) {
-      if (label[p] || !drawn(p) || !dark(p * 4)) continue;
-      var piece = { open: false, size: 0, edges: 0, lost: 0, lift: false }, id = pieces.length;
-      pieces.push(piece);
-      label[p] = id;
-      stack.push(p);
-      while (stack.length) {
-        q = stack.pop();
-        x = q % w; y = (q - x) / w;
-        if (src[q * 4 + 3] >= 128) piece.size++;
-        for (c = 0; c < 4; c++) {
-          // the four pixels around; -1 = beyond the picture
-          var t = c === 0 ? (x > 0 ? q - 1 : -1) : c === 1 ? (x < w - 1 ? q + 1 : -1) : c === 2 ? (y > 0 ? q - w : -1) : (y < h - 1 ? q + w : -1);
-          if (t < 0 || !drawn(t)) { piece.open = true; continue; }
-          if (!label[t] && dark(t * 4)) { label[t] = id; stack.push(t); }
-        }
-      }
-    }
-    // Every piece that meets the tile lightened, and the luminance of the opaque pixels before
-    // and after, for the edges inside the logo.
-    var lift = new Uint8ClampedArray(src), l0 = new Float32Array(n), l1 = new Float32Array(n);
-    for (p = 0; p < n; p++) {
-      i = p * 4;
-      if (label[p] && pieces[label[p]].open) relit(lift, i);
-      if (src[i + 3] < 128) { l0[p] = -1; continue; }
-      l0[p] = lumOf(src[i], src[i + 1], src[i + 2]);
-      l1[p] = lumOf(lift[i], lift[i + 1], lift[i + 2]);
-    }
-    function ratio(a, b) { return a > b ? (a + 0.05) / (b + 0.05) : (b + 0.05) / (a + 0.05); }
-    // Whether one side of an edge is a mere outline of the other: going on from the pixel `d`
-    // by `step`, over pixels of its kind (`isDark`), the tile comes within `far` pixels. A dark
-    // outline around a light shape, or a light rim around a dark one (a logo cut out of a white
-    // page): the shape is still seen as a shape when the two become alike.
-    function outline(d, step, room, isDark, far) {
-      for (var k = 1; k <= far; k++) {
-        if (k > room) return true;
-        var o = d + k * step;
-        if (l0[o] < 0) return true;
-        if (!label[o] === isDark) return false;
-      }
-      return false;
-    }
-    // a, b: two opaque pixels, b = a + 2 * step; roomA, roomB: pixels left before a and after b
-    function pair(a, b, step, roomA, roomB) {
-      if (l0[b] < 0) return;
-      var pa = pieces[label[a]], pb = pieces[label[b]];
-      if (!(pa && pa.open) && !(pb && pb.open)) return;
-      var c0 = ratio(l0[a], l0[b]);
-      if (c0 < EDGE_MIN) return;
-      var aDark = l0[a] < l0[b];
-      var gone = ratio(l1[a], l1[b]) < Math.max(1.5, EDGE_KEEP * c0) &&
-        !outline(a, -step, roomA, aDark, aDark ? OUTLINE : RIM) && !outline(b, step, roomB, !aDark, aDark ? RIM : OUTLINE);
-      if (pa && pa.open) { pa.edges++; if (gone) pa.lost++; }
-      if (pb && pb.open && pb !== pa) { pb.edges++; if (gone) pb.lost++; }
-    }
-    for (y = 0; y < h; y++) {
-      for (x = 0; x < w; x++) {
-        p = y * w + x;
-        if (l0[p] < 0) continue;
-        if (x + 2 < w) pair(p, p + 2, 1, x, w - 3 - x);
-        if (y + 2 < h) pair(p, p + 2 * w, w, y, h - 3 - y);
-      }
-    }
-    var lifted = 0;
-    for (c = 1; c < pieces.length; c++) {
-      var pc = pieces[c];
-      pc.lift = pc.open && pc.lost <= Math.max(EDGE_LOSS_MAX * pc.edges, EDGE_AREA_MAX * pc.size);
-      if (pc.lift) lifted++;
-    }
-    if (!lifted) return asItIs;
-    // the pieces that stay get their colours back
-    for (p = 0; p < n; p++) {
-      if (label[p] && pieces[label[p]].open && !pieces[label[p]].lift) {
-        i = p * 4;
-        lift[i] = src[i]; lift[i + 1] = src[i + 1]; lift[i + 2] = src[i + 2];
-      }
-    }
-    var mm = analyse(lift, w, h);
-    return mm && mm.onDark > m.onDark && mm.onDark >= GROUND_MIN ? { data: lift, m: mm, how: 'lift' } : asItIs;
+    if (m.box === 'own') return drawnFor === 'dark' ? 'dark' : 'plate';
+    if (drawnFor === 'dark') return m.onDark < SEEN_ON_DARK && m.onLight > m.onDark ? 'plate' : 'dark';
+    return m.onLight < SEEN_ON_LIGHT && m.onDark > m.onLight + MARGIN ? 'dark' : 'plate';
   }
 
   function fnv1a(u8) {
@@ -349,6 +149,46 @@
     if (!w || !h || w > MAX_SIDE || h > MAX_SIDE) return 'bad';
     return STAND_INS[u8.length + ':' + fnv1a(u8)] ? 'stand-in' : 'logo';
   }
+
+  // What no logo needs and an SVG file is not drawn with: scripts and handlers, pictures and
+  // pages inside it, entities (a few of them can blow up to gigabytes), filters, and anything
+  // that names another file. An SVG in an Image runs no script and loads nothing anyway; this
+  // keeps a file that tries to out of the browser's drawing code as well.
+  var SVG_BAD = /<!ENTITY|<\?xml-stylesheet|<(?:[\w-]+:)?(?:script|foreignObject|image|feImage|filter|iframe|object|embed|audio|video|animate\w*|set)\b|[\s"'\/]on[a-z]+\s*=|@import|url\(\s*["']?(?!\s*["']?#)|\bhref\s*=(?!\s*["'](?:#|["']))/i;
+  // Copies of a part may hold copies again: few of them can be a huge drawing.
+  var SVG_USES = 16;
+  // The bytes of an SVG file -> the text to draw it from, or null when it is not a logo. An SVG
+  // has no size in pixels, or any: it gets one of a logo's size, from its viewBox, so that every
+  // browser draws it alike and sharp.
+  function svgText(bytes) {
+    var u8 = bytes ? new Uint8Array(bytes) : null;
+    if (!u8 || !u8.length || u8.length > MAX_BYTES) return null;
+    var text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch (e) { return null; }
+    if (SVG_BAD.test(text) || (text.match(/<(?:[\w-]+:)?use\b/gi) || []).length > SVG_USES) return null;
+    var m = /^\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE[^>[]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg(?=[\s>])((?:[^>"']|"[^"]*"|'[^']*')*)>/.exec(text);
+    if (!m) return null;
+    var attrs = m[1];
+    function attr(name) {
+      var a = new RegExp('\\s' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\')').exec(attrs);
+      return a ? (a[1] === undefined ? a[2] : a[1]) : '';
+    }
+    var box = attr('viewBox').trim().split(/[\s,]+/).map(Number), w = box[2], h = box[3], add = '';
+    if (box.length !== 4 || !(w > 0) || !(h > 0)) {
+      w = parseFloat(attr('width')); h = parseFloat(attr('height'));
+      if (!(w > 0) || !(h > 0) || /%/.test(attr('width') + attr('height'))) return null;
+      add = ' viewBox="0 0 ' + w + ' ' + h + '"';
+      attrs = attrs.replace(/\sviewBox\s*=\s*(?:"[^"]*"|'[^']*')/, '');
+    }
+    if (!isFinite(w) || !isFinite(h)) return null;
+    var k = Math.min(SVG_SCALE * OUT_W / w, SVG_SCALE * OUT_H / h);
+    attrs = attrs.replace(/\s(?:width|height|preserveAspectRatio)\s*=\s*(?:"[^"]*"|'[^']*')/g, '') + add +
+      ' width="' + Math.max(1, Math.round(w * k)) + '" height="' + Math.max(1, Math.round(h * k)) + '"';
+    var at = m.index + m[0].length - m[1].length - 1;
+    // (a file that ends its root in "/>" draws nothing: not a logo)
+    return /\/\s*$/.test(m[1]) ? null : text.slice(0, at) + attrs + text.slice(at + m[1].length);
+  }
+  function isSvg(url) { return /\.svg$/.test(url); }
 
   // ---- the page's side: load, measure, cut (needs Image, canvas, URL)
 
@@ -380,10 +220,10 @@
         img.src = url;
       });
     }
-    // The file of a logo -> Promise<{ m (analyse), bytes: ArrayBuffer (PNG), w, h,
-    // small: ArrayBuffer (PNG), sw, sh, dark: it was made for the dark tile (`relight`), how }>
-    function raster(file) {
-      var src = toUrl(file);
+    // The file of a logo (`svg`: the text of an SVG instead, svgText) ->
+    // Promise<{ m (analyse), bytes: ArrayBuffer (PNG), w, h, small: ArrayBuffer (PNG), sw, sh }>
+    function raster(file, svg) {
+      var src = svg ? win.URL.createObjectURL(new win.Blob([svg], { type: 'image/svg+xml' })) : toUrl(file);
       function drop() { try { win.URL.revokeObjectURL(src); } catch (e) { /* ignore */ } }
       return loadImage(src).then(function (img) {
         var nw = img.naturalWidth || 1, nh = img.naturalHeight || 1;
@@ -416,25 +256,8 @@
         // the lists' size: never larger than the large picture
         var ks = Math.min(SM_W / bw, SM_H / bh, k);
         var sw = Math.max(1, Math.round(bw * ks)), sh = Math.max(1, Math.round(bh * ks));
-        var big = cut(ow, oh), small = null, how = '';
-        // For the dark tile: the large picture relit, and the small one made from that.
-        var gb = big.getContext('2d'), px = gb.getImageData(0, 0, ow, oh);
-        var mb = analyse(px.data, ow, oh), lit = mb ? relight(px.data, ow, oh, mb) : null;
-        if (lit) {
-          px.data.set(lit.data);
-          gb.putImageData(px, 0, 0);
-          m = lit.m;
-          how = lit.how;
-          small = doc.createElement('canvas');
-          small.width = sw; small.height = sh;
-          var gs = small.getContext('2d');
-          gs.imageSmoothingQuality = 'high';
-          gs.drawImage(big, 0, 0, sw, sh);
-        } else {
-          small = cut(sw, sh);
-        }
-        return Promise.all([png(big), png(small)]).then(function (r) {
-          return { m: m, bytes: r[0], small: r[1], w: ow, h: oh, sw: sw, sh: sh, how: how, dark: !!lit };
+        return Promise.all([png(cut(ow, oh)), png(cut(sw, sh))]).then(function (r) {
+          return { m: m, bytes: r[0], small: r[1], w: ow, h: oh, sw: sw, sh: sh };
         });
       }).then(function (out) { drop(); return out; }, function (e) { drop(); throw e; });
     }
@@ -524,14 +347,14 @@
         });
       },
       put: function (rec) { return run('readwrite', function (st) { st.put(rec); }); },
-      // drops every record whose key does not start with `prefix` (logos of another source)
-      prune: function (prefix) {
+      // drops every record whose key starts with none of `prefixes` (logos of another source)
+      prune: function (prefixes) {
         return run('readwrite', function (st, set) {
           var n = 0, r = st.openKeyCursor();     // keys only: the pictures are not read
           r.onsuccess = function () {
             var cur = r.result;
             if (!cur) { set(n); return; }
-            if (String(cur.key).indexOf(prefix) !== 0) { st.delete(cur.primaryKey); n++; }
+            if (!prefixes.some(function (p) { return String(cur.key).indexOf(p) === 0; })) { st.delete(cur.primaryKey); n++; }
             cur.continue();
           };
         });
@@ -554,19 +377,23 @@
   // opts: { onReady(patch), enabled() -> boolean,
   //         doc, win (default: the page), cache (default: IndexedDB; null = none),
   //         fetchFile(url) -> Promise<{ status, bytes }>  (default: XMLHttpRequest),
-  //         raster(bytes) -> Promise<{ m, bytes, small, dark, how }>, toUrl(bytes) -> string
-  //           (default: canvas), pin(url) -> Promise  keep the picture in memory (default: an
-  //           Image per picture; with a `toUrl` of the caller: none),
+  //         raster(bytes, svg) -> Promise<{ m, bytes, small }>, toUrl(bytes) -> string
+  //           (default: canvas; svg = the text to draw an SVG from),
+  //         pin(url) -> Promise  keep the picture in memory (default: an Image per picture; with
+  //           a `toUrl` of the caller: none),
   //         rewrite(url) -> url  where a candidate is asked for instead (a PC page: a copy of
   //           the files beside the page, dev/logos/count.js),
+  //         drawnFor(url) -> 'light' | 'dark'  the ground the logos of a source are drawn for
+  //           (default: 'light'). Of a source for the dark ground a candidate that is not seen
+  //           there gives way to the next one that is,
   //         pinning (true; false = pictures are not kept in memory until pinning(true), for the
   //           measurement dev/q1),
   //         parallel (4), warmGapMs (120), warmDelayMs (4000), flushMs (80), warmFlushMs (600),
   //         retryMs (300000), retries (2), breakAfter (5), timeoutMs (20000),
   //         refreshMs (30 days), setTimeout, clearTimeout, now, log(text),
-  //         trace(key, url, m, verdict, how)  every candidate asked for: m = what was measured
-  //           (null without a logo), verdict = 'dark' | 'plate' | 'none' | 'stand-in' | 'failed',
-  //           how = what `relight` did ('' = nothing; dev/logos/sheet.html) }
+  //         trace(key, url, m, verdict)  every candidate asked for: m = what was measured
+  //           (null without a logo), verdict = 'dark' | 'plate' | 'none' | 'stand-in' | 'failed'
+  //           (dev/logos/sheet.html) }
   function createLogoLoader(opts) {
     opts = opts || {};
     var win = opts.win || root;
@@ -584,6 +411,7 @@
     var toUrl = opts.toUrl || dom.toUrl;
     var pin = opts.pin || (dom && !opts.toUrl ? dom.pin : null);
     var rewrite = opts.rewrite || null;
+    var drawnFor = opts.drawnFor || function () { return 'light'; };
     var pinOn = opts.pinning !== false;
     var cache = opts.cache === undefined ? idbCache(win) : opts.cache;
     var REFRESH = opts.refreshMs || REFRESH_MS;
@@ -680,9 +508,12 @@
     // Asks for the candidates in order until one is a logo. -> Promise<hit | null>: null =
     // the server has none; rejected when a candidate got no answer and none was a logo.
     function fromNetwork(job) {
-      var errors = 0;
+      var errors = 0, second = null;     // second: a logo that the tile of its source does not suit
       function step(i) {
-        if (i >= job.urls.length) return Promise.resolve(null);
+        if (i >= job.urls.length) {
+          if (second && errors) second.keep = false;     // a version that got no answer might suit it better
+          return Promise.resolve(second);
+        }
         // switched off while this logo was at work: no further request
         if (i > 0 && (stopped || !enabled())) return Promise.reject(OFF);
         counts.requests++;
@@ -691,16 +522,20 @@
           // no file of this name: the server says so by the status and sends a picture with it
           if (r.status === 404) return { v: 'none' };
           if (r.status !== 200) throw new Error('status ' + r.status);
-          var kind = fileKind(r.bytes);
+          var svg = isSvg(url) ? svgText(r.bytes) : null;
+          var kind = isSvg(url) ? (svg ? 'logo' : 'bad') : fileKind(r.bytes);
           if (kind === 'bad') throw new Error('not a logo file');
           if (kind === 'stand-in') return { v: 'stand-in' };
-          return raster(r.bytes).then(function (p) { return { v: p.dark ? 'dark' : verdict(p.m), p: p }; });
+          return raster(r.bytes, svg).then(function (p) { return { v: verdict(p.m, drawnFor(url)), p: p }; });
         }).then(function (a) {
-          if (trace) trace(job.key, url, a.p ? a.p.m : null, a.v, a.p ? a.p.how || '' : '');
+          if (trace) trace(job.key, url, a.p ? a.p.m : null, a.v);
           if (!a.p) return step(i + 1);
           // `keep`: a candidate before this one got no answer, so this may not be the logo the
           // channel gets otherwise; it serves this run and is not kept
-          return { bytes: a.p.bytes, small: a.p.small, plate: a.v === 'plate', keep: errors === 0 };
+          var hit = { bytes: a.p.bytes, small: a.p.small, plate: a.v === 'plate', keep: errors === 0 };
+          if (!hit.plate || drawnFor(url) !== 'dark') return hit;
+          second = second || hit;
+          return step(i + 1);
         }, function (e) {
           if (e === OFF) throw e;
           errors++;
@@ -889,7 +724,7 @@
         return Promise.all(Object.keys(jobs).map(function (k) { return jobs[k].entry ? hold(jobs[k].entry) : null; }));
       },
       // Drops what was kept for another source of logos (the app was updated).
-      prune: function (prefix) { return cache && prefix ? cache.prune(prefix) : Promise.resolve(null); },
+      prune: function (prefixes) { return cache && prefixes ? cache.prune(prefixes) : Promise.resolve(null); },
       stats: function () {
         return { cached: counts.cached, loaded: counts.loaded, plate: counts.plate, none: counts.none,
           failed: counts.failed, requests: counts.requests, running: running, waiting: urgent.length + slow.length };
@@ -901,7 +736,7 @@
 
   createLogoLoader.analyse = analyse;
   createLogoLoader.verdict = verdict;
-  createLogoLoader.relight = relight;
+  createLogoLoader.svgText = svgText;
   createLogoLoader.RULES = RULES;
   createLogoLoader.fileKind = fileKind;
   createLogoLoader.fnv1a = fnv1a;

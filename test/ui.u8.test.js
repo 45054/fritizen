@@ -353,7 +353,7 @@ test('U8: no technical terms or project references in the interface texts', () =
   const about = html.slice(html.indexOf('id="ov-about"'), html.indexOf('id="ov-infobar"')).replace(/<[^>]+>/g, ' ');
   html = html.slice(0, html.indexOf('id="ov-about"')) + html.slice(html.indexOf('id="ov-infobar"'));
   assert.ok(/GNU General Public License, Version 3/.test(about) && /ohne jede Gewährleistung/.test(about) && /COPYING/.test(about), 'licence, no warranty, where the text is');
-  assert.ok(/kein Produkt von FRITZ! \(früher AVM\) oder von Samsung/.test(about) && /tv\.avm\.de, dem Server des FRITZ!Box-Herstellers/.test(about));
+  assert.ok(/kein Produkt von FRITZ! \(früher AVM\) oder von Samsung/.test(about) && /Server des FRITZ!Box-Herstellers \(tv\.avm\.de\).*raw\.githubusercontent\.com/.test(about));
   assert.ok(/Inter und JetBrains Mono/.test(about) && /serde/.test(about) && /FFmpeg \(LGPL/.test(about) && /NOTICE\.txt/.test(about), 'what else the package holds, as NOTICE.txt names it');
   assert.ok(/Den Quelltext gibt es unter github\.com\/45054\/fritizen\./.test(about), 'where the source is');
   assert.ok(!/\bEIT\b|sweep|SETUP|scrambl|RTSP|\bMux|SAT>IP|\btizen\.|webapis|\.m3u|\bPID|\bTuner|Diagnose/i.test(about), 'no technical terms there either');

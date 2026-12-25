@@ -600,7 +600,7 @@ function checks(run) {
     names.forEach((n) => ['down', 'up', 'fastDown', 'fastUp'].forEach((p) => passes.push(n + '.' + p)));
     const bad = passes.filter((k) => { const s = (L.series || {})[k]; return !(s && s.all && s.all.steps > 0 && s.all.effective === s.all.steps && s.frames && s.frames.frames > 0 && s.wallMs > 0); });
     check('every pass has its steps (each moved the cursor), its time and its frames', bad.length === 0, bad.join(', '));
-    check('the setting is on again afterwards and the pictures are in memory', r.settings && L.variants.length === 5 && L.variants[2].pinMs !== undefined, JSON.stringify(r.settings));
+    check('the setting is put back afterwards and the pictures are in memory', r.settings && L.variants.length === 5 && L.variants[2].pinMs !== undefined, JSON.stringify(r.settings));
   }
   if (name === 'programmes') {
     const G = P.programmes || {}, L = G.load || {}, K = P.kept || {}, steps = L.engine && L.engine.steps ? L.engine.steps : [];

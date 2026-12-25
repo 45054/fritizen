@@ -46,8 +46,8 @@
   --fav-on-focus: #C98A00;
   --red: #E5484D;
   --badge-default: #1B3050;
-  --tile-dark: #14161C;          /* the ground of a channel logo: close to the panels */
-  --tile-light: #F1F2F4;         /* the ground of a logo that is drawn dark */
+  --tile-dark: #14161C;          /* the ground of a logo drawn for a dark one: close to the panels */
+  --tile-light: #FFFFFF;         /* the ground of a logo drawn for a light one: white, as the page some were saved on */
 
   /* the focus bar: light, with dark text */
   --focus-bg: rgba(245, 245, 247, 0.96);
@@ -254,10 +254,9 @@ html.is-plane #video { visibility: hidden; }
 .badge-sm { width: 92px; height: 52px; border-radius: var(--r-10); font-size: 18px; }
 .badge-md { width: 122px; height: 70px; border-radius: var(--r-14); font-size: var(--fs-24); }
 .badge-xl { width: 320px; height: 180px; border-radius: var(--r-28); font-size: var(--fs-64); }
-/* with a logo (js/ui/util.js setTile): the picture in place of the short name, on a dark tile
-   that keeps it readable on the light focus bar too; `is-plate` = a light tile, for the rare
-   logo that is drawn dark and could not be lightened (js/logos.js `relight`). The picture is
-   cut to what is drawn, the padding is its margin. */
+/* with a logo (js/ui/util.js setTile): the picture in place of the short name, on a dark tile;
+   `is-plate` = on a light one (js/logos.js `verdict`). Both keep their ground on the light focus
+   bar. The picture is cut to what is drawn, the padding is its margin. */
 .badge.has-logo {
   box-sizing: border-box;
   background-color: var(--tile-dark);

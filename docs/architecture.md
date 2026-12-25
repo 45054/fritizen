@@ -68,7 +68,7 @@ route.
 | relay service | `service/main.js` (Tizen entry), `service/lib/*.js` | RTSP client, RTP receive path, transport stream output, radio text from the audio, tune rules, clean-up, HTTP interface ([service-interface.md](service-interface.md)) |
 | mock engine | `js/engine.mock.js` | the same contract with invented channels and timing, for the PC and the tests; not in the package |
 | package | `Makefile`, `tools/pack.sh`, `config.xml`, `COPYING`, `NOTICE.txt`, `fonts/OFL-*.txt` | `make wgt` copies the app's files, takes the mock engine out and zips them in a fixed order; four privileges and a Content-Security-Policy ([security.md](security.md)); the licence texts go with it |
-| channel logos | `js/logo-names.js` (channel name → file names at the box maker's server; in the worker), `js/logos.js` (ask, measure, cut, keep; in the page) | a logo in every channel tile, the ones the FRITZ!Box's own interface shows, asked for once in 30 days; the setting "Senderlogos" ([logos.md](logos.md)) |
+| channel logos | `js/logo-names.js` (channel name → file names at the box maker's server; in the worker), `js/picons.js` with `js/picons-table.js` (channel name → files of the picons collection; in the page), `js/logos.js` (ask, check, measure, cut, keep; in the page) | a logo in the channel tiles from the source chosen under "Senderlogos", none as delivered; asked for once in 30 days ([logos.md](logos.md)) |
 
 `js/main.js` uses the real engine when `tizen` and `webapis.avplay` exist, the mock
 otherwise (`?engine=real` or `?engine=mock` in the page URL overrides); in the package, which
@@ -180,7 +180,7 @@ after 15 minutes idle (`service/main.js`).
 
 Interface settings (`js/state.js`, stored in `ftv.settings`), defaults: "Senderliste"
 "Jeder Sender einmal", "Reihenfolge" "Wie die FRITZ!Box", "Radiosender" "Anzeigen",
-"Senderlogos" "An", "Pfeiltasten ▲▼" "Umschalten", "Puffer"
+"Senderlogos" "Aus", "Pfeiltasten ▲▼" "Umschalten", "Puffer"
 "1 Sekunde" (also 2 and 3 s), "Umschaltpause" "2 Sekunden" (also 3 and 4 s), "Technische
 Infos" off, box address empty (the engine then uses 192.168.178.1).
 "Puffer" and "Umschaltpause" go to the engine with `init`.
@@ -344,7 +344,7 @@ What each decision rules in or out, and why. The numbers are stable.
 | D14 | An address where no box answers keeps the channel list that was loaded before (known issue 7). | The channels of that list go on playing from their own box. |
 | D15 | The box's entries without a name ("Service" and a number) stay in the list and have a message of their own (known issue 6). | The list is the same on every box and network. |
 | D16 | What every watched multiplex brings is kept across starts; all multiplexes are read only on request, with the picture paused. Nothing is read by itself ([programme-data.md](programme-data.md)). | The box gives one device one stream, so reading another multiplex takes the picture away or holds a receiver nobody asked for. |
-| D17 | Logos are those the FRITZ!Box's own interface shows, loaded from the box maker's server at run time; "Senderlogos" is on as delivered. Every tile is dark, and the app lightens what a dark tile would swallow ([logos.md](logos.md)). | The source counts more than the look: no third party in between, and no logo in the package. |
+| D17 | "Senderlogos" has three values: off (as delivered), the box maker's logos on white, the picons collection on dark. Each asks its own server only. No logo is in the package, none is recoloured, no file is pinned by a checksum: rules say what a file may be ([logos.md](logos.md)). | The user decides whether anything goes to the internet and to whom. A logo that is replaced or withdrawn at its source is so on the TV without a new version, so the app needs little care. |
 | D18 | Favourites follow the order of the channel list and have none of their own. A single favourite does not narrow what ▲ ▼ go through. | The favourites are meant to be a short list; a list of one is nothing to go through. |
 | D19 | In the operator's order, channels without a number get numbers of the app's own from 801. | They stand behind the operator's as a rule and can be entered with three digits (known issue 26). |
 
@@ -383,7 +383,7 @@ the tuner), 18 (memory), 19 (start) and 20 (steps of the lists).
 | [service-interface.md](service-interface.md) | every endpoint, event, error and option of the relay service, the tune rules, how the page uses it |
 | [ui-store.md](ui-store.md) | the store, its methods and state, the key table, what is stored |
 | [ui-dom.md](ui-dom.md) | the DOM contract of the interface, design tokens, CSS baseline |
-| [logos.md](logos.md) | the channel logos: source, file names, loading, the lightening, what leaves the home network |
+| [logos.md](logos.md) | the channel logos: source, file names, loading, the tiles, what leaves the home network |
 | [programme-data.md](programme-data.md) | programme data: what is read, kept and loaded on request |
 | [security.md](security.md) | what is guarded and how, and what is left open |
 | [measurements.md](measurements.md) | what was measured on the TV, and the targets |
