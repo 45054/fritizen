@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# A tag v<version>-rc.<n> makes the draft of a release: the checks of ci.yml, the package they
-# were made with, its SHA-256 and the notes from CHANGELOG.md. Nothing is published here: the
+# Makes the draft of a release: the checks of ci.yml, the package they were made with, its
+# SHA-256 and the notes from CHANGELOG.md. Started by hand ("Run workflow", branch main; the
+# version is that of package.json) or by a tag v<version>-rc.<n>. Nothing is published here: the
 # package of the draft is checked on the TV first (docs/development.md section 9).
 #
 # In a pull request that changes this file everything runs but the last step.
 name: Release draft
 
 on:
+  workflow_dispatch:
   push:
     tags: ['v*-rc.*']
   pull_request:
@@ -16,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.event_name == 'push' && 'draft' || github.ref }}
+  group: release-${{ github.event_name == 'pull_request' && github.ref || 'draft' }}
   cancel-in-progress: false
 
 jobs:
@@ -40,8 +42,8 @@ jobs:
             tag=v$(node -p 'require("./package.json").version')-rc.1
           fi
           version=$(node tools/release.js "$tag")
-          if [ "$GITHUB_EVENT_NAME" = push ]; then
-            git merge-base --is-ancestor HEAD origin/main || { echo "::error::$tag is not on main"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            git merge-base --is-ancestor HEAD origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
             ! git rev-parse -q --verify "refs/tags/v$version" || { echo "::error::v$version is released"; exit 1; }
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -79,7 +81,7 @@ jobs:
           sha256sum "fritizen-$VERSION.wgt" | tee "fritizen-$VERSION.wgt.sha256"
           node ../tools/release.js "$TAG" --notes "fritizen-$VERSION.wgt" | tee "$RUNNER_TEMP/notes.md"
       - name: Make the draft, or renew that of an earlier candidate
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -93,4 +95,4 @@ jobs:
                   gh release edit "v$VERSION" --draft "${about[@]}" ;;
             *)    echo "::error::v$VERSION is published, or has more than one draft"; exit 1 ;;
           esac
-          echo "Draft of Fritizen $VERSION from $TAG: $GITHUB_SERVER_URL/$GH_REPO/releases" >> "$GITHUB_STEP_SUMMARY"
+          echo "Draft of Fritizen $VERSION from $(git rev-parse --short HEAD): $GITHUB_SERVER_URL/$GH_REPO/releases" >> "$GITHUB_STEP_SUMMARY"
