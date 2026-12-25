@@ -154,7 +154,7 @@
   // pages inside it, entities (a few of them can blow up to gigabytes), filters, and anything
   // that names another file. An SVG in an Image runs no script and loads nothing anyway; this
   // keeps a file that tries to out of the browser's drawing code as well.
-  var SVG_BAD = /<!ENTITY|<\?xml-stylesheet|<(?:[\w-]+:)?(?:script|foreignObject|image|feImage|filter|iframe|object|embed|audio|video|animate\w*|set)\b|[\s"'\/]on[a-z]+\s*=|@import|url\(\s*["']?(?!\s*["']?#)|\bhref\s*=(?!\s*["'](?:#|["']))/i;
+  var SVG_BAD = /<!ENTITY|<\?xml-stylesheet|<(?:[\w-]+:)?(?:script|foreignObject|image|feImage|filter|iframe|object|embed|audio|video|animate\w*|set)\b|[\s"'\/]on[a-z]+\s*=|@import|url\((?!\s*["']?#)|\bhref\s*=(?!\s*["'](?:#|["']))/i;
   // Copies of a part may hold copies again: few of them can be a huge drawing.
   var SVG_USES = 16;
   // The bytes of an SVG file -> the text to draw it from, or null when it is not a logo. An SVG
@@ -166,7 +166,16 @@
     var text;
     try { text = new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch (e) { return null; }
     if (SVG_BAD.test(text) || (text.match(/<(?:[\w-]+:)?use\b/gi) || []).length > SVG_USES) return null;
-    var m = /^\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE[^>[]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg(?=[\s>])((?:[^>"']|"[^"]*"|'[^']*')*)>/.exec(text);
+    // Past what may stand before the root, piece by piece: one expression for all of it could
+    // take for ever on a file made for that.
+    var from = 0, lead;
+    while ((lead = /^(?:\s+|<\?xml[^>]*>|<!DOCTYPE[^>[]*>)/.exec(text.slice(from, from + 1024))) || text.substr(from, 4) === '<!--') {
+      var end = lead ? from + lead[0].length : text.indexOf('-->', from + 4) + 3;
+      if (end < from + 7 && !lead) return null;
+      from = end;
+    }
+    text = text.slice(from);
+    var m = /^<svg(?=[\s>])((?:[^>"']|"[^"]*"|'[^']*')*)>/.exec(text);
     if (!m) return null;
     var attrs = m[1];
     function attr(name) {

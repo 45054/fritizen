@@ -190,6 +190,17 @@ test('logos.js svgText: an SVG with more in it than a logo needs is not drawn', 
   assert.strictEqual(createLogoLoader.svgText(bytesOf('<!DOCTYPE svg [<!ENTITY a "b">]>' + svg(' viewBox="0 0 2 1"'))), null);
 });
 
+test('logos.js svgText: a file made to keep the check busy is decided at once', () => {
+  const many = 120000, head = '<svg viewBox="0 0 2 1">';
+  const files = { comments: '<!--' + '--><!--'.repeat(many) + 'x', closed: '<!---->'.repeat(many) + 'x',
+    url: head + '<path fill="url(' + ' '.repeat(6 * many) + '#a)"/></svg>', attributes: '<svg' + ' a="b"'.repeat(many) + 'x', quotes: '<svg ' + '"\''.repeat(3 * many) };
+  for (const k of Object.keys(files)) {
+    const t0 = Date.now();
+    createLogoLoader.svgText(bytesOf(files[k]));
+    assert.ok(Date.now() - t0 < 2000, k + ': ' + (Date.now() - t0) + ' ms');
+  }
+});
+
 // ---------------------------------------------------------------- the picons collection
 
 test('picons: a channel name leads to the versions of its logo, best for a dark tile first', () => {
