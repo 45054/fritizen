@@ -227,8 +227,8 @@ test('picons: the table finds most of the sample, and every address is one of th
     for (const u of table[k]) assert.match(u, /^https:\/\/raw\.githubusercontent\.com\/picons\/picons\/master\/build-source\/logos\/[a-z0-9_-]+\.(light|default|white)\.(svg|png)$/);
   }
   const file = (n) => picons.candidates(n)[0].slice(picons.base.length).split('.')[0];
-  assert.deepStrictEqual(['Das Erste HD', 'WDR 2', 'NDR FS HH HD', 'RTL Television', 'Nick', 'Melodie TV'].map(file),
-    ['daserstehd', 'wdr2', 'ndrhd', 'rtl', 'nick', 'melodietv']);
+  assert.deepStrictEqual(['Das Erste HD', 'WDR 2', 'NDR FS HH HD', 'RTL Television', 'Nick', 'Melodie TV', 'KiKA', 'Österreich 3'].map(file),
+    ['daserstehd', 'wdr2', 'ndrhd', 'rtl', 'nick', 'melodietv', 'kika', 'oe3hitradio']);
 });
 
 test('the page may ask the two logo servers and no other of the internet', () => {

@@ -9,7 +9,7 @@
 //
 // Only file names and the collection's three index files are read, no logo. The collection
 // covers all of Europe; the table takes the logos of the channels that its index names for the
-// German cable networks, and those of dev/logos/names.txt.
+// German cable networks, and those of dev/logos/names.txt and names-vodafone.txt.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -25,8 +25,12 @@ const pairs = (file) => git('show', 'HEAD:build-source/' + file).split('\n')
 // The networks: original network ids with the DVB-C namespace (Vodafone, the former Unitymedia,
 // and those that small networks use).
 const NETWORKS = ['F001', 'F101', '270F', 'DE', 'A401', '85'];
-// Names the index gives an unsuitable logo, looked at on the sheet: key -> file.
-const FIXES = { melodietv: 'melodietv', nick: 'nick', nickelodeon: 'nick' };
+// Names the index does not have or gives an unsuitable logo, looked at on the sheet: key -> file.
+const FIXES = { melodietv: 'melodietv', nick: 'nick', nickelodeon: 'nick',
+  arabellamuenchen: 'radioarabella', cnbceuropeeng: 'cnbceurope', inforadio: 'rbb24inforadio', nhkworldjapaneng: 'nhkworldjapan',
+  oe2radiooberoesterreich: 'oe2oberoesterreich', oe2radiosalzburg: 'oe2salzburg', oesterreich1: 'oe1', oesterreich3: 'oe3hitradio',
+  osterreich3: 'oe3hitradio', radiobobnational: 'radiobobdeutschlandsrockradio', radiocharivarimuenchen: '955charivari', radioffnoldenburg: 'ffn',
+  radiosunshinelive: 'sunshinelive', radioteddyby: 'radioteddy', radioteddyhb: 'radioteddy' };
 // Files the app's loader does not take: over 1 MB, or an SVG with a filter, a picture or more
 // in it (js/logos.js, December 2026). Left out, so that nothing is asked for in vain.
 const UNUSABLE = ['atvhd.default', 'atvhd.light', 'babytv.default', 'bn2.default', 'canalalgerie.default', 'halk.default',
@@ -53,6 +57,7 @@ for (const file of ['utf8snp.index', 'snp.index']) {
   }
 }
 for (const k of Object.keys(FIXES)) names.set(k, FIXES[k]);
+for (const l of Object.values(FIXES)) if (!files.has(l)) throw new Error('not in the collection: ' + l);
 const lookup = (name) => { const k = picons.key(name); return names.get(k) || names.get(k.replace(/[hs]d$/, '')) || null; };
 
 const used = new Set(Object.values(FIXES));
@@ -60,8 +65,9 @@ for (const [ref, logo] of pairs('srp.index')) {
   const p = ref.split('_');
   if (p.length === 4 && p[3] === 'FFFF0000' && NETWORKS.includes(p[2]) && files.has(logo)) used.add(logo);
 }
-const sample = fs.readFileSync(path.join(__dirname, 'names.txt'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && l[0] !== '#');
-sample.forEach((n) => { const l = lookup(n); if (l) used.add(l); });
+const read = (file) => fs.readFileSync(path.join(__dirname, file), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && l[0] !== '#');
+const sample = read('names.txt');
+sample.concat(read('names-vodafone.txt')).forEach((n) => { const l = lookup(n); if (l) used.add(l); });
 
 const keys = new Map([...used].map((l) => [l, []]));
 for (const [k, logo] of names) {

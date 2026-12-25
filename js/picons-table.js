@@ -5,6 +5,7 @@
 (function (root) {
   'use strict';
   (root.FTV = root.FTV || {}).piconsTable = `
+123live lsds
 123tv dsws
 123tvhd ds 123tvhd2
 13thstreet lsds 13thstreetblue
@@ -14,7 +15,7 @@
 3sathd lsdsws
 80s80s lsds 80s80sradio
 90s90sradio lsds 90s90s
-955charivari lsds charivari
+955charivari lsds charivari radiocharivarimuenchen
 ae lsds aande
 aehd lsds aandehd
 alarabiya lsds alarabia mbctest3
@@ -116,6 +117,7 @@ classica ds
 classicahd-phibruspel lsds classicahd
 cmctv lsds cmccroatianmusicchannel croatianmusicchannel
 cnbc lsds cnbceng cnbceurope cnbcpehot cnbcuk
+cnbceurope lsds cnbceuropeeng
 cnn dsws cnneng cnneuropehd cnngreek cnni cnniemeahd cnnint cnnintconnect cnninternational cnninternationaleng cnninternationaleurope cnninternationalhdeng cnnintl cnnsvt kabeliocnni
 cnnhd lsds cnnihd cnninthd
 cnnturkradyo lsds
@@ -174,6 +176,8 @@ egofm lpdp
 einsplus ds
 einsplushd ds
 energyberlin lsds
+energybremen lsds
+energymuenchen lsds energymunchen
 energynrj lsds
 eotv ds
 erfeins dp
@@ -193,6 +197,7 @@ eurosport360hd lsds eurosport360hd1 eurosport360hd2 eurosport360hd3 eurosport360
 eurostar dp eurostartv
 extremesports lsds extreme extremeemea extremesportschannel extremesportshdfrance nationalgeographichdromania test28ext
 fashiontv ds fashiontvczsk fashiontvinternational fashiontvloriginal fashiontvsee fashiontvspa fashiontvturkiye ftv ftvhdeurope
+ffn dp ffndigital radioffnoldenburg
 fixundfoxi ds fixandfoxi
 folxtv lpdp folx folxmusictelevision
 france2 lsds fr2
@@ -253,6 +258,7 @@ jstv1 dp
 jstvradiojapan dp
 jukebox ds
 junior ds
+juwelo ds juwelosk juwelouk
 juwelotv dsws juwelotvita
 juwelotvhd dp juwelohd
 kabeleins dsws kabel1 kabel1austria kabel1osterreich kabel1schweiz
@@ -264,6 +270,7 @@ kabeleinshd dsws kabel1hd kabeleinshdaustria kabeliokabel1ch kabeliokabeleinsch
 kanal7avrupa ds
 kazakhtv lpdp
 khabartv dp
+kika dsws kikaderkinderkanal
 kikahd dsws
 kinowelttelevision lsds kinowelttv
 kissfm dp
@@ -333,7 +340,7 @@ ndrnjoy lsdsws altnjoy njoy
 ndrschlager lsdsws altndrschlager
 netflix ds
 nhkworld ds
-nhkworldjapan ds nhk nhkworld nhkworldjpn nhkworldradiojapan nhkworldtv
+nhkworldjapan ds nhk nhkworld nhkworldjapaneng nhkworldjpn nhkworldradiojapan nhkworldtv
 nicetv lpdpwp nice niceberlin
 nick lsdsws nickdk nickelodeon nickelodeonnordicshd
 nickelodeon_comedycentralplus1 dp nickccplus1 nickcomedycentralplus1
@@ -355,16 +362,17 @@ ntv-trahaclasp ds ntvavrupa
 ntvhd dsws
 ntvmir ds
 ocko ds ockoskt ockosvk ockosvt ockotv
-oe1 ds o1 oe1dd orfoe1 orfradiooe1 orfradiooe1dolby
+oe1 ds o1 oe1dd oesterreich1 orfoe1 orfradiooe1 orfradiooe1dolby
 oe2burgenland ds oe2b orfb orfradiob radioburgenland
 oe2kaernten ds oe2k orfk orfradiok radiokarnten
 oe2niederoesterreich ds oe2n orfnoe orfradionoe radioniederosterreich
-oe2oberoesterreich ds oe2o orfooe orfradioooe radiooberosterreich
-oe2salzburg ds oe2s orfradios orfs radiosalzburg
+oe2oberoesterreich ds oe2o oe2radiooberoesterreich orfooe orfradioooe radiooberosterreich
+oe2salzburg ds oe2radiosalzburg oe2s orfradios orfs radiosalzburg
 oe2steiermark ds oe2st orfradiostmk orfstmk radiosteiermark
 oe2tirol ds oe2t orfradiot orft radiotirol
 oe2vorarlberg ds oe2v orfradiov orfv radiovorarlberg
 oe2wien ds oe2w orfradiowien orfwien radiowien
+oe3hitradio ds hitradioo3 hitradiooe3 oesterreich3 osterreich3
 oktowien lsds okto oktotv oktotv8
 oldieantenne ds
 one dsws einsfestival
@@ -418,10 +426,11 @@ qvczweihd lsdsws qvc2hd
 r9oesterreich dp r9osterreichhd
 radio21 ds
 radio886 dp
-radioarabella ds
+radioarabella ds arabellamuenchen
+radioarabellabayern ds arabellabayern
 radiob2 ds
 radiobob lpdp
-radiobobdeutschlandsrockradio lpdp
+radiobobdeutschlandsrockradio lpdp radiobobnational
 radiobollerwagen dp
 radiobremenhd lsds
 radiobrementv lsds radiobremen
@@ -434,6 +443,7 @@ radiomaria lsds maria radiomariaargentina radiomariaireland
 radiopaloma dp
 radiopsr ds
 radioregenbogen lsds
+radioroland dp
 radiortr ds radiorumantsch
 radiosaw lpdp
 radiosrf1 ds radiosrf1aargausolothurn radiosrf1ag radiosrf1basel radiosrf1baselbaselland radiosrf1be radiosrf1bernfreiburgwallis radiosrf1bs radiosrf1gr radiosrf1lu radiosrf1ostschweiz radiosrf1sg radiosrf1zentralschweiz radiosrf1zh radiosrf1zurich radiosrf1zurichschaffhausen srf1 srf1agso srf1befrvs srf1bs srf1gr srf1lu srf1sg srf1zhsh
@@ -441,7 +451,7 @@ radiosrf3 lsds srf3
 radioswissclassic ds radiosuisseclassique radiosvizzeraclassica radioswissclassica radioswissclassicfr sfrswissclassic srfswissclassicde srgswissclassic swissclassic swissclassica swissclassique
 radioswissjazz ds sfrswissjazz srfswissjazz srgswissjazz swissjazz
 radioswisspop ds sfrswisspop srfswisspop srgswisspop swisspop
-radioteddy dp
+radioteddy dp radioteddyby radioteddyhb
 radioton ds radiotonheilbronn
 radiozet dp
 radyometropol dp
@@ -455,7 +465,7 @@ rairadio3 ds rairadio3mono
 raisport ds raisporthdtesthevc
 raistoria ds
 rbb dsws rbbberlin rbbbrandenburg
-rbb24inforadio ds
+rbb24inforadio ds inforadio
 rbbantennebrandenburg lsdsws altantennebrandenburg antennebrandenburg antennebrbg
 rbbfritz dsws altfritz fritz
 rbbhd lsdsws rbbberlinhd rbbberlinhdinternet rbbbrandenburghd
@@ -472,10 +482,12 @@ regiotv lsds
 ric dp ricalt ricconnect ricinternationalhd ricneu rictodayhd rictv
 riksat dp
 rockantenne dp
+rockantennebayern ds rockantennebay
 rockfm dp
 rocklandradio ds rocklandradiotv rocklandtv
 romancetv lsds romancetvblue
 romancetvhd lsds
+rpr1 ds
 rtcg lpdp montenegro radiocg tvcg
 rtk1 ds rtk rtk1satkosovo
 rtl dsws rtlaustria rtlch rtlfs rtlhungary rtlosterreich rtltele rtltelevision
@@ -488,6 +500,7 @@ rtlnitro dsws nitro nitroaustria rtlnitroa rtlnitroaustria
 rtlnitrohd dsws nitrohd
 rtlpassion lsdsws
 rtlpassionhd lsdsws rtlpassionhdblue
+rtlplus ds prizmatvrtlplus rtlplushu rtlplussvt
 rtlradio lsds
 rtlsuper lsdsws rtlsupera rtlsuperch superrtl superrtla superrtlosterreich
 rtlsuperhd lsdsws kabeliortlsuperch kabeliosuperrtlch superrtlhd superrtlschweiz
@@ -516,6 +529,7 @@ saudi1 dp ksa1 saudichannel1 sauditv sauditv1hd
 schautv lsds
 schlagerdeluxe dp
 schlagerradio dp
+schlagerradiob2 dp
 schwarzwaldradio lsds
 servustv lsdsws kabelioservustv servustvconnect servustvoesterreich
 servustvhd lsds servustvhddeu servustvhdoesterreich
@@ -625,6 +639,7 @@ sport1us-wispelutri lsds sport1us
 sportdigitalfussball ds sportdigital
 spreeradio ds
 sr1 ds altsr1europawelle sr1europawelle
+sr2kulturradio lsds altsr2kulturradio
 sr3 ds altsr3saarlandwelle sr3saaarlandwelle sr3saarlandwelle
 srdasding lsds dasdingvomsr
 srf1 ds srf1hd
@@ -651,10 +666,11 @@ stingrayschlager lsds schlager stingschlager
 stingrayturkmuziki lsds turkmuzigi
 stvrdvojka ds dvojka
 stvrjednotka ds jednotka stv1
-sunshinelive dp
+sunshinelive dp radiosunshinelive
 swr1 ds swr1bw swr1rlp swr1rp
 swr1badenwuerttemberg dp
 swr1rheinlandpfalz dp
+swr2 lsds swr251 swr2bw
 swr3 ds swr3wuirttemberg
 swr4 ds swr4bw swr4hn swr4ka swr4kl swr4ko swr4lu swr4ma swr4mz swr4rheinhessen swr4rp swr4s swr4tr swr4ul
 swr4badenwuerttemberg dp

@@ -1,0 +1,319 @@
+# Free channels of Vodafone cable (Berlin, Bremen, Regensburg, Munich, Baden-Wuerttemberg), 2020 to 2026, by the names
+# they are broadcast with, from channel scans published at GitHub. For dev/logos/picons.js.
+089 Kult
+1-2-3.tv
+1-2-3.tv HD
+123.live
+123.live HD
+1LIVE
+1LIVE diGGi
+3sat
+3sat HD
+80s80s
+90s90s
+ALEX BERLIN HD
+ANIXE+
+ANTENNE BAYERN
+ARD alpha HD
+ARD-alpha
+ARD-alpha HD
+Al Jazeera Int (eng)
+Al Jazeera International (eng)
+Antenne Bayern 
+Antenne Brandenburg
+Antenne Brbg.
+Antenne Niedersachsen OL
+AntenneSaar
+Arabella Bayern
+Arabella Kult
+Arabella München
+Astro TV
+B5 aktuell
+B5 plus
+BAYERN 3
+BAYERN plus
+BBC News (eng)
+BBC World News (eng)
+BR Fernsehen Süd
+BR Fernsehen Süd HD
+BR Heimat
+BR Schlager
+BR Süd HD
+BR-Heimat
+BR-KLASSIK
+BR24
+BR24live
+Bayern 1
+Bayern 1 Niederbayern/Oberpfalz
+Bayern 2
+Beats Radio
+Bibel TV
+Bloomberg
+Bremen Eins
+Bremen Next
+Bremen Vier
+Bremen Zwei
+CGTN
+CNBC (eng)
+CNBC Europe (eng)
+CNN (eng)
+CNN International (eng)
+COMEDY CENTRAL
+COSMO
+Channel21
+Channel21 HD
+Comedy Central
+DASDING
+DELUXE MUSIC
+DELUXE MUSIC HD
+DF1 HD
+DIE NEUE ZEIT TV
+DMAX
+DMF
+DOKUSAT
+Das Erste
+Das Erste HD
+Deutsches Musik Fernsehen
+Die Maus
+Die neue Zeit TV
+Disney Channel
+Dlf
+Dlf Kultur
+Dlf Nova
+Dokumente und Debatten
+ERF Plus
+Energy Bremen
+Energy München
+Eurosport 1
+FM4
+France 3 (fre)
+Fritz
+Gong 96,3 in Ingolstadt
+Gong fm
+HOME & GARDEN TV
+HSE
+HSE EXTRA
+HSE Extra
+HSE Extra HD
+HSE HD
+HSE Trend
+HSE24
+HSE24 EXTRA
+HSE24 Extra HD
+HSE24 HD
+HSE24 Trend
+Hope TV
+Inforadio
+JAM FM
+Juwelo
+Juwelo TV
+K-TV
+Kabel Eins Doku
+KiKA
+KiKA HD
+Klassik Radio
+MDR AKTUELL
+MDR JUMP
+MDR KLASSIK
+MDR KULTUR
+MDR S-ANHALT MD
+MDR S-Anhalt
+MDR SACHSEN DD
+MDR SPUTNIK
+MDR Sachsen HD
+MDR THÜR Mitte-W
+MDR THÜRINGEN EF
+MDR Thüringen
+MEGA Radio
+MTV
+N-JOY
+N24 Doku
+NDR 1 Nieders. HAN
+NDR 1 Niedersachsen -Nordwest
+NDR 1 Radio MV SN
+NDR 2 NDS
+NDR 90,3
+NDR Blue
+NDR FS HH HD
+NDR FS MV
+NDR FS NDS
+NDR FS NDS HD
+NDR Info
+NDR Info NDS
+NDR Info Spez.
+NDR Info Spezial
+NDR Kultur
+NDR Plus
+NDR Schlager
+NDR1 Welle Nord KI
+NHK WORLD-JAPAN (eng)
+NICETV
+NITRO
+NOSTALGIE
+Nick
+ONE
+ONE HD
+ORF 1
+ORF 2
+Oldie Antenne
+Osterreich 3
+PHOENIX HD
+PULS
+Parlamentsfernsehen HD
+ProSieben
+ProSieben MAXX
+QVC
+QVC HD
+QVC STYLE HD
+QVC Style
+QVC Style HD
+QVC ZWEI HD
+QVC2
+QVC2 HD
+RADIO BOB!
+RADIO BOLLERWAGEN
+ROCK ANTENNE
+ROCK FM
+RPR1.
+RTL
+RTL Radio
+RTLZWEI
+RTLplus
+RTLup
+Radio 21
+Radio AWN
+Radio BOB (national)
+Radio Bremen HD
+Radio Bremen TV
+Radio Bremen TV HD
+Radio Charivari Kelheim
+Radio Charivari München
+Radio Charivari Regensburg
+Radio ENERGY
+Radio Galaxy
+Radio Gong 96,3
+Radio Hamburg
+Radio Horeb
+Radio Paloma
+Radio Ramasuri
+Radio Regenbogen
+Radio Roland
+Radio Sunshine Live
+Radio Teddy
+Radio Teddy (BY)
+Radio Teddy (HB)
+Radio Weser.TV
+RadioWeser.TV Bremen/Bremer Umland
+RiC
+Rock Antenne
+Rock Antenne Bayern
+SAT.1
+SAT.1 GOLD
+SAT.1 Gold
+SCHLAGER DELUXE
+SONLife (eng)
+SPORT1
+SR 1 Europawelle
+SR 2 KulturRadio
+SR 3 Saarlandwelle
+SR Fernsehen
+SR Fernsehen HD
+SR kultur
+SUPER RTL
+SWR Aktuell
+SWR BW HD
+SWR Fernsehen RP
+SWR Kultur
+SWR RP HD
+SWR1 BW
+SWR1 RP
+SWR2
+SWR3
+SWR4 - Rheinhessen
+SWR4 BW
+SWR4 RP
+Schlager Radio
+Schlager Radio B2
+Schwarzwaldradio
+ServusTV
+Shop LC
+Shop LC HD
+Sky Sport News
+Sky Sport News HD
+SonLife (eng)
+Spirit TV
+Spreekanal
+Super RTL
+TELE 5
+TLC
+TOGGO plus
+TRT Turk
+TV 5 Monde (fre)
+TV BERLIN
+TVA Ostbayern
+TVA Ostbayern HD
+UNSERDING
+UnserDing
+VOX
+VOXup
+WDR 2
+WDR 2 Ostwestfalen-Lippe
+WDR 2 Ostwestfalen/Lippe
+WDR 2 Rheinland
+WDR 3
+WDR 4
+WDR 5
+WDR Event
+WDR HD Köln
+WDR Köln
+WELT
+Welt der Wunder TV
+YOU FM
+ZDF
+ZDF HD
+ZDFinfo
+ZDFinfo HD
+ZDFneo HD
+antenne Saar
+arte
+arte HD
+bigFM
+euronews
+health tv
+hr INFO
+hr-fernsehen
+hr-fernsehen HD
+hr-iNFO
+hr1
+hr2
+hr3
+hr4
+kabel eins
+kabel eins Doku
+münchen.tv HD
+ntv
+oldenburg eins (Lokalradio)
+phoenix
+phoenix HD
+radio ffn - Oldenburg
+radio horeb / Feierwerk / Lora
+radio3
+radioeins
+rbb 88.8
+rbb Berlin
+rbb Berlin HD
+rbb Brandenburg HD
+rbb24 Inforadio
+rbbKultur
+sixx
+sonnenklar.TV
+sonnenklar.TV HD
+sunshine live
+tagesschau24
+tagesschau24 HD
+zdf_neo
+zdf_neo HD
+Ö2 - Radio Oberösterreich
+Ö2 - Radio Salzburg
+Österreich 1
+Österreich 3

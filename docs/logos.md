@@ -95,8 +95,8 @@ node dev/logos/count.js --mock --save build/logos/mirror     # and a copy of the
 
 ### Picons
 
-The collection names its files its own way, so a table is needed: `js/picons-table.js` (738
-logos, 2807 names, 41 kB, about 13 kB packed), read by `js/picons.js` when the source is first
+The collection names its files its own way, so a table is needed: `js/picons-table.js` (754
+logos, 2852 names, 41 kB, about 13 kB packed), read by `js/picons.js` when the source is first
 used. It holds file and channel names only.
 
 1. **The key:** the channel name in lower case, `ä ö ü ß` written out, `+` as `plus`, `&` as
@@ -108,7 +108,8 @@ used. It holds file and channel names only.
    the table: a channel name cannot lead anywhere else.
 
 `dev/logos/picons.js` makes the table from the collection's index files: the channels its index
-names for the German cable networks, and the names of `dev/logos/names.txt`. Files that the
+names for the German cable networks, and the names of `dev/logos/names.txt` and
+`names-vodafone.txt` (free channels of Vodafone's networks). Files that the
 rules of [section 4](#4-what-a-file-may-be) refuse are left out.
 
 ```sh
@@ -158,8 +159,8 @@ A file that passes is drawn as an image only, never put into the page. A browser
 and loads nothing for an SVG in an image anyway; the check is a second barrier. The app keeps
 and shows its own PNG of it, not the file.
 
-Of the 1193 files that belong to the table's names, 15 are refused: 6 for their size, 9 for
-what is in them. They are not in the table. A file that changes later so that it is refused
+Of the 1193 files that belonged to the names of a first table, 15 were refused: 6 for their
+size, 9 for what is in them. They are not in the table; all files of the present one pass. A file that changes later so that it is refused
 gives the short name.
 
 ## 5. From a candidate to a tile
@@ -286,6 +287,10 @@ at on the sheet:
 - AVM, not found: the operator's information channel, four radio stations, and three names that
   have a stand-in picture (Service 11000, Service 65534, ARD-Test-R).
 - Picons, first candidates of the sample: 170 files, 4.6 MB in all.
+- Vodafone's free channels, by the names of channel scans published at GitHub, December 2026.
+  Berlin with the line-up of 2026: 92 of 93 TV channels at AVM, 92 at Picons. Munich's radio of
+  2026: 105 of 106 and 97. Baden-Württemberg, a list without shopping channels: all 57 at both.
+  Encrypted channels are not in these lists. No list of another operator was at hand.
 - The channel list was looked at with both sources, for Picons at the real addresses under the
   page's own Content-Security-Policy, the files answered from the copy.
 - The rules of sections 3 to 5 and the interface's part: `test/logos.test.js`; the setting and
