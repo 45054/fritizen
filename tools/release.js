@@ -28,7 +28,7 @@ function sectionOf(changelog, version) {
   return lines.slice(at + 1, end).join('\n').trim() || null;
 }
 
-// What is not ready. files: { config, pkg, state, changelog } as text. -> [sentence, …]
+// What is not ready. files: { config, pkg, state, service, changelog } as text. -> [sentence, …]
 function problems(version, files) {
   const out = [];
   const is = (where, text, re) => {
@@ -38,6 +38,7 @@ function problems(version, files) {
   is('config.xml', files.config, /<widget\b[^>]*\sversion="([^"]*)"/);
   is('package.json', files.pkg, /"version":\s*"([^"]*)"/);
   is('js/state.js (APP_VERSION)', files.state, /APP_VERSION = 'Fritizen ([^']*)'/);
+  is('service/lib/service.js (VERSION)', files.service, /^const VERSION = '([^']*)'/m);
   if (!sectionOf(files.changelog, version)) out.push('CHANGELOG.md has no section "## [' + version + '] - <date>"');
   return out;
 }
@@ -58,7 +59,8 @@ if (require.main === module) {
     process.exit(2);
   }
   const changelog = read('CHANGELOG.md');
-  const wrong = problems(version, { config: read('config.xml'), pkg: read('package.json'), state: read('js/state.js'), changelog });
+  const wrong = problems(version, { config: read('config.xml'), pkg: read('package.json'), state: read('js/state.js'),
+    service: read('service/lib/service.js'), changelog });
   if (wrong.length) {
     wrong.forEach((w) => console.error('release.js: ' + w));
     process.exit(1);
