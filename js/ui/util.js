@@ -63,12 +63,21 @@
   // measurement dev/q1).
   ui.logoSmall = true;
 
+  // Where the logo of a channel may be, from the source that the setting "Senderlogos" names
+  // (js/state.js: 0 = none, 1 = the box maker's server, 2 = the picons collection): candidate
+  // URLs, best first, the first one also the logo's key in `state.logos`. Or null.
+  ui.logoUrls = function (state, channel) {
+    if (!channel || !state.set.logos) return null;
+    var urls = state.set.logos === 2 ? (FTV.picons ? FTV.picons.candidates(channel.name) : null) : channel.logo;
+    return urls && urls.length ? urls : null;
+  };
+
   // The tile of a channel: its logo when the setting is on and the logo is loaded (`has-logo`,
   // on a light tile with `is-plate`), else the short name on the channel's colour. A tile that
   // has no logo yet asks the loader for it; the logo arrives as a change of `state.logos`.
   // `small`: the tile has the lists' size (`badge-sm` in the markup).
   ui.setTile = function (el, state, channel, small) {
-    var urls = channel && state.set.logos && channel.logo && channel.logo.length ? channel.logo : null;
+    var urls = ui.logoUrls(state, channel);
     var entry = urls ? state.logos[urls[0]] : null;
     // Also for a logo that failed to load: the loader knows when another try is due.
     if (urls && !(entry && entry.u) && ui.logos) ui.logos.want(urls);

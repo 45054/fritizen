@@ -32,6 +32,8 @@
   var HD_ALIASES = { hrfernsehen_hd: 'hr_hd', sr_fernsehen_hd: 'sr_hd', zdfinfo_hd: 'zdf_info_hd' };
   // Regional versions of HD channels that share one logo in hd/.
   var HD_REGIONAL = [['br_fernsehen_', 'br_hd'], ['mdr_', 'mdr_hd'], ['ndr_fs_', 'ndr_hd'], ['rbb_', 'rbb_hd'], ['wdr_hd_', 'wdr_hd']];
+  // Regional windows of a channel that have no file of their own and get the channel's logo.
+  var SD_REGIONAL = [['rtl_bayern_', 'rtl_television'], ['sat1_hh', 'sat1'], ['sat1_ns', 'sat1']];
   // File names in radio/ that do not follow the rule.
   var RADIO_ALIASES = { ndr_903: 'ndr903' };
 
@@ -55,17 +57,19 @@
     return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
   }
 
+  function regional(table, n) {
+    for (var i = 0; i < table.length; i++) if (n.indexOf(table[i][0]) === 0) return table[i][1];
+    return null;
+  }
+
   // The paths below BASE that may hold the logo, most likely first.
   // kind: 'hd' | 'sd' | 'radio' (engine-interface.md, `Channel.kind`).
   function paths(name, kind) {
     var n = fileName(name);
     if (!n) return [];
     if (kind === 'radio') return ['radio/' + (own(RADIO_ALIASES, n) || n) + '.png'];
-    var sd = (own(SD_ALIASES, n) || n) + '.png';
-    var h = own(HD_ALIASES, n);
-    for (var i = 0; !h && i < HD_REGIONAL.length; i++) {
-      if (n.indexOf(HD_REGIONAL[i][0]) === 0) h = HD_REGIONAL[i][1];
-    }
+    var sd = (own(SD_ALIASES, n) || regional(SD_REGIONAL, n) || n) + '.png';
+    var h = own(HD_ALIASES, n) || regional(HD_REGIONAL, n);
     var hd = 'hd/' + (h || n) + '.png';
     return kind === 'hd' ? [hd, sd] : [sd, hd];
   }

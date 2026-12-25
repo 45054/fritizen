@@ -1,0 +1,801 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Made by dev/logos/picons.js, not written by hand. Derived from the index files of the picons
+// collection (https://github.com/picons/picons, GPL-3.0), commit 789a68cf
+// of 2026-12-24. File names and channel names only, no logo. Format: js/picons.js `parse`.
+(function (root) {
+  'use strict';
+  (root.FTV = root.FTV || {}).piconsTable = `
+123live lsds
+123tv dsws
+123tvhd ds 123tvhd2
+13thstreet lsds 13thstreetblue
+13thstreethd lsds 13thstreethdblue 13thstreethdvf
+1plus1international ds 1plus1internationalses
+3sat lsdsws
+3sathd lsdsws
+80s80s lsds 80s80sradio
+90s90sradio lsds 90s90s
+955charivari lsds charivari radiocharivarimuenchen
+ae lsds aande
+aehd lsds aandehd
+alarabiya lsds alarabia mbctest3
+albanianscreen dp
+alexberlin dsws
+aljazeera dsws aje aljazeeraamerica aljazeeraara aljazeeraarabic aljazeeraarabisch aljazeerabalkansbos aljazeerachannel aljazeeraeng aljazeeraenglish aljazeerahdarab aljazeeraint aljazeerainteng aljazeerainternational aljazeerainternationaleng aljazeeraintl aljazeeralive aljazeeranowhd aljazeerasatellitechannel aljazeerbalkanssd aljazerra aljazzeraintl
+aljazeerachildren dp
+aljazeerahd ds aljazeerabalkanshd aljazeeraenghd
+allgautv_regiotvschwalben ds allgaeutv regiotvschwaben ulmallgauhd
+alsharjah dp sharjah sharjahtv
+alternativefm dp
+animalplanet ds animalplanetblue animalplanetce
+animalplanethd ds
+animax ds
+anixe dsws anixetv
+anixehd ds
+anixehdserie lsds anixehd anixehdserieconnect
+anixeplus dsws anixesd
+ant1 dp ant1cyprus
+antenne1 ds antenne1reutlingen
+antennebayern ds
+antennesaar lsdsws
+antennethuringen dsws
+aquavision ds 5plus1concerts 90shits americasclassics chilloutlounge classicalmusic concerts dreamy energetic greeksongs hiphoprandb hottesthits inlove international latin melancholic morningcoffee nujazz oldiesbutgoldies party relaxation
+ard lsds ardtest1 ardtestr
+ardalpha dsws
+ardalphahd dsws ardalphahdinternet
+arirang ds arirangtv arirangtveng arirangworld
+armenia1 ds arm1tv armenia1tv
+arte dsws artedeutschland artefrancais artefrance artehdtest artemediathekinternet artetv
+aryentv ds freedomtv
+asharqnews ds asharqnewschannel
+astrotv dsws
+atnbangla ds atn atnbanglauk
+atv lsds atvaustria
+atv2 lsds
+atvavrupa ds
+augsburgtv ds atv
+automotorsport ds ams automotorandsport automotorogsporttv automotorsportsvt automotorundsportchannel automotorundsporthd
+automotorsporthd ds automotorplussporthd automotorundsportchannelhd
+axn lsds axnaction axnadria axnblue axnbulgaria axnce axncentraleurope axncz axnczech axnczsvt axnpolska axnromania axnspain
+axnblackhd lsds
+axnhd lsds axnhdblue axnhdpolska axnspainhd
+axnwhitehd lsds axnwhd
+b5aktuell dp bayern5aktuell
+b5plus dp
+balkanikamusictelevision ds balkanika balkanikatv
+bavarianopenradio lsds
+bayerischesfernsehen dsws bayerischesfsnord bayerischesfsnsud bayerischesfssud brfernsehennord brfernsehensd brfernsehensud brfernsehensued
+bayerischesfernsehenhd dsws bayerischesfernsehennordhd bayerischesfernsehensudhd brfernsehenhd brfernsehennordhd brfernsehensdhd brfernsehensudhd brfernsehensudhdinternet brfernsehensuedhd brnordhd brsudhd brsuedhd
+bayern1 ds altbayern1 bayern1main bayern1schw
+bayern2 ds altbayern2 bayern2radio
+bayern3 ds altbayern3
+bayernplus ds
+bbcentertainment ds bbcent bbcentertainmenteurope
+bbchd lsds bbcmarinehd
+bbcnews lsdsws bbcnewsasiapacific bbcnewseng bbcnewseurope bbcnewslive bbcnewstv bbcnewsuk bbcsoundsnews bbcw bbcworld bbcworldnews bbcworldnewseng bbcworldnewseurope kabeliobbcnews kabeliotestbbcnews
+bbcradioworldservice lsds 82worldservice bbca bbcafghan bbce bbcen bbcenglishausnz bbcenglisheurope bbcenglishmideast bbcenglishnews bbcfr bbchornofafrica bbcln bbcworldservice bbcworldserviceamericas bbcworldservicearabic bbcworldserviceaustralasia bbcworldserviceeastafrica bbcworldserviceeastasia bbcworldserviceenglishmiddleeast bbcworldserviceeurope bbcworldservicenewsinternet bbcworldservicesouthasia bbcworldservicewestafrica bbcworldsv bbcws bbcwservice
+bbradio ds bbradiohavelland
+beateuhsetv lsds beateuhse beateuhsesexysat
+beateuhsetvhd lsds beateuhsehd
+beats lsds
+beatsradio lsds
+berlinerrundfunk lsds
+bibeltv lsdsws
+bibeltvhd lsdsws
+bigfm ds
+bild ds
+blktv ds
+bloomberg lsds bloom bloombergafrica bloombergeurope bloombergeuropeantv bloombergeuropetv bloombergeuropetvconnect bloombergtelevision bloombergtv bloombergtvbg bloombergtveurope bloombergukhd
+bluemovie ds
+bluemovie1 ds
+bluemovie2 ds
+bluemovie3 ds
+bnmusic ds
+bnt4 lsds
+bntv ds bn bnbih bnsat
+bongusto ds
+bongustohd ds
+boomerang ds boom boomerangcz boomerangfrance boomerangitalia boomerangromania boomerangtv
+boomeranghd ds boomerangtvhd
+br24 lsds altbr24
+br24live lsds altbr24live
+bremeneins lsds altbremeneins
+bremennext ds
+bremenvier lsds altbremenvier
+bremenzwei lsds altbremenzwei
+brheimat ds altbrheimat brverkehrskanal
+brklassik lsds altbrklassik bayern4klassik bayernklassik
+brpuls lsds altpuls bayernpuls puls
+brschlager lpdpwp altbrschlager
+bvn ds bvnbestevanvlaanderenennederland bvndut bvntv kabeliobvn
+bwfamily ds
+cameradeideputati ds cameradeputati
+campusradio dp
+canalparlamento dp parlamento
+cartoonito lsds cartoonitobalkans cartoonitoceehd cartoonitoceesd cartoonitocentralandeasteurope cartoonitod cartoonitogermany cartoonitoitaly cartoonitopolandhd cartoonitoportugal cartoonitoprovvisorio cartoonitoturkey
+cartoonnetwork lsds cartoon cartoonnethd cartoonnetworkafrica cartoonnetworkcaacsd cartoonnetworkceehd cartoonnetworkcentraleurope cartoonnetworkcz cartoonnetworkczech cartoonnetworkeasterneurope cartoonnetworkee cartoonnetworkenglishhd cartoonnetworkgermany cartoonnetworkhdfrance cartoonnetworkhduk cartoonnetworkhindi cartoonnetworknordic cartoonnetworkpolandhd cartoonnetworkportugal cartoonnetworkpremium cartoonnetworkro cartoonnetworkromania cartoonnetworkrussiaandsoutheasterneurope cartoonnetworks cartoonnetworkturkey cartoonnetwrk cn
+cartoonnetworkhd lsds cartoonnetworkhdblue cartoonnetworkhdtc
+cctv4 lsds
+cctv4europe lpdp cctv4e
+cctv9 lsds
+cgtn ds cctvnews cctvnewsenglish cgtnenglish cgtnnews
+cgtndocumentary ds cctv9documentary cgtnd
+channel21 dsws channel21alt channel21shop
+classica ds
+classicahd-phibruspel lsds classicahd
+cmctv lsds cmccroatianmusicchannel croatianmusicchannel
+cnbc lsds cnbceng cnbceurope cnbcpehot cnbcuk
+cnbceurope lsds cnbceuropeeng
+cnn dsws cnneng cnneuropehd cnngreek cnni cnniemeahd cnnint cnnintconnect cnninternational cnninternationaleng cnninternationaleurope cnninternationalhdeng cnnintl cnnsvt kabeliocnni
+cnnhd lsds cnnihd cnninthd
+cnnturkradyo lsds
+comedycentral lsdsws comdy comedycenthd comedycentralafrica comedycentralbulgariaandromania comedycentralconnect comedycentrald comedycentralhduk comedycentralhungary comedycentralireland comedycentralitalia comedycentralkindernet comedycentraln comedycentralnederland comedycentralnl comedycentralnorge comedycentralnorway comedycentralpolska comedycentralromania comedycentrals comedycentralspain comedycentraluk
+comedycentralhd lsds comedycentralasiahd comedycentralhdat comedycentralhdgermany comedycentralhdgermanynights comedycentralpolandhd
+crimeandinvestigation lsds candinetwork ci cicrimeplusinv cinetwork cplusihd crimeandinvest crimeandinvestcz crimeandinvestigationchannel crimeandinvestigationgermany crimeandinvestigationnetwork crimeandinvestigations crimeinvest crimeinvestigation crimeinvestigationnetwork crimenplusinves crimeplusinv crimeplusinvestigation crimeplusinvestigationchannel crimeplusinvestigationeurope crimeplusinvestigationgermany crimeplusinvestigationpolsathd
+crimeandinvestigationhd lsds cihd
+curiositychannelpoweredbyspiegel ds curiositychannelhd
+daf dp
+dasding lsds
+daserste dsws ard arddaserste
+daserstehd dsws arddaserstehd ardhd kabeliodaserste
+dazn1 lsds dazn1barhd dazn1fr dazn1hdgermany dazn1italia dazn1nl dazn1portugal dazn1spain daznchannelpremiinfo
+dazn1bar lsds
+dazn2 lpdp dazn2barhd dazn2fr dazn2hdgermany dazn2nl dazn2portugal dazn2spain zonadazn2
+dazn2bar lsds
+deluxemusic dsws altdeluxemusic deluxemusiktvconnect
+deluxemusichd ds altdeluxemusichd altdeluxemusichdaustria deluxemusichdaustria
+detskijmir dp
+deutschesmusikfernsehen dsws
+deutscheswetterfernsehen dp
+deutschewelle lsdsws ddindia deutschewellea deutschewelleenglish dw dw05 dw08 dw09 dwa2 dwalemao dwarabia dwarabia2 dwdeutsch dwenglish dweurope dwfeed1 dwfm01 dwfm02 dwinternational dwrussian dwtv dwtvarabia dwtvdeutschewelle dwtveuropehd
+deutschlandfunk ds dlf dlfalt dlfbln1 dlfusi1 dlfusi2 nrwenc1ltgdssd
+deutschlandfunkkultur ds dkultur dlfkbln1 dlfkultur dlfkulturalt dlfkusi1 dlfkusi2
+deutschlandfunknova ds dlfnova dlfnovaalt dradiowissen
+deutschlandradio ds dradiodokdeb dradiodokdebalt
+deutschlandradiodokumenteunddebatten dp dradiodokanddeb dradiodokanddebalt
+df1hd lsds
+dfbtv ds
+diemaus1wdr lsdsws altdiemaus diemaus wdrmausinternet
+dieneue1077 ds
+dieneuewelle ds
+dieneuezeit ds dieneuezeittv dieneuezeittv1 dieneuezeittv2
+discoverychannel lsds disc discchannel discovery discoverybeneluxhd discoverybulgaria discoverycentraleurope discoverycentraleuropecleanhd discoverychannelbulgaria discoverychannelcz discoverychannelczech discoverychanneleasterneurope discoverychanneleurope discoverychannelf discoverychannelfinland discoverychannelgreece discoverychannelhdd discoverychannelhddsyn discoverychannelhdf discoverychannelhdn discoverychannelhds discoverychannelhdssyntolkning discoverychannelhdsyntolkning discoverychannelhdturkey discoverychannelhungary discoverychannelmiddleeastandafrica discoverychannelno discoverychannelromania discoverychannelse discoverychannelspainandportugal discoverycz discoverycze discoveryd discoverydenmarkhd discoverydsyn discoveryf discoveryfr discoveryhu discoveryhungaryczech discoveryiberia discoveryitalyhd discoverymiddleeast discoveryn discoverynorwayhd discoverypoland discoveryportugal discoveryro discoveryromania discoverys discoveryserbia discoveryspain discoveryssyn discoverysweden discoverysynstolkning discoveryturkeyhd discoveryvl
+discoverychannelhd lsds dischd discoverycentraleuropehd discoverychannelcentraleuropehd discoverychannelczhd discoverychannelhdbulgaria discoverychannelhdmiddleeastandafrica discoverychannelhdromania discoverychannelhdvf discoverychannelhungaryhd discoveryhdd discoveryhddsyn discoveryhdeurope discoveryhdn discoveryhdportugal discoveryhds discoveryhdssyn discoveryhdsyntolkning discoveryhdug discoveryhungaryhd discoverypolandhd discoveryvlhd
+disneychannel dsws disneych disneychannelbenelux disneychannelce disneychanneld disneychanneldan disneychannelgermany disneychannelhdfrance disneychannelme disneychannelmiddleeast disneychanneln disneychannelno disneychannelnor disneychannelpremium disneychannelromania disneychannelrussia disneychannelse disneychannelsf disneychannelsouthafrica disneychannelvl disneychnl disneyinenglish disneyme disneynl disneyturkey disneytv distur dte
+disneychannelhd dsws disneychannelhdaustria disneychannelhdgermany disneychnlhd disneyhd
+disneycinemagic dp
+disneyjunior dp disneyjr disneyjrcentraleurope disneyjrlatinamerica disneyjrlatinamericanorthhd disneyjrlatinamericasouth disneyjuniorbulgaria disneyjuniorcroatia disneyjuniorgreece disneyjuniorhdfrance disneyjuniormiddleeastandafrica disneyjuniorportugal disneyjuniorpremium disneyjuniorromania disneyjuniorrussia disneyjuniorserbia disneyjuniorsouthafrica disneyjuniorspain djcema dsnyj
+disneyjuniorhd lsds disneyjnrhd
+disneyxd ds disneyxd24h disneyxddn disneyxdgreece disneyxdhdfrance disneyxdnd disneyxdpolska disneyxdsf xdturkey
+dmax-clivebesle ds dmax dmaxuk
+dmax-wispelutri ds
+dmaxhd-wispelutri lsdsws dmaxhd dmaxhdaustria
+dmdigital dp dmplustv
+dmf ds
+dmsat dp
+dokusat lsds
+domradio dp
+donau3fm ds
+drf1 dsws
+duna lsds duna1hd dunahdeuropa dunatv dunatvhun
+dunaworld lsds dunaworldhd dunaworldsd dunaworldsvt
+eentertainment lpdp e eeasterneurope eentertaimenthd eentertainmentbnl eentertainmentcz eentertainmentd eentertainmentdut eentertainmenttv ehdfrance ep epolska
+eentertainmenthd lpdp eeasterneuropehd eent eentertainmenteurope eentertainmenthdgreece eentertainmhd ehd
+egofm lpdp
+einsplus ds
+einsplushd ds
+energyberlin lsds
+energybremen lsds
+energymuenchen lsds energymunchen
+energynrj lsds
+eotv ds
+erfeins dp
+erfplus ds erfradio
+ertworld ds ertworldeurope
+esportsone ds esports1
+espreso lsds espresotv espresotvoekraine espressotv
+etnotv dp etno
+eurod ds
+euronews dsws eurof eurog euron euronewsarabic euronewsd euronewsdeutsch euronewsendirect euronewsenfrancais euronewseng euronewsenglisch euronewsenglish euronewsfr euronewsfrancais euronewsfrench euronewsgerman euronewsgermansdpal euronewsgreek euronewshdconnect euronewshungarian euronewsinenglish euronewsitalian euronewsitaliano euronewsitaliansdpal18 euronewslive euronewsmontenegro euronewspersian euronewsportugal euronewsportuguese euronewsrus euronewsrussia euronewsrussian euronewsrusskiy euronewsspanish euronewsturkce europ
+europe1 ds europe1tv
+eurosport1 lsdsws britisheurosport esp esp1clean esp1cleande esp1croatian espbiava espbulgarian espcyprus espczech espdutch espech espgreek esphungarian espintl espitaly esppolish espportuguese espromanian esprussian espserbia espspain espturk espupc eurosport1caachd eurosport1deutschland eurosport1francehd eurosport1greekhd eurosport1i eurosport1internationalhd eurosport1neehd eurosport1serbianhd eurosport1spain eurosport2serbianhd eurosportcz eurosportdanmark eurosportde eurosportdeutschland eurosportdut eurosportfr eurosportgermany eurosporthddut eurosportint eurosportpl
+eurosport1hd lsdsws esphdbulgaria esphdcroatian esphdczech esphddutch esphdgerman esphdgreek esphdhungarian esphdintl esphditaly esphdpolish esphdportuguese esphdromania esphdrussian esphdserbia esphdspain esphdtestd esphdturk esphdupc eurosport1hdaustria eurosport1hdbe eurosport1hdd eurosport1hddenmark eurosport1hddut eurosport1hdf eurosport1hdfinland eurosport1hdgermanyandaustria eurosport1hdn eurosport1hdnl eurosport1hdrussia eurosport1hds eurosport1polandhd eurosport1spainhd eurosportdanmarkhd eurosporthd eurosporthdpl eurosporthds eurosportswedenhd
+eurosport2 lsds esp2biava esp2blclean esp2clean esp2cleande esp2czech esp2dutch esp2german esp2greek esp2hungarian esp2intl esp2italy esp2nebulgarian esp2necroatian esp2neczech esp2nedanish esp2nehungary esp2neintl esp2nenorwegian esp2nepolish esp2neromania esp2nerussian esp2neserbian esp2neswedish esp2neturc esp2neupc esp2portuguese esp2romanian esp2rus esp2serbia esp2spain esp2turk eurosport2be eurosport2be3211 eurosport2caachd eurosport2francehd eurosport2ger eurosport2greekhd eurosport2hu eurosport2internationalhd eurosport2neehd eurosport2nl eurosport2pl eurosport2poland eurosport2ro eurosport2romaniaandhungary eurosport2spain eurosportdenmark eurosportdk
+eurosport2hd lsds britisheurosport2hd esp2panhd eurosport2hdbe eurosport2hdcz eurosport2hdd eurosport2hddenmark eurosport2hddut eurosport2hdhungary eurosport2hdplhuro eurosport2hds eurosport2hdsf eurosport2hdswedenfinland eurosport2hdupc eurosport2nehd eurosport2polandhd
+eurosport360hd lsds eurosport360hd1 eurosport360hd2 eurosport360hd3 eurosport360hd4 eurosport360hd5 eurosport360hd6 eurosport360hd7 eurosport360hd8 eurosport360hd9
+eurostar dp eurostartv
+ewtn lsds ewtnafricaandindia ewtncatholic ewtncatholictv ewtnenglish ewtneurope ewtneuropeenglish ewtnkatholischestv ewtnpolskahd ewtnukraine
+ewtnkatholischestvhd ds
+extremesports lsds extreme extremeemea extremesportschannel extremesportshdfrance nationalgeographichdromania test28ext
+fashiontv ds fashiontvczsk fashiontvinternational fashiontvloriginal fashiontvsee fashiontvspa fashiontvturkiye ftv ftvhdeurope
+fenfolk dp fenfolktv
+fentv dp fantv
+ffn dp ffndigital radioffnoldenburg
+fixundfoxi ds fixandfoxi
+folxtv lpdp folx folxmusictelevision
+france2 lsds fr2
+france24 ds fr24 fr24e france24anglais france24arabe france24arabic france24en france24enanglais france24enfrancais france24enfranecais france24eng france24english france24f france24fr france24fra france24francais france24fre france24french france24hdenfrancais france24hdeng france24hdengels france24hdfr france24hdfra france24hdinarabic france24hdinenglish france24i france24inarabic france24inenglish france24infrancese france24ininglese franceeng
+france3 lsds f3auvergne france3alsacehd france3fre france3grandesthd france3national france3sat
+france4 lsds
+france5 lsds
+franceinter ds
+franceo lsds france
+frankenfernsehen lsds
+frankenplus dp
+freedom lsds free uatv
+geniusplustv dp geniusplus geniustv geniustvgermany
+geotv lsds
+ginxesportstv lsds ginxesports
+ginxtv ds ginx ginxtveng
+godtv ds godchannel godeurope godtvuk godukandireland
+goldstartv lsds
+gotv ds gotvneu
+gutelaunetv ds
+h2d ds
+haberturk lsds haberturktv
+handystar lsdsws handystartv handystartv2
+hauptstadttv lsdsws
+hayat lsds hayatbih tvhayat
+healthtv lsdsws
+heimatkanal ds
+hgtv dsws hgtvcentraleuropehd hgtvgermany hgtvhomeandgarden hgtvpanregionalhd hgtvuk homeandgardentv
+hightv3d dp
+history lsds hist historybulgaria historychannel historychanneleasterneurope historychannelhdgermany historychannelhdgreece historychannelhdpolska historychannelitalia historychannelnederland historychannelromania historychannelukraine historyeurope historyhdblue historyhdbnl historyhddut historyhdeurope historyhdnl historyhds historyhdst historyhu historyhungary historynl historypaneuro historypaneurohdenc historypaneurohdvirtualenc historypaneurovirtualenc historyromania historyromsd historyserbia historytv histrorypaneurohdvirtualenc horatv thehistorychannel thehistorychannelafrica
+hitradioffh dp
+hitradiortlsachsen lsds
+hopechannel ds hopechanneldeutsch hopechannelradio
+hopetvdeutsch dsws hopechannelhdgermany hopetv hopetvconnect
+hr1 ds althr1
+hr2kultur ds althr2 hr2
+hr3 ds althr3
+hr4 ds althr4
+hrdasding lsds dasdingvomhr
+hrfernsehen dsws
+hrfernsehenhd dsws hrfernsehenhdinternet hrhd
+hrinfo lsdsws althrinfo
+hrthr1 ds
+hrttv1 lsds hrt1 htv1
+hrttv2 lsds hrt2 htv2
+hrttv3 lsds hrt3 htv3
+hse ds homeshoppingeuropedeutschland hse24hd
+hse24 dsws
+hse24extra dsws
+hse24extrahd ds
+hse24hd dsws
+hse24trend ds
+hseextra lsds
+hsetrend lsds
+im1 lsds
+inplus dp insighttvhd insighttvhdint
+itvn dp tvninternationaleurope
+jamfm lsds
+jeemtv ds jeem jeemeurope
+joiz lsds
+jstv1 dp
+jstvradiojapan dp
+jukebox ds
+junior ds
+juwelo ds juwelosk juwelouk
+juwelotv dsws juwelotvita
+juwelotvhd dp juwelohd
+kabeleins dsws kabel1 kabel1austria kabel1osterreich kabel1schweiz
+kabeleinsclassics lsds
+kabeleinsclassicshd lsds
+kabeleinsdoku dsws kabeleinsdokuconnect
+kabeleinsdokuhd dsws kabel1dokuhdaustria
+kabeleinshd dsws kabel1hd kabeleinshdaustria kabeliokabel1ch kabeliokabeleinsch
+kanal7avrupa ds
+kanalavrupa dp
+kazakhtv lpdp
+kbsworld ds
+khabartv dp
+kika dsws kikaderkinderkanal
+kikahd dsws
+kinowelttelevision lsds kinowelttv
+kissfm dp
+klankosova lpdp
+klassikradio lsds
+kohavisiontv ds
+kralfm dp
+kronehit lsds
+ktv lsds altktv ktvfernsehen
+kurdistantv dp etademoibc
+ligtv ds
+ligtv2 dp
+lilotv ds lilotvneu
+loungefm ds
+ltv ds
+lustpur lsds
+lustpurhd lsds
+m1 lsds m1hdeuropa m1magyartv
+m2 lsds m2hdeuropa m2hdsvt m2magyartv m2petofi m2petofitv magyartv2
+m4mostviertel ds
+mad ds madtv novamadmusicgreek
+mbc1 ds mbc1egypt mbc1europe mbc1usa
+mceu dp
+mdr dsws mdrsachsen mdrsanhalt mdrthuringen
+mdraktuell ds altmdraktuell mdrinfo
+mdrhd dsws mdrsachsenhd mdrsanhalthd mdrthueringenhd mdrthuringenhd
+mdrjump ds altmdrjump
+mdrklassik ds altmdrklassik
+mdrkultur ds altmdrkultur mdrfigaro
+mdrsachsen ds altmdrsachsendd mdr1sachsen mdrsachsendd
+mdrsachsenanhalt ds mdr1saanhalt mdr1sanhalt mdrsanhaltmd
+mdrsputnik ds altmdrsputnik sputnik
+mdrthuringen ds altmdrthurmittew mdr1th252ringen mdr1thuringen mdrthueringen mdrthuirmittew mdrthuringenef mdrthurmittew
+mediasetitalia dp mediaset
+mediashop ds immeretwasneuestv mediashoplife mediashopneuheiten
+mediaspartv dp mediaspar mediaspartvhomeshopping
+megaradiomix lpdp
+meineeinkaufswelt dp mediashopmeineeinkaufswelt
+melodieexpress dp
+melodietv dp melodietvneu
+motorstv ds motorstvuk
+motorvisionplus lsds motorvision motorvisiontvhd
+mtv dsws 10949vsid0x23 12015hsid0x23 mtvadria mtvafrica mtvasiahd mtvcommercial mtvczechia mtvdk mtvespa1a mtvespaa mtvespana mtveurope mtveuropean mtveuropecz mtvfrancehd mtvgermany mtvgreece mtvhdfrance mtvhduk mtvhu mtvhungary mtvhungarysvt mtvitaliahd mtvj2hd mtvnederland mtvnl mtvnordic mtvnorge mtvp mtvpolska mtvportugal mtvromania mtvrussiasd mtvse mtvspain mtvsubhd mtvsweden mtvuk testchannel2exmtvfrance
+mtvhd ds mtvhdat mtvhdaustria mtvhdconnect mtvhdgermany mtvvl
+muenchentv ds munchentv
+musicchoice dp 70s 80s 80srock 90s adultalternative allxmas alternative altrandb americana bluegrass blues brazilianpop britsplushits classicalmasterpieces classicalternative classiccountry classicdance classicmetal classicrockmc contemporarychristian countryhits danceedm easylistening easylisteningdeutschland emoxscreamo filipino folk funk gospel hiphopandrandb hiphopclassics hitlist indie jazz kidsmoviesoundtracks kidzonly kpop latinjazz lightclassical lounge lovesongs metal mexicana musicaurbana musicchoicemax musicchoiceplay newwave opera partyfavorites popandcountry pophits poplatino punk randbclassics randbsoul rap rap2k reggae rock rockhits rocklatino romances singersandswing smoothjazz softrock solidgoldoldies soundscapes soundsoftheseasons stageandscreen teenbeats teenritmos throwbackjamz todayscountry toddlertunes tropicales undergroundhiphop y2k
+n1niederoesterreich dp n1meinniederosterreichtv
+n24doku lsdsws n24dokuconnect
+nashekino dp
+nashkinomir lsds kinomir
+natgeopeople lsds natgeopeopledk natgeopeoplehdpoland
+natgeowild lsds natgeowildhdblue natgeowildhdfrance natgeowildhdgermany natgeowildrussia natgeowildvrt nationalgeographicwild nationalgeographicwildhdcis nationalgeographicwildhdpolska nationalgeographicwildsdcis ngcwild ngcwildce ngcwildro ngwild ngwildce ngwildfrahd ngwildro
+natgeowildhd lsds natgeowildhdcz natgeowildhddut natgeowildhdpl natgeowildhdspain natgeowildhdtc ngcwildhd ngwildhd
+nationalgeographic lsds nageo natgeo natgeoadria natgeochannel natgeod natgeofr natgeograph natgeographic natgeographicd natgeographicn natgeographicro natgeographics natgeohdcz natgeohdhu natgeohdhun natgeohdrou natgeoi natgeon natgeonorway natgeoromania natgeosf natgeovrttrkst nationalgeo nationalgeographicadria nationalgeographicbulgaria nationalgeographicce nationalgeographicchannel nationalgeographiccis nationalgeographiccroatia nationalgeographicd nationalgeographiceurope nationalgeographichdbenelux nationalgeographichdcis nationalgeographichdd nationalgeographichdeasteurope nationalgeographichdfrance nationalgeographichdgermany nationalgeographichdhungary nationalgeographichdmiddleeast nationalgeographichdn nationalgeographichdsf nationalgeographichduk nationalgeographichungaryandczechia nationalgeographicn nationalgeographicportugal nationalgeographicro nationalgeographicromania nationalgeographicrussia nationalgeographics nationalgeographicsouthafrica nationalgeographicspain nationalgeographicuk nationalgeographicukraine ngc ngcadria ngcnl ngeop
+nationalgeographichd lsds natgeochannelhd natgeographichd natgeohdblue natgeohdd natgeohddn natgeohdn natgeohdsf nationalgeographicchannelhd nationalgeographichdgreece nationalgeographichdpolska nationalgeographichdturkey ngcnlhd nghdgreece
+nationalgeographicwild lsds adnatgeowildhd natgeowildcentraleurope natgeowildeurope natgeowildhdasia natgeowildhdst natgeowildhu natgeowildhungary natgeowildro natgeowildrom natgeowildromania natgeowildrou natgeowildsouthafrica natgeowildspain nationalgeographicwildhdcz nationalgeographicwildhddut ngwld ngwldp
+nauticalchannel lsds nautical
+ndr lsdsws ndrfshh ndrfsmv ndrfsnds ndrfssh
+ndr1niedersachsen lsdsws altndr1niedershan ndr1 ndr1nieders ndr1niedershan ndr1radioniedersachsen ndrniedersachsen
+ndr1radiomv lsdsws altndr1radiomvsn ndr1radiomvsn
+ndr1wellenord lsdsws altndr1wellenordki ndr1wellenordki
+ndr2 lsdsws altndr2nds ndr2nds
+ndr903 lsdsws
+ndrblue lsdsws altndrblue
+ndrhd lsdsws ndrfshhhd ndrfsmvhd ndrfsndshd ndrfsshhd
+ndrinfo lsdsws altndrinfonds ndrinfonds
+ndrinfospezial lsdsws altndrinfospezial ndrinfospez
+ndrkultur lsdsws altndrkultur
+ndrnjoy lsdsws altnjoy njoy
+ndrschlager lsdsws altndrschlager
+netflix ds
+nhkworld ds
+nhkworldjapan ds nhk nhkworld nhkworldjapaneng nhkworldjpn nhkworldradiojapan nhkworldtv
+nicetv lpdpwp nice niceberlin
+nick lsdsws nickdk nickelodeon nickelodeonnordicshd
+nickelodeon_comedycentralplus1 dp nickccplus1 nickcomedycentralplus1
+nickelodeon_nicknight lsds
+nickelodeonhd_comedycentralhd lsds
+nicktoons dp nicktoonsadria nicktoonsbg nicktoonsblue nicktoonsbulgaria nicktoonschannel nicktoonscz nicktoonsczech nicktoonsczsvt nicktoonsgermany nicktoonsglobal nicktoonshdfr nicktoonshdpoland nicktoonshungary nicktoonsnordic nicktoonsromania nicktoonsrussia nicktoonsuk
+nicktoons-wispelutri ds nicktoonss nicktoonsturkey
+niederbayerntv lsds niederbayerntvhdneu
+nordwestradio lpdp
+nostalgie-deswephosp ds nostalgie playnostalgie
+npo2 ds
+nporadio1 ds nporadio1studiocam
+nporadio5 ds
+nrj lsds nrjbelgie nrjidf radionrjalsace radionrjf radionrjleman
+nrwision dp
+nrwtv ds
+ntdtv dp ntdtvchi ntdtvchina ntdtvnewtangdynastytv ntdtvwest
+ntv dsws kabeliontv kabeliontvch ntvaustria
+ntv-trahaclasp ds ntvavrupa
+ntvhd dsws
+ntvmir ds
+ocko ds ockoskt ockosvk ockosvt ockotv
+oe1 ds o1 oe1dd oesterreich1 orfoe1 orfradiooe1 orfradiooe1dolby
+oe2burgenland ds oe2b orfb orfradiob radioburgenland
+oe2kaernten ds oe2k orfk orfradiok radiokarnten
+oe2niederoesterreich ds oe2n orfnoe orfradionoe radioniederosterreich
+oe2oberoesterreich ds oe2o oe2radiooberoesterreich orfooe orfradioooe radiooberosterreich
+oe2salzburg ds oe2radiosalzburg oe2s orfradios orfs radiosalzburg
+oe2steiermark ds oe2st orfradiostmk orfstmk radiosteiermark
+oe2tirol ds oe2t orfradiot orft radiotirol
+oe2vorarlberg ds oe2v orfradiov orfv radiovorarlberg
+oe2wien ds oe2w orfradiowien orfwien radiowien
+oe3hitradio ds hitradioo3 hitradiooe3 oesterreich3 osterreich3
+oktowien lsds okto oktotv oktotv8
+oldieantenne ds
+one dsws einsfestival
+onehd dsws einsfestivalhd
+orf1 ds
+orf1hd ds kabelioorf1 kabelioorfeins orfeinshd
+orf2 ds orf2e orf2europe
+orf2hd ds
+orf2wien ds orf2w
+orf3hd ds kabelioorf3 kabelioorfiii orf3 orfiiihd
+orfsportplushd ds kabelioorfsportplus
+ostwest24 dp
+otva ds tvaotv
+p3tv ds
+parlamentsfernsehen lsdsws btnew2
+pcne lpdp pcnechi pcnechinese pcnephoenixchinesenewsandentertainment phoenixcne
+pearltv dp pearltvshop
+pearltvhd dp pearltvhdshop
+penthouse dp 18pluspenthouserealitytv penthousetv
+penthousehd dp
+perviykanal lsds 1tvromania 1tvruseuropa 1tvruseurope 1tvruseurope4 1tvrusromania channel1russia channelonerussia pbkbaltic perviykanaleuropa perviykanalort pirmaisbaltijaskanals
+phoenix dsws
+pinkextra dp rtvpinkextra
+pinkfilm dp rtvpinkfilm
+pinkmusic dp
+pinkplus dp
+pinkradio lpdp radiopink
+planet-wispelutri lsds planet
+planethd-wispelutri lsds planethd
+planetradio ds
+playboytv lsds adultpackinfo nightlyplayboytv playboy playboyeurope playboytvcy playboytveurope playboytvnightly playboytvuktimeshare
+powerturktv dp powerturk
+prime-spucosevep ds primesportsbar primevideosportsbar
+primevideo lsds primevideo1hd primevideo2hd
+prosieben dsws pro7 prosiebena prosiebenaustria prosiebenosterreich prosiebenschweiz
+prosiebenfun dp pro7funblue
+prosiebenfunhd dp pro7funhd
+prosiebenhd dsws kabelioprosiebench pro7hd prosiebenhdaustria
+prosiebenmaxx lsdsws pro7maxx pro7maxxaustria prosiebenmaxxaustria
+prosiebenmaxxhd lsdsws pro7maxxhd pro7maxxhdaustria
+protv ds 12328vsid0x11f 12328vsid0x138 protvrum
+protvinternational ds protvint protvintl ptitest
+puls4 ds puls4austria
+qvc lsds qvcdeutschland qvcfrancehd qvcgermany qvchduk qvcitalia qvcuk
+qvc2 lsds
+qvcbeauty lsds qvcukbeauty
+qvcbeautyandstylehd ds
+qvchd lsdsws qvchdgermany qvcitaliahd qvcitalyhd
+qvcstyle lsds qvcstylehduk qvcukstyle
+qvcstylehd lsds qvcstylehdconnect
+qvczweihd lsdsws qvc2hd
+r9oesterreich dp r9osterreichhd
+radio21 ds
+radio886 dp
+radioarabella ds arabellamuenchen
+radioarabellabayern ds arabellabayern
+radiob2 ds
+radiobob lpdp
+radiobobdeutschlandsrockradio lpdp radiobobnational
+radiobollerwagen dp
+radiobremenhd lsds
+radiobrementv lsds radiobremen
+radiobrocken lsds
+radiodukagjini dp
+radiofm4 ds fm4 orffm4 orfradiofm4
+radiohoreb dp
+radioklassikstephansdom dp
+radiomaria lsds maria radiomariaargentina radiomariaireland
+radiopaloma dp
+radiopsr ds
+radioregenbogen lsds
+radioroland dp
+radiortr ds radiorumantsch
+radiosaw lpdp
+radioschlagerparadies ds schlagerparadies
+radiosrf1 ds radiosrf1aargausolothurn radiosrf1ag radiosrf1basel radiosrf1baselbaselland radiosrf1be radiosrf1bernfreiburgwallis radiosrf1bs radiosrf1gr radiosrf1lu radiosrf1ostschweiz radiosrf1sg radiosrf1zentralschweiz radiosrf1zh radiosrf1zurich radiosrf1zurichschaffhausen srf1 srf1agso srf1befrvs srf1bs srf1gr srf1lu srf1sg srf1zhsh
+radiosrf3 lsds srf3
+radioswissclassic ds radiosuisseclassique radiosvizzeraclassica radioswissclassica radioswissclassicfr sfrswissclassic srfswissclassicde srgswissclassic swissclassic swissclassica swissclassique
+radioswissjazz ds sfrswissjazz srfswissjazz srgswissjazz swissjazz
+radioswisspop ds sfrswisspop srfswisspop srgswisspop swisspop
+radioteddy dp radioteddyby radioteddyhb
+radioton ds radiotonheilbronn
+radiozet dp
+radyometropol dp
+rai1 ds rai1hdita rai1hdprovvisorio raihd raiuno
+rai2 ds rai2hdita rai2hdprovvisorio raidue
+rai3 ds 45971217cdde0000 rai3hdita rai3hdprovvisorio rai3lombardiahd rai3sudtirolhd rai3tgrabruzzohd rai3tgraltoadige rai3tgrcampaniahd rai3tgremiliaromagnahd rai3tgrfvg rai3tgrlaziohd rai3tgrlombardiahd rai3tgrpiemontehd rai3tgrtoscanahd rai3tgrtrentino rai3tgrvenetohd raitre
+rainews24 ds
+rairadio1 ds radioomunica raiomunica rairadio1an rairadio1ao rairadio1ba rairadio1bo rairadio1bz rairadio1ca rairadio1cb rairadio1cs rairadio1fi rairadio1ge rairadio1mi rairadio1na rairadio1pa rairadio1pe rairadio1pg rairadio1pz rairadio1tn rairadio1to rairadio1ve rairadiomf1roma
+rairadio2 ds rairadio2bz rairadio2mono rairadio2visual
+rairadio3 ds rairadio3mono
+raisport ds raisporthdtesthevc
+raistoria ds
+rbb dsws rbbberlin rbbbrandenburg
+rbb24inforadio ds inforadio
+rbbantennebrandenburg lsdsws altantennebrandenburg antennebrandenburg antennebrbg
+rbbfritz dsws altfritz fritz
+rbbhd lsdsws rbbberlinhd rbbberlinhdinternet rbbbrandenburghd
+rbbinforadio lsdsws
+rbbkulturradio dsws altrbbkultur kulturradio rbbkultur
+rbbradio3 dsws radio3
+rbbradioberlin888 lsdsws altrbb888 radioberlin888 rbb888
+rbbradioeins lsdsws altradioeins radioeins
+rcktv lsds
+rdpinternacional lsds rdpint rdpiradio
+recordtv dp recordafricahd recordeuropa recordtveuropa recordtvint rederecord tsarecordtv tvrecord
+regenbogen dp
+regiotv lsds
+revelationtv lsds revelation
+rfooberbayern lsds rfo rfogermany rfohdfernsehenoberbayern rfohdhbbtv rforegionalfernsehenoberbayernhd rforegionaloberbayern
+ric dp ricalt ricconnect ricinternationalhd ricneu rictodayhd rictv
+riksat dp
+rockantenne dp
+rockantennebayern ds rockantennebay
+rockfm dp
+rocklandradio ds rocklandradiotv rocklandtv
+romancetv lsds romancetvblue
+romancetvhd lsds
+rpr1 ds
+rsila1 ds
+rsila2 ds
+rtcg lpdp montenegro radiocg tvcg
+rtk1 ds rtk rtk1satkosovo
+rtl dsws rtlaustria rtlbayerna rtlbayernm rtlbayernn rtlbayernwue rtlch rtlfs rtlhbnds rtlhhsh rtlhungary rtlosterreich rtlregionalnrw rtltele rtltelevision
+rtlcrime lsdsws rtlcrimeblue
+rtlcrimehd lsdsws
+rtlhd lsdsws kabeliortlch rtlhdaustria rtlhdosterreich rtlschweiz
+rtlliving lsdsws
+rtllivinghd lsdsws
+rtlnitro dsws nitro nitroaustria rtlnitroa rtlnitroaustria
+rtlnitrohd dsws nitrohd
+rtlpassion lsdsws
+rtlpassionhd lsdsws rtlpassionhdblue
+rtlplus ds prizmatvrtlplus rtlplushu rtlplussvt
+rtlradio lsds
+rtlsuper lsdsws rtlsupera rtlsuperch superrtl superrtla superrtlosterreich
+rtlsuperhd lsdsws kabeliortlsuperch kabeliosuperrtlch superrtlhd superrtlschweiz
+rtlup lsdsws rtlupaustria
+rtluphd lsdsws
+rtlzwei dsws rtl2austria rtl2ch rtl2osterreich rtlzweiaustria
+rtlzweihd dsws kabeliortlzweich rtl2hd rtl2hdosterreich rtl2schweiz rtliihd rtliihdaustria rtlzweihdaustria
+rtpmundo ds rtpi rtpint rtpinternacional rtpinternational rtpinternationaleurope
+rtrplaneta dp ptpplaneta rtr rtrplanetaeuropa rtrplanetaevropa
+rtsradiobeograd1 dp radiobeograd radiobeograd1 radiobg1
+rtssat dp
+rtv21 lsds rtv21sat
+rtvd ds
+rtvi ds rtvieurope
+rtvpinkfolk dp
+rudaw ds rradio rudawtv
+russiatoday ds rt rtenglish rtint russiatodayenglish
+samanyolutv dp
+sat1 dpwp sat1a sat1austria sat1bayern sat1ch sat1hamburgschleswigholstein sat1hhsh sat1nrw sat1nsbremen sat1osterreich sat1rhlpfhessen sat1schweiz
+sat1emotions lpdpwp
+sat1emotionshd lpdpwp
+sat1gold dsws kabeliosat1gold kabeliosat1goldch sat1goldoesterreich sat1goldosterreich
+sat1goldhd dsws sat1goldhdaustria
+sat1hd lpdpwp kabeliosat1ch sat1hdaustria
+saudi1 dp ksa1 saudichannel1 sauditv sauditv1hd
+schautv lsds
+schlagerdeluxe dp
+schlagerradio dp
+schlagerradiob2 dp
+schwarzwaldradio lsds
+servustv lsdsws kabelioservustv servustvconnect servustvoesterreich
+servustvhd lsds servustvhddeu servustvhdoesterreich
+shoplc ds shoplchdconnect
+showturk lsds showtv
+silverline lsds
+sixx dsws sixxaustria sixxgermany
+sixxhd dsws sixxhdaustria
+sky1 lsds
+sky1hd lsds
+sky3d-wispelutri lpdp
+skyatlantic ds skyatlantichdgermany skyatlantichditalia skyatlanticireland skyatlanticita
+skyatlantichd ds skyatlantichdita
+skycinema lsds 17skycinema 2026recaphd americanpiehd blockbustershd books2screenhd bridgetjoneshd buddyfilmshd cultclassicshd epicworldshd favouriteshd fearseekers hiddengemshd horrorhitshd martialartshd meninblackhd middleearthhd mosaicocinema pitchperfecthd sky00shd sky20shd sky5starmovies skybatman skybhchd skybiopicshd skyboxsethd skybritshd skybttfhd skycinemarestart skydavincihd skydchd skydecadeshd skydirectorshd skyexclusiveshd skyfairytales skygemshd skyiconshd skyjawshd skyjumanjihd skykaratekidhd skyminionshd skyoceanshd skypridehd skyspooky skyspykidshd skystathamhd skysupermanhd skywillsmith skyzombieshd wildworldshd
+skycinemaaction ds
+skycinemaaction-wispelutri ds skycinemaaction skycinemaactionhdgermany
+skycinemaactionhd lsds
+skycinemaactionhd-wispelutri ds skycinemaactionhd
+skycinemabestof ds
+skycinemaclassics ds cinemaclassics skycinemaclassicshdgermany skyclassic skyclassics
+skycinemaclassicshd ds cinemaclassicshd skyclassichd skyclassicshd
+skycinemafamily ds
+skycinemafamily-phibruspel ds skycinemafamily skycinemafamilyita
+skycinemafamilyhd-phibruspel ds skycinemafamilygermany skycinemafamilyhdita
+skycinemafun ds
+skycinemahighlights ds
+skycinemahits lsds cinemahits skyhits skyhitshduk transformershd
+skycinemahitshd lsds cinemahitshd
+skycinemaplus24 ds
+skycinemapremierenhd ds
+skycinemapremierenplus24 ds skycinemapremierehdplus24
+skycinemaspecialhd ds
+skycinemathrillerhd lsds
+skycomedy ds
+skycrime ds skycrimehdgermany skycrimeireland skycrimeitalia
+skydocumentarieshd ds skydocumentarieshdneu
+skykrimi ds
+skykrimihd dp
+skynaturehd ds skynaturehdneu
+skynews lsds 17skynews kabelioskynews skyn skynewsinternational skynewsintl skynewsireland skynewsuk
+skyone ds sky1hdgermany
+skyonehd ds
+skyreplay ds skyreplayhdgermany skyreplayireland
+skyselect-wispelutri lsdsws skyselect skyselect1 skyselect2 skyselect3 skyselect4 skyselect5 skyselect6 skyselect7 skyselect8 skyselect9 skyselecteventa skyselecteventb
+skyserienandshows ds
+skyshowcase ds skyshowcasegermany
+skyshowcasehd ds
+skysport ds skysport10hdgermany skysportapp skysportinfo skysportinfoitalia skysportitalia
+skysport1 ds skysport1hdgermany
+skysport10 ds
+skysport2 ds skysport2hdgermany
+skysport3 ds skysport3hdgermany
+skysport4 ds skysport4hdgermany
+skysport5 ds skysport5hdgermany
+skysport6 ds skysport6hdgermany
+skysport7 ds skysport7hdgermany
+skysport8 ds skysport8hdgermany
+skysport9 ds
+skysportaustria ds skysportaustria3
+skysportaustria1 ds
+skysportaustria2 ds
+skysportaustria3 ds skysportaustria3hd
+skysportaustria4 ds
+skysportaustria5 ds
+skysportaustria6 ds
+skysportaustria7 ds
+skysportaustria8 ds
+skysportbundesliga ds skybundesligahd
+skysportbundesliga1 ds skybundesliga1hd
+skysportbundesliga10 ds skybundesliga10hd
+skysportbundesliga2 ds skybundesliga2hd
+skysportbundesliga3 ds skybundesliga3hd
+skysportbundesliga4 ds skybundesliga4hd
+skysportbundesliga5 ds skybundesliga5hd
+skysportbundesliga6 ds skybundesliga6hd
+skysportbundesliga7 ds skybundesliga7hd
+skysportbundesliga8 ds skybundesliga8hd skysportbundesliga8hdoccasional
+skysportbundesliga9 ds skybundesliga9hd skysportbundesliga9hdoccasional
+skysportbundesligauhd ds
+skysportf1 ds onboardleadersdf1 skysportf1hdgermany
+skysportf1hd ds onboardmixhd onboardskyhd racecontrolhd ss24motoriactivehd
+skysportgolf ds
+skysportmix ds
+skysportnews ds skysportnewshdgermany
+skysportpremierleague ds skysportspremierleague
+skysporttennis ds skysporttennishdgermany
+skysporttennishd ds
+skysporttopevent ds
+skysportuhd ds
+slowturk lpdp
+sonlifetv dpwp 513 jimmyswaggartsbn sbn sbnglobal sbninternational sonlife sonlifebroadcastingnetwork sonlifeeng
+sonnenklartv dsws
+sonnenklartvhd dsws sonnenklartvhdconnect
+souvenirsfromearthtv dp
+sparhandy lsds sparhandytv
+spiegelgeschichte ds
+spiegelgeschichtehd ds
+spiegeltvwissen ds
+spiegeltvwissenhd ds
+spirittv dp spirittvgermany
+sport1 ds sport1cz sport1cze sport1czesvt sport1hdcz sport1hdczech sport1hungary sport1skhd
+sport1-wispelutri lsdsws sport1 sport1germany sporteinsdeutschland
+sport1hd-wispelutri lsdsws sport1hd sport1hdgermany
+sport1plus-wispelutri ds
+sport1plushd-wispelutri lsds sport1plus
+sport1us-wispelutri lsds sport1us
+sportdigitalfussball ds sportdigital
+spreeradio ds
+sr1 ds altsr1europawelle sr1europawelle
+sr2kulturradio lsds altsr2kulturradio
+sr3 ds altsr3saarlandwelle sr3saaarlandwelle sr3saarlandwelle
+srdasding lsds dasdingvomsr
+srf1 ds srf1hd
+srfernsehen dsws
+srfernsehenhd dsws srfernsehenhdinternet
+srfinfo ds test14054 test17205
+srfzwei ds
+srkultur lsds
+starchannel lsds staradria starchanneladria starchannelalbania starchannelbulgaria starchannelhdportugal starchannelnetherlands starchannelspain starsd
+starfm dp
+starfm-chaliswadu ds starfmmaximumrock
+stingrayalldayparty lsds alldayparty
+stingraychillout lsds chillout stingchillout
+stingraycocktaillounge lsds cocktaillounge
+stingraycooljazz lsds cooljazz stingcooljazz
+stingrayheadbangers lsds headbangers stingheadbangers
+stingrayjazzclassics lsds jazzclassics
+stingraykids lsds stingkids
+stingraymusic lsds
+stingrayorchester lsds stingorchester
+stingrayrockanthems lsds rockanthems
+stingrayrocknroll lsds rocknroll stingrocknroll
+stingrayschlager lsds schlager stingschlager
+stingrayturkmuziki lsds turkmuzigi
+stvrdvojka ds dvojka
+stvrjednotka ds jednotka stv1
+sunshinelive dp radiosunshinelive
+suryoyo dp suryoyosat
+swr1 ds swr1bw swr1rlp swr1rp
+swr1badenwuerttemberg dp
+swr1rheinlandpfalz dp
+swr2 lsds swr251 swr2bw
+swr3 ds swr3wuirttemberg
+swr4 ds swr4bw swr4hn swr4ka swr4kl swr4ko swr4lu swr4ma swr4mz swr4rheinhessen swr4rp swr4s swr4tr swr4ul
+swr4badenwuerttemberg dp
+swr4rheinlandpfalz dp
+swraktuell lsdsws
+swrdasding lsds dasdingvomswr
+swrfernsehen lsdsws sudwestbw sudwestfernsehenbadenwurttemberghd sudwestfernsehenrheinlandpfalzhd swf swr swrbw swrbwhdinternet swrfernsehenbw swrfernsehenrp swrrlp swrrp swrrphdinternet
+swrinfo lpdpwp
+swrkultur lsdsws swr51kultur swrkultur51
+syfy lsds syfyhddeutschland syfyold syfyportugal syfyuniversalspain
+syfyhd lsds syfyhdblue syfyhdspain syfyuniversalhdfrance
+tagesschau24 lsdsws
+tagesschau24hd lsdsws
+tele5 dsws
+tele5hd dsws tele5hdaustria
+telebom_teledom lpdp telebomteledom
+telegold lsds telegold2
+televisionnationale1tunisia lsds tunisia1 tunisianat1 tunisianationale tunisienationale
+tf1 ds kabeliotf1 kabeliotf1ch kabeliotf1suisse tf1hdsuisse
+tgrteu lpdp tgrteurope
+thaitvglobalnetwork dp tgnthaiglobal thaiglobalnetwork thaitv
+tlc ds discoverytlc tlcconnect tlchdgreece tlchu tlcireland
+tlc-deswephosp ds tlc tlcafrica tlcbalkans tlcbulgaria tlcczech tlcdanmark tlcdanmarksyn tlcdanmarksynstolkning tlceurope tlcgreece tlchdromania tlchungary tlcn tlcnorge tlcnorwayhd tlcpanregional tlcpanregionalportuguese tlcpoland tlcro tlcromania tlcsveridgehd tlcsverige tlcswedenhd tlcukraine
+tlchd lsds
+tntcomedy ds
+tntfilm ds tntfilmtcm
+tntserie ds
+tntseriehd ds
+toggoplus dsws
+travelchannel ds
+trtturk lsds trt trttuerk trtturktv
+tunisiatv1 dp tunisiashop tunisietelevision1 tunisietelevsion1
+turkmax ds
+tv5monde ds
+tv5mondeeurope dsws tv5europe tv5mondefre
+tv8 lsds kabeliotv8italia tv8hd tv8hditaly tv8italy
+tvberlin lsdsws
+tvcnews dp
+tve24h ds 24h 24horas 24horascanarias 24horascatalunya 24horashdcanarias 24horashdcatalunya 24horashdhevc 24horashdmadrid 24horasmadrid 24houras canal24 canal24h canal24horas
+tveinternacional ds tve tvei tveinter tveinternacionalamerica tveinternacionaleuropa tveinternational tveinthd
+tvgalicia lsds tvg tvg1 tvgaeuropahd tvgahdeuropa
+tvingolstadt dp
+tvmainfranken dp tvmainfrankenhd
+tvn24 dp
+tvpinfo lsds
+tvpkultura lsds
+tvppolonia dsws tvpolonia
+tvrinternational ds tvrinternationalhb tvrintl tvromaniainternational
+tvrus dp
+tvsilesia ds tvs tvstvsilesia
+tvslovenija1 lsds rtvslo1 slo1 slotv1 tvslo1
+tvslovenija2 lsds rtvslo2 slo2 slotv2 tvslo2
+universalchannel lsds universal universalchannelce universalchannelpoland universalhungary
+universalchannelhd ds universalhd
+universaltv ds unitv universalchannelsouthafrica universalhdgermany universaltvblue
+vh1classic lsds
+vodafoneinfochannel dsws
+volksmusiktv ds volksmusik volksmusiktvalt volksmusiktvneu
+vox lsdsws voxaustria voxch voxosterreich
+voxhd lsdsws kabeliovoxch voxhdaustria voxhdosterreich voxmusictvhd voxschweiz
+voxup lsdsws
+w24 ds
+warnertvcomedy ds
+warnertvcomedyhd ds wbtvcomedyhd wbtvcomedyhdblue
+warnertvfilm ds
+warnertvfilmhd ds wbtvfilmhd wbtvfilmhdblue
+warnertvserie ds
+warnertvseriehd ds warnertvseriehdvf wbtvseriehd wbtvseriehdblue
+wdr lsdsws wdraachen wdrbielefeld wdrbonn wdrdortmund wdrduesseldorf wdrduisburg wdrdusseldorf wdressen wdrhdaachen wdrhdbielefeld wdrhdbonn wdrhddortmund wdrhdduesseldorf wdrhdduisburg wdrhddusseldorf wdrhdessen wdrhdkln wdrhdkoeln wdrhdkoln wdrhdmuenster wdrhdmunster wdrhdsiegen wdrhdwuppertal wdrkln wdrkoeln wdrkoln wdrmediathek wdrmediathekinternet wdrmuenster wdrmunster wdrsiegen wdrtesta wdrtestr wdrwuppertal
+wdr1live lsds 1live 1liveinternet alt1live einslive wdr1
+wdr1livediggi lsds 1livediggi 1livediggiinternet alt1livediggi einslivediggi
+wdr2 lsds altwdr2rheinland wdr2koln wdr2ostwestfalenlippe wdr2rheinland wdr2rheinlandinternet
+wdr3 lsds altwdr3 wdr3internet
+wdr4 lsds altwdr4 wdr4internet
+wdr5 lsds altwdr5 wdr5internet
+wdrcosmo lsds altcosmo cosmo cosmointernet wdrfunkhauseuropa
+wdrevent lsds altwdrevent wdreventinternet
+wdrfernsehen lsdsws
+wdrhd lsdsws
+wedotvmovies dp kabeliowedomovies wedomovies wedotv wedotvmoviesita wedotvmoviesitalia wedotvmoviesuk
+welt lsdsws n24weltinterimskanal welttv
+weltderwunder lsdsws weltderwundertv weltderwundertvconnect
+welthd lsdsws welthdaustria
+worldfashionchannel lsds
+xite lsds xite2 xite4 xite5 xitebe xitede xitenl
+yol dp yoltv
+zdf dsws kabeliozdf
+zdfhd dsws
+zdfinfo lsdsws zdfinfokanal
+zdfinfohd lsdsws
+zdfkulturhd lsdsws
+zdfneo lsdsws
+zdfneohd lsdsws
+zeeone lsdsws
+zing ds
+`;
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.FTV.piconsTable;
+})(typeof self !== 'undefined' ? self : this);

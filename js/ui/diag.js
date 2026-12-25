@@ -124,14 +124,14 @@
     if (!s.set.logos) return 'aus';
     var seen = {}, total = 0, have = 0;
     Object.keys(s.channels || {}).forEach(function (id) {
-      var l = s.channels[id].logo, key = l && l.length ? l[0] : null;
+      var l = ui.logoUrls(s, s.channels[id]), key = l ? l[0] : null;
       if (!key || seen[key]) return;
       seen[key] = true;
       total++;
       if (s.logos[key] && s.logos[key].u) have++;
     });
     if (!total) return DASH;
-    var t = have + ' von ' + total;
+    var t = (s.set.logos === 2 ? 'Picons' : 'AVM') + ' · ' + have + ' von ' + total;
     if (loader) t += ' · neu ' + loader.loaded + ' · Fehler ' + loader.failed;
     return t;
   }

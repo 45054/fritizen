@@ -4,10 +4,10 @@
 <head>
 <meta charset="utf-8">
 <!-- What the page may load and ask (docs/security.md): its own files; the relay service; the
-     FRITZ!Box (any address, port 80: the lists); the logos' server. No script from elsewhere
+     FRITZ!Box (any address, port 80: the lists); the logos' two servers. No script from elsewhere
      and none written into the page; 'unsafe-eval' because Chromium 85 compiles WebAssembly
      only with it. Test pages that add scripts of their own take this line out. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-eval'; worker-src 'self' file:; connect-src 'self' file: http://127.0.0.1:8791 http://* https://tv.avm.de; img-src 'self' file: blob:; style-src 'self' file:; font-src 'self' file:; object-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-eval'; worker-src 'self' file:; connect-src 'self' file: http://127.0.0.1:8791 http://* https://tv.avm.de https://raw.githubusercontent.com; img-src 'self' file: blob:; style-src 'self' file:; font-src 'self' file:; object-src 'self' file:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=1920, height=1080, initial-scale=1">
 <title>Fritizen</title>
 <!-- boot.css: the black stage, so that it paints before app.css arrives -->
@@ -307,7 +307,7 @@
       <p>Fritizen zeigt das Kabelfernsehen einer FRITZ!Box Cable auf diesem Fernseher. Bild und Ton kommen aus dem Heimnetz, von der FRITZ!Box.</p>
       <p>Fritizen ist ein freies Projekt. Es ist kein Produkt von FRITZ! (früher AVM) oder von Samsung und steht mit beiden in keiner Verbindung. „FRITZ!“ und „FRITZ!Box“ sind Marken der FRITZ! GmbH, „Samsung“ und „Tizen“ Marken ihrer Inhaber.</p>
       <div class="about-h">Was ins Internet geht</div>
-      <p>Nur der Abruf der Senderlogos: Fritizen lädt sie von tv.avm.de, dem Server des FRITZ!Box-Herstellers, von dem auch die FRITZ!Box ihre Senderlogos holt. Dieser Server sieht dabei die Internet-Adresse des Anschlusses und für welche Sender ein Logo gesucht wird. Mit „Senderlogos: Aus“ in den Einstellungen bleibt alles im Heimnetz.</p>
+      <p>Ab Werk nichts. Nur wer in den Einstellungen Senderlogos wählt, lädt sie aus dem Internet: vom Server des FRITZ!Box-Herstellers (tv.avm.de) oder aus der freien Sammlung „Picons“ (raw.githubusercontent.com, GitHub). Der gewählte Server sieht dabei die Internet-Adresse des Anschlusses und für welche Sender ein Logo gesucht wird.</p>
       <p>Fritizen hat kein Benutzerkonto, sammelt nichts und zeigt keine Werbung.</p>
     </div>
     <div class="about-col">
@@ -316,7 +316,7 @@
       <p>Der Lizenztext liegt dem Paket bei (Datei COPYING) und steht unter gnu.org/licenses. Den Quelltext gibt es unter github.com/45054/fritizen.</p>
       <p>© 2026 die Mitwirkenden von Fritizen. Teile der Senderlogik stammen aus televido-fritz, © 2026 Televido contributors.</p>
       <div class="about-h">Was das Paket noch enthält</div>
-      <p>Die Schriften Inter und JetBrains Mono (SIL Open Font License 1.1). Programmteile aus der Rust-Standardbibliothek und aus serde, serde_json, itoa, memchr und zmij (MIT-Lizenz). Tabellen für den Radiotext aus FFmpeg (LGPL 2.1 oder später). Die Senderlogos kommen vom Server des FRITZ!Box-Herstellers, das Paket enthält keine; sie sind Marken der Sender. Alle Lizenztexte liegen dem Paket bei (Datei NOTICE.txt).</p>
+      <p>Die Schriften Inter und JetBrains Mono (SIL Open Font License 1.1). Programmteile aus der Rust-Standardbibliothek und aus serde, serde_json, itoa, memchr und zmij (MIT-Lizenz). Tabellen für den Radiotext aus FFmpeg (LGPL 2.1 oder später). Eine Tabelle mit Dateinamen aus der Sammlung Picons (GPL 3.0). Das Paket enthält keine Senderlogos; sie sind Marken der Sender. Alle Lizenztexte liegen dem Paket bei (Datei NOTICE.txt).</p>
     </div>
   </div>
   <div class="foot about-foot"><span><b>OK</b>Zurück zu den Einstellungen</span></div>
@@ -453,6 +453,8 @@
 <!-- the real engine (route B'): js/main.js picks it on the TV, the mock elsewhere. The package has
      no mock engine (tools/pack.sh takes the line above and the file out). -->
 <script src="js/logo-names.js"></script>
+<script src="js/picons-table.js"></script>
+<script src="js/picons.js"></script>
 <script src="js/logos.js"></script>
 <script src="js/core.js"></script>
 <script src="js/engine/net.js"></script>

@@ -80,7 +80,7 @@ FTV.boot({
 // The store is created with `storage` = FTV.store.create over the page's localStorage when the page is
 // the real document (not with a `store` or a fake `doc` passed in). `?storage=memory` in the page
 // URL keeps everything in memory instead (a harness run that must read and leave nothing).
-// `logos`: true / false = load channel logos or not; without it: the page URL's `logos=1|0`,
+// `logos`: true / false = the page may load channel logos (from the source the setting names) or not; without it: the page URL's `logos=1|0`,
 // then `window.FTV_LOGOS`, then "on a TV" (so no PC page loads from the internet unasked).
 // returns FTV.app = { store, engine, renderers, flush(), destroy(), logos }
 // FTV.app.logos = { enable(o), stats(), lastError(), pinning(on) }: switch loading on for this
@@ -138,7 +138,7 @@ Renderers must tolerate `tuned === null` / `cur === null`
 | `opts` | `{ audio, subs, format }` | What the channel menu has set, an index each. `subs`: 0 = off, i = `tracks.subs[i-1]`. `audio`/`subs` go to 0 on every tune and every `tracks` message without `update`; what was chosen for this channel is then selected again ("Subtitles" below); `format` (0 Automatisch, 1 16:9, 2 Zoom) is local, the renderer applies it. |
 | `radiotext` | null or `{ text, title, artist }` | What the tuned radio channel sends as text (engine message `radiotext`, only for the tuned channel); null = none. A tune and hiding the app set it to null. |
 | `setRow` | 0..10 | Settings row (index into `setRows()`; the last one, "Über Fritizen", opens the overlay `about`, the one before it, "Zurücksetzen", the overlay `reset`). |
-| `set` | `{ box, separate, netOrder, radio, logos, arrowZap, buffer, gap, diag }` | Settings. `netOrder` ("Reihenfolge"): false = the box's order, true = the operator's channel numbers. `logos` ("Senderlogos"): on by default; off = no logo is shown and none is loaded. `buffer` ("Puffer"): 0, 1, 2 = 1, 2, 3 s. `gap` ("Umschaltpause"): 0, 1, 2 = 2, 3, 4 s between two channel changes. Both go to the engine with `init` (`bufferMs`, `minTuneGapMs`). `box`: address text, `''` = default. `diag` ("Technische Infos", the technical page): off by default. |
+| `set` | `{ box, separate, netOrder, radio, logos, arrowZap, buffer, gap, diag }` | Settings. `netOrder` ("Reihenfolge"): false = the box's order, true = the operator's channel numbers. `logos` ("Senderlogos"): 0 = none is shown and none is loaded (default), 1 = the box maker's, 2 = the picons collection. `buffer` ("Puffer"): 0, 1, 2 = 1, 2, 3 s. `gap` ("Umschaltpause"): 0, 1, 2 = 2, 3, 4 s between two channel changes. Both go to the engine with `init` (`bufferMs`, `minTuneGapMs`). `box`: address text, `''` = default. `diag` ("Technische Infos", the technical page): off by default. |
 | `epgTab` | a tab id | Guide: the list it shows. Set when the guide opens (`zapListTab()`, or the first list that holds the tuned channel when that one does not); ◄ in the guide changes it. |
 | `epgPane` | bool | Guide: the keys act in the programmes of the channel (after ►); false whenever the guide opens. `screen()` is `epgprog` then. |
 | `epgCur` / `epgProg` | index | Guide: channel cursor (index into `epgList()`), programme cursor (clamp to `programmes(ch, 8).length - 1` when rendering; 0 while the keys act in the channels). |
@@ -155,7 +155,7 @@ Renderers must tolerate `tuned === null` / `cur === null`
 | `now` | ms | Clock; refreshed at every minute boundary. |
 | `channels` | `{ id: Channel }` | All channels of the last `channels` message. |
 | `order` | null or `{ applied, numbers, unread, loaded? }` | `order` of the last `channels` message; null with the box's order. `loaded: true`: the list was asked for by the end of a sweep. The description of the row "Reihenfolge" says from it why the numbers are not used yet. |
-| `logos` | `{ key: { u, s, p } }` | The logos the loader has made, by a channel's first candidate URL (`channel.logo[0]`): `u` the picture's URL (`''` = the server has none or did not answer, the short name stays), `s` the same picture in the size of a list row's tile (`''` = none, the large one serves), `p` true = it needs the light tile. Not stored by the store; the loader keeps its own cache. Renderers use `ui.setTile` ([ui-dom.md](ui-dom.md)). |
+| `logos` | `{ key: { u, s, p } }` | The logos the loader has made, by a channel's first candidate URL at the chosen source (`ui.logoUrls(state, channel)[0]`): `u` the picture's URL (`''` = the server has none or did not answer, the short name stays), `s` the same picture in the size of a list row's tile (`''` = none, the large one serves), `p` true = it needs the light tile. Not stored by the store; the loader keeps its own cache. Renderers use `ui.setTile` ([ui-dom.md](ui-dom.md)). |
 | `lists` | `{ all, hd, sd, radio }` | Channel ids per tab as delivered. Favourites are not stored here; use `listFor('fav')`. |
 | `epg` | `{ id: { status, events } }` | Latest `epg` message per channel. Use `programmes()` rather than reading it directly. |
 | `tracks` | the `tracks` message or null | For the tuned channel; null after each tune until the engine sends it. |
@@ -310,7 +310,7 @@ when. Everything lives under four keys of the page's `localStorage`:
 
 | key | holds | written when |
 |---|---|---|
-| `ftv.settings` | the nine settings, `{ box, separate, netOrder, radio, logos, arrowZap, buffer, gap, diag }`; `diag` is the "Technische Infos" switch | a settings row changes, the address is set or found by the engine, the switch is toggled (menu, TTX key, INFO held) |
+| `ftv.settings` | the nine settings, `{ box, separate, netOrder, radio, logos, arrowZap, buffer, gap, diag }`; `diag` is the "Technische Infos" switch | a settings row changes, the address is set or found by the engine, the switch is toggled (menu, TTX key, INFO held); once with the first `ftv.last`, if they are not stored yet. Builds before 1.1 did not do that and had `logos` as true or false, on by default: true, or a stored `ftv.last` without settings, becomes 1 |
 | `ftv.favs` | favourites, an array of channel references (below) | a favourite is added or removed; after a new channel list when a reference was updated or counted |
 | `ftv.last` | the last tuned channel, one channel reference (a radio channel counts) | every `tune` (so also the channel being tuned, not only the one playing); not again when unchanged. When the tuned channel ends in `SCRAMBLED` or `UNSUPPORTED_FORMAT`, the value goes back to the last channel that reached `playing`, so that an unplayable channel is not the start channel; errors that pass (`TUNERS_BUSY`, `NETWORK_DOWN`, `NO_DATA`, `BOX_UNREACHABLE`) leave it |
 | `ftv.tab` | the zap tab (`all hd sd fav radio`): the list CH and the arrow keys zap through, which the channel list also opens on | the zap tab changes (a channel chosen in another tab, a setting changes the tab set, fewer than two favourites left while the favourites are the zap tab) |
@@ -318,7 +318,7 @@ when. Everything lives under four keys of the page's `localStorage`:
 Each value is JSON in an envelope `{"v":1,"d":<value>}`; `v` is the version of the format. Example:
 
 ```
-ftv.settings = {"v":1,"d":{"box":"","separate":false,"netOrder":false,"radio":true,"logos":true,"arrowZap":true,"buffer":1,"gap":0,"diag":true}}
+ftv.settings = {"v":1,"d":{"box":"","separate":false,"netOrder":false,"radio":true,"logos":1,"arrowZap":true,"buffer":1,"gap":0,"diag":true}}
 ftv.favs     = {"v":1,"d":[{"id":"avm=1&freq=450&...&pids=0,16,17,18,20,130,131","name":"3sat HD","mux":"450/dvbc/256qam/6900","kind":"hd"}]}
 ftv.last     = {"v":1,"d":{"id":"avm=1&freq=450&...&pids=0,16,17,18,20,170,171","name":"ZDFinfo HD","mux":"450/dvbc/256qam/6900","kind":"hd"}}
 ftv.tab      = {"v":1,"d":"fav"}

@@ -12,6 +12,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const logoNames = require('../js/logo-names.js');
 const createLogoLoader = require('../js/logos.js');
+const picons = require('../js/picons.js');
 const { FakeClock } = require('./state.helpers.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -55,7 +56,9 @@ test('logo names: HD logos lie in hd/, radio logos in radio/, the other list is 
 test('logo names: the file names that do not follow the rule', () => {
   const first = (name, kind) => logoNames.paths(name, kind)[0];
   const sd = { 'ProSieben': 'pro7.png', 'Kabel Eins': 'kabel1.png', 'RTLZWEI': 'rtl2.png', 'TELE 5': 'tele5.png', 'SAT.1 Gold': 'sat1gold.png',
-    'Pro7 MAXX': 'pro7maxx.png', 'SUPER RTL': 'superrtl.png', '1-2-3.tv': 'einszweidrei_tv.png', 'sonnenklar.TV': 'sonnenklar.png', 'ANIXE+': 'anixe_sd.png' };
+    'Pro7 MAXX': 'pro7maxx.png', 'SUPER RTL': 'superrtl.png', '1-2-3.tv': 'einszweidrei_tv.png', 'sonnenklar.TV': 'sonnenklar.png', 'ANIXE+': 'anixe_sd.png',
+    // regional windows: the channel's logo, unless the server has a file for the window
+    'RTL Bayern WÜ': 'rtl_television.png', 'SAT.1 HH/SH': 'sat1.png', 'SAT.1 NS/Bremen': 'sat1.png', 'SAT.1 NRW': 'sat1_nrw.png', 'RTL HH SH': 'rtl_hh_sh.png' };
   Object.keys(sd).forEach((n) => assert.strictEqual(first(n, 'sd'), sd[n], n));
   const hd = { 'hr-fernsehen HD': 'hd/hr_hd.png', 'SR Fernsehen HD': 'hd/sr_hd.png', 'ZDFinfo HD': 'hd/zdf_info_hd.png',
     // regional versions share one logo
@@ -117,220 +120,130 @@ function picture(w, h, paint) {
   return d;
 }
 const WHITE = [255, 255, 255, 255], BLACK = [0, 0, 0, 255], NAVY = [12, 44, 108, 255], RED = [220, 30, 40, 255];
-const LIME = [120, 220, 40, 255], PALE = [200, 205, 210, 255];
+const PALE = [200, 205, 210, 255];
 
-test('logos.js analyse: the drawn box, and how well the drawing is seen on each ground', () => {
-  // (the verdict here is that of a picture as it is; `relight` comes before it, see below)
+test('logos.js analyse and verdict: the drawn box, how well the drawing is seen on each ground, and the tile it gets', () => {
   const { analyse, verdict } = createLogoLoader;
   const inBox = (x, y) => x >= 4 && x <= 15 && y >= 3 && y <= 8;
   const ring = (c) => (x, y) => (inBox(x, y) && !(x >= 6 && x <= 13 && y >= 5 && y <= 6) && !((x === 4 || x === 15) && (y === 3 || y === 8)) ? c : null);
-  assert.strictEqual(analyse(picture(20, 12, () => null), 20, 12), null, 'nothing drawn');
+  const of = (paint) => analyse(picture(20, 12, paint), 20, 12);
+  const tiles = (m) => [verdict(m, 'light'), verdict(m, 'dark')];     // of a source that draws for a light / a dark ground
+  assert.strictEqual(of(() => null), null, 'nothing drawn');
 
-  const white = analyse(picture(20, 12, ring(WHITE)), 20, 12);
+  const white = of(ring(WHITE));
   assert.deepStrictEqual([white.x0, white.y0, white.x1, white.y1, white.box], [4, 3, 15, 8, null]);
-  assert.strictEqual(white.onDark, 1);
-  assert.strictEqual(white.onLight, 0);
-  assert.strictEqual(white.lost, 0);
-  assert.strictEqual(verdict(white), 'dark', 'a white logo is not put on the light tile');
+  assert.deepStrictEqual([white.onDark, white.onLight], [1, 0]);
+  assert.deepStrictEqual(tiles(white), ['dark', 'dark'], 'a white logo never gets the light tile');
+  const black = of(ring(BLACK));
+  assert.deepStrictEqual([black.onDark, black.onLight], [0, 1]);
+  assert.deepStrictEqual(tiles(black), ['plate', 'plate'], 'nor a black one the dark tile');
+  assert.deepStrictEqual(tiles(of(ring(NAVY))), ['plate', 'plate']);
+  assert.deepStrictEqual(tiles(of(ring(RED))), ['plate', 'dark'], 'seen on both: the tile of its source');
+  assert.deepStrictEqual(tiles(of(ring(PALE))), ['dark', 'dark']);
 
-  const black = analyse(picture(20, 12, ring(BLACK)), 20, 12);
-  assert.strictEqual(black.onDark, 0);
-  assert.strictEqual(black.onLight, 1);
-  assert.strictEqual(black.lost, 1, 'all of it is as good as not seen on the dark tile');
-  assert.strictEqual(verdict(black), 'plate', 'nor a black one on the dark tile');
-
-  const navy = analyse(picture(20, 12, ring(NAVY)), 20, 12);
-  assert.ok(navy.onDark < 0.3 && navy.onLight === 1, 'a dark blue is nearly lost on the dark tile: ' + navy.onDark);
-  assert.strictEqual(verdict(navy), 'plate');
-
-  // a colour is seen on the light tile by being one, a pale grey is not
-  const lime = analyse(picture(20, 12, ring(LIME)), 20, 12);
-  assert.ok(lime.onDark === 1 && lime.onLight === 1, 'a lime green: ' + lime.onLight);
-  assert.strictEqual(verdict(lime), 'dark', 'seen well on both: the dark tile');
-  const pale = analyse(picture(20, 12, ring(PALE)), 20, 12);
-  assert.ok(pale.onDark === 1 && pale.onLight < 0.1, 'a pale grey: ' + pale.onLight);
-  assert.strictEqual(verdict(pale), 'dark');
-
-  // half white, half black: seen half as well on either, so the dark tile
-  const half = analyse(picture(20, 12, (x, y) => (inBox(x, y) && (x + y) % 2 ? (x < 10 ? WHITE : BLACK) : null)), 20, 12);
-  assert.ok(Math.abs(half.onDark - 0.5) < 0.1 && Math.abs(half.lost - 0.5) < 0.1);
-  assert.strictEqual(verdict({ onDark: 0.5, onLight: 0.5, box: null }), 'dark');
-  // seen well on the dark tile: there, however well it is seen on the light one
-  assert.strictEqual(verdict({ onDark: 0.9, onLight: 0.5, box: null }), 'dark');
-  assert.strictEqual(verdict({ onDark: 0.7, onLight: 1, box: null }), 'dark');
-  // below the mark on the dark tile and better on the light one: the light one
-  assert.strictEqual(verdict({ onDark: 0.5, onLight: 0.9, box: null }), 'plate');
+  // black letters beside a yellow sign: poorly seen on the light tile, but the letters are lost on the dark one
+  assert.strictEqual(verdict({ onDark: 0.64, onLight: 0.35, box: null }, 'light'), 'plate');
+  assert.strictEqual(verdict({ onDark: 1, onLight: 0.35, box: null }, 'light'), 'dark');
+  assert.strictEqual(verdict({ onDark: 0.35, onLight: 1, box: null }, 'dark'), 'dark');
+  assert.strictEqual(verdict({ onDark: 0.25, onLight: 1, box: null }, 'dark'), 'plate');
 
   // faint pixels (alpha under 16) are not drawing
-  const faint = analyse(picture(20, 12, (x, y) => (inBox(x, y) ? WHITE : [255, 255, 255, 10])), 20, 12);
+  const faint = of((x, y) => (inBox(x, y) ? WHITE : [255, 255, 255, 10]));
   assert.deepStrictEqual([faint.x0, faint.x1], [4, 15]);
+
+  // a picture with a ground of its own: the tile is its margin; a white page goes on in the light tile
+  const sign = (ground, c) => of((x, y) => (x > 5 && x < 14 && y > 3 && y < 8 ? c : ground));
+  assert.strictEqual(sign(WHITE, BLACK).box, 'light');
+  assert.deepStrictEqual(tiles(sign(WHITE, BLACK)), ['plate', 'plate']);
+  assert.strictEqual(sign(RED, WHITE).box, 'own');
+  assert.deepStrictEqual(tiles(sign(RED, WHITE)), ['plate', 'dark']);
+  // a white box whose letters are cut out shows nothing on the light tile
+  assert.deepStrictEqual(tiles(sign(WHITE, [0, 0, 0, 0])), ['dark', 'dark']);
 });
 
-test('logos.js analyse: a picture with its own ground keeps it; a white ground as it is means the light tile', () => {
-  const { analyse, verdict } = createLogoLoader;
-  const onWhite = analyse(picture(20, 12, (x, y) => (x > 5 && x < 14 && y > 3 && y < 8 ? BLACK : WHITE)), 20, 12);
-  assert.strictEqual(onWhite.box, 'light');
-  assert.deepStrictEqual(onWhite.paper, [255, 255, 255]);
-  assert.strictEqual(verdict(onWhite), 'plate');
-  const onRed = analyse(picture(20, 12, (x, y) => (x > 5 && x < 14 && y > 3 && y < 8 ? WHITE : RED)), 20, 12);
-  assert.strictEqual(onRed.box, 'own');
-  assert.strictEqual(onRed.paper, null);
-  assert.strictEqual(verdict(onRed), 'dark', 'the tile is its margin');
-  // white in the four corners only: a dark box with round corners that was saved on white
-  const round = analyse(picture(20, 12, (x, y) => ((x < 2 || x > 17) && (y < 2 || y > 9) ? WHITE : NAVY)), 20, 12);
-  assert.strictEqual(round.box, 'corners');
-  assert.deepStrictEqual(round.paper, [255, 255, 255]);
-  // a white box whose letters are cut out shows nothing on the light tile, so it stays dark
-  const CLEAR = [0, 0, 0, 0];
-  const cutOut = analyse(picture(20, 12, (x, y) => (x > 5 && x < 14 && y > 3 && y < 8 ? CLEAR : WHITE)), 20, 12);
-  assert.strictEqual(cutOut.box, 'light');
-  assert.strictEqual(verdict(cutOut), 'dark');
+// ---------------------------------------------------------------- an SVG file
+
+const bytesOf = (text) => new TextEncoder().encode(text).buffer;
+const svg = (attrs, inner) => '<svg xmlns="http://www.w3.org/2000/svg"' + attrs + '>' + (inner || '<path d="M0 0h9v9z"/>') + '</svg>';
+
+test('logos.js svgText: an SVG gets a size of its own, from its viewBox or its width and height', () => {
+  const of = (text) => createLogoLoader.svgText(bytesOf(text));
+  const root = (text) => /<svg[^>]*>/.exec(of(text))[0];
+  // 3 x the largest tile's content (288 x 152), in the picture's own proportions
+  assert.strictEqual(root(svg(' viewBox="0 0 200 100"')), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="864" height="432">');
+  assert.strictEqual(root(svg(' width="20mm" height="20mm" viewBox="0,0,50,50"')), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0,0,50,50" width="456" height="456">');
+  assert.match(root(svg(" width='40' height='10'")), / viewBox="0 0 40 10" width="864" height="216">$/);
+  assert.match(root(svg(' stroke-width="7" viewBox="0 0 2 1"')), / stroke-width="7" /);
+  assert.ok(of('\uFEFF<?xml version="1.0"?>\n<!-- made by hand > -->\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/x.dtd">\n' + svg(' viewBox="0 0 2 1"')));
+  for (const bad of ['', 'no svg', '<html><svg viewBox="0 0 1 1"></svg></html>', svg(''), svg(' width="100%" height="100%"'), svg(' viewBox="0 0 0 5"'),
+    '<svg viewBox="0 0 2 1"/>']) assert.strictEqual(of(bad), null, bad);
+  assert.strictEqual(createLogoLoader.svgText(null), null);
+  assert.strictEqual(createLogoLoader.svgText(new Uint8Array([0x3C, 0xFF, 0xFE]).buffer), null, 'not UTF-8');
+  assert.strictEqual(of(svg(' viewBox="0 0 2 1"', '<path d="' + 'M0 0'.repeat(300000) + '"/>')), null, 'over 1 MB');
 });
 
-// ---------------------------------------------------------------- a logo for the dark tile
-
-// The pixel of a picture as [r, g, b, a].
-function at(data, w, x, y) { return Array.from(data.slice((y * w + x) * 4, (y * w + x) * 4 + 4)); }
-const YELLOW = [255, 220, 0, 255], BLUE = [0, 0, 255, 255];
-
-test('logos.js relight: what the dark tile swallows is lightened, hue kept; what is seen stays', () => {
-  const { analyse, relight, verdict } = createLogoLoader;
-  const W = 40, H = 20;
-  const run = (paint) => { const d = picture(W, H, paint); return { d, r: relight(d, W, H, analyse(d, W, H)) }; };
-  // a bar without its corner pixels (a full rectangle would be a picture with its own ground)
-  const bar = (x, y, x0, x1) => x >= x0 && x <= x1 && y >= 4 && y <= 15 && !((x === x0 || x === x1) && (y === 4 || y === 15));
-
-  // a black word on a clear ground becomes a white one
-  const black = run((x, y) => (bar(x, y, 4, 35) ? BLACK : null));
-  assert.strictEqual(black.r.how, 'lift');
-  assert.deepStrictEqual(at(black.r.data, W, 10, 10), WHITE);
-  assert.deepStrictEqual(at(black.r.data, W, 0, 0), [0, 0, 0, 0], 'the clear ground stays clear');
-  assert.strictEqual(black.r.m.onDark, 1);
-  assert.strictEqual(verdict(black.r.m), 'dark');
-  assert.deepStrictEqual(at(black.d, W, 10, 10), BLACK, 'the picture handed in is not touched');
-
-  // a dark blue becomes a light blue: the same spread between the channels, the same order
-  const navy = run((x, y) => (bar(x, y, 4, 35) ? NAVY : null));
-  const lit = at(navy.r.data, W, 10, 10);
-  assert.deepStrictEqual(lit, [147, 179, 243, 255]);
-  assert.strictEqual(lit[2] - lit[0], NAVY[2] - NAVY[0]);
-  // a pure blue is no darker than it is light, and still not seen: mixed with white until it is
-  const blue = run((x, y) => (bar(x, y, 4, 35) ? BLUE : null));
-  const mixed = at(blue.r.data, W, 10, 10);
-  assert.ok(mixed[0] === mixed[1] && mixed[0] > 40 && mixed[0] < 120 && mixed[2] === 255, 'still a blue: ' + mixed);
-  assert.ok(blue.r.m.onDark > analyse(blue.d, W, H).onDark);
-
-  // a logo that is seen needs nothing
-  assert.strictEqual(run((x, y) => (bar(x, y, 4, 35) ? WHITE : null)).r, null);
-  assert.strictEqual(run((x, y) => (bar(x, y, 4, 35) ? LIME : null)).r, null);
-  // nor does a picture with a ground of its own: the tile is its margin
-  assert.strictEqual(run((x, y) => (bar(x, y, 4, 35) ? WHITE : BLACK)).r, null);
-  assert.strictEqual(run((x, y) => (x >= 4 && x <= 35 && y >= 4 && y <= 15 ? BLACK : null)).r, null, 'a black rectangle is one');
-
-  // a red word and a black one: the black one is lightened; the red one, a little darker than
-  // it is light, by as little
-  const two = run((x, y) => (bar(x, y, 2, 17) ? RED : (bar(x, y, 22, 37) ? BLACK : null)));
-  assert.strictEqual(two.r.how, 'lift');
-  assert.deepStrictEqual(at(two.r.data, W, 30, 10), WHITE);
-  assert.deepStrictEqual(at(two.r.data, W, 10, 10), [225, 35, 45, 255]);
-  // and a yellow one not at all
-  const three = run((x, y) => (bar(x, y, 2, 17) ? YELLOW : (bar(x, y, 22, 37) ? BLACK : null)));
-  assert.deepStrictEqual(at(three.r.data, W, 10, 10), YELLOW);
+test('logos.js svgText: an SVG with more in it than a logo needs is not drawn', () => {
+  const ok = (inner) => createLogoLoader.svgText(bytesOf(svg(' viewBox="0 0 2 1"', inner))) !== null;
+  for (const good of ['<style>.a{fill:url(#g)}</style><path class="a"/>', '<linearGradient id="g" xlink:href="#h"/><path fill="url(#g)"/>', '<path fill="url(\'#g\')"/>',
+    '<use href="#a"/>', '<link href="" rel="stylesheet"/>', '<g id="one" transform="scale(2)"/>']) assert.ok(ok(good), good);
+  for (const bad of ['<script>1</script>', '<svg:script/>', '<path onload="x()"/>', '<path\nonclick = "x()"/>', '<foreignObject/>', '<image href="#a"/>', '<filter id="f"/>',
+    '<animate/>', '<animateTransform/>', '<set/>', '<use href="http://x/#a"/>', '<use xlink:href="data:image/png,x"/>', '<path fill="url(http://x)"/>', '<path fill="url( \'//x\')"/>',
+    '<style>@import "x";</style>', '<use href="#a"/>'.repeat(17)]) assert.ok(!ok(bad), bad);
+  assert.strictEqual(createLogoLoader.svgText(bytesOf('<!DOCTYPE svg [<!ENTITY a "b">]>' + svg(' viewBox="0 0 2 1"'))), null);
 });
 
-test('logos.js relight: a dark piece that carries the drawing stays dark', () => {
-  const { analyse, relight } = createLogoLoader;
-  const W = 60, H = 30;
-  const run = (paint) => { const d = picture(W, H, paint); return { d, r: relight(d, W, H, analyse(d, W, H)) }; };
-  const inside = (x, y, x0, y0, x1, y1) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
-  // letters: four bars from x0 on
-  const letters = (x, y, x0) => inside(x, y, x0, 8, x0 + 27, 21) && (x - x0) % 8 < 4;
-
-  // a black box with white letters and clear corners: lightened, the letters would be gone
-  const box = run((x, y) => {
-    if (!inside(x, y, 4, 4, 55, 25) || ((x < 6 || x > 53) && (y < 6 || y > 23))) return null;
-    return letters(x, y, 16) ? WHITE : BLACK;
-  });
-  assert.strictEqual(box.r.how, 'ground');
-  assert.deepStrictEqual(at(box.r.data, W, 10, 15), BLACK, 'the box is as dark as the tile around it');
-  assert.deepStrictEqual(at(box.r.data, W, 17, 15), WHITE);
-
-  // black letters in a yellow box do not meet the tile: they are seen against the box
-  const badge = run((x, y) => (inside(x, y, 4, 4, 55, 25) && !((x < 6 || x > 53) && (y < 6 || y > 23)) ? (letters(x, y, 16) ? BLACK : YELLOW) : null));
-  assert.strictEqual(badge.r.how, 'ground');
-  assert.deepStrictEqual(badge.r.data, badge.d, 'nothing is changed');
-
-  // a black word beside such a badge is lightened, the letters in the badge are not
-  const both = run((x, y) => {
-    if (inside(x, y, 2, 8, 17, 21)) return (x - 2) % 8 < 4 ? BLACK : null;
-    return inside(x, y, 22, 4, 57, 25) ? (letters(x, y, 26) ? BLACK : YELLOW) : null;
-  });
-  assert.strictEqual(both.r.how, 'lift');
-  assert.deepStrictEqual(at(both.r.data, W, 3, 15), WHITE);
-  assert.deepStrictEqual(at(both.r.data, W, 27, 15), BLACK);
-  assert.deepStrictEqual(at(both.r.data, W, 24, 15), YELLOW);
-
-  // a yellow figure with a thin dark outline: the outline may turn light, the figure is still a shape
-  const outlined = run((x, y) => {
-    if (inside(x, y, 2, 8, 21, 21)) return (x - 2) % 8 < 4 ? NAVY : null;
-    return inside(x, y, 30, 4, 55, 25) ? (inside(x, y, 33, 7, 52, 22) ? YELLOW : NAVY) : null;
-  });
-  assert.strictEqual(outlined.r.how, 'lift');
-  assert.notDeepStrictEqual(at(outlined.r.data, W, 31, 15), NAVY, 'the outline');
-  assert.deepStrictEqual(at(outlined.r.data, W, 40, 15), YELLOW);
-  assert.notDeepStrictEqual(at(outlined.r.data, W, 3, 15), NAVY, 'the word beside it');
-
-  // a dark sign with a white rim (cut out of a white page) is lightened all the same
-  const rimmed = run((x, y) => (inside(x, y, 10, 6, 49, 23) ? (inside(x, y, 11, 7, 48, 22) ? NAVY : WHITE) : null));
-  assert.strictEqual(rimmed.r.how, 'lift');
-  assert.notDeepStrictEqual(at(rimmed.r.data, W, 30, 15), NAVY);
+test('logos.js svgText: a file made to keep the check busy is decided at once', () => {
+  const many = 120000, head = '<svg viewBox="0 0 2 1">';
+  const files = { comments: '<!--' + '--><!--'.repeat(many) + 'x', closed: '<!---->'.repeat(many) + 'x',
+    url: head + '<path fill="url(' + ' '.repeat(6 * many) + '#a)"/></svg>', attributes: '<svg' + ' a="b"'.repeat(many) + 'x', quotes: '<svg ' + '"\''.repeat(3 * many) };
+  for (const k of Object.keys(files)) {
+    const t0 = Date.now();
+    createLogoLoader.svgText(bytesOf(files[k]));
+    assert.ok(Date.now() - t0 < 2000, k + ': ' + (Date.now() - t0) + ' ms');
+  }
 });
 
-test('logos.js relight: a white ground is taken out, a logo saved on white stands on the dark tile', () => {
-  const { analyse, relight, verdict } = createLogoLoader;
-  const W = 40, H = 20;
-  const run = (paint) => { const d = picture(W, H, paint); return { d, r: relight(d, W, H, analyse(d, W, H)) }; };
-  const bar = (x, y, x0, x1) => x >= x0 && x <= x1 && y >= 4 && y <= 15;
-  const PAPER = [252, 252, 252, 255];
+// ---------------------------------------------------------------- the picons collection
 
-  // black and red on a white page (a white that is not quite 255, with a whiter speck in it)
-  const page = run((x, y) => (bar(x, y, 4, 17) ? BLACK : (bar(x, y, 22, 35) ? RED : (x === 1 && y === 1 ? WHITE : PAPER))));
-  assert.strictEqual(page.r.how, 'lift');
-  assert.strictEqual(at(page.r.data, W, 0, 0)[3], 0, 'the page is clear now');
-  assert.strictEqual(at(page.r.data, W, 1, 1)[3], 0, 'the speck as well');
-  assert.deepStrictEqual(at(page.r.data, W, 10, 10), WHITE, 'the black word, lightened');
-  // the red one: a red that is not pure is a purer red that lets some of the page through
-  assert.ok(at(page.r.data, W, 30, 10)[3] > 215 && at(page.r.data, W, 30, 10)[3] < 255, 'its alpha: ' + at(page.r.data, W, 30, 10)[3]);
-  assert.ok(at(page.r.data, W, 30, 10)[0] >= RED[0] && at(page.r.data, W, 30, 10)[1] < 60, 'its colour: ' + at(page.r.data, W, 30, 10));
-  assert.strictEqual(page.r.m.box, null);
-  assert.strictEqual(verdict(page.r.m), 'dark');
-  // a pixel half way between black and the page was black at half strength
-  const soft = run((x, y) => (bar(x, y, 8, 31) ? RED : (bar(x, y, 6, 33) ? [128, 128, 128, 255] : WHITE)));
-  const edge = at(soft.r.data, W, 6, 10);
-  assert.ok(edge[3] > 120 && edge[3] < 135, 'its alpha: ' + edge[3]);
+test('picons: a channel name leads to the versions of its logo, best for a dark tile first', () => {
+  const table = picons.parse('zdf dsws\nndrhd lsdsws ndrfshhhd\nswr3 dp\nBAD! ds\n../x ds\nq ld');
+  const names = (n) => picons.find(table, n).map((u) => u.slice(picons.base.length));
+  assert.deepStrictEqual(names('ZDF'), ['zdf.default.svg', 'zdf.white.svg']);
+  assert.deepStrictEqual(names('ZDF HD'), ['zdf.default.svg', 'zdf.white.svg'], 'without the "HD" that the table does not have');
+  assert.deepStrictEqual(names('NDR FS HH HD'), ['ndrhd.light.svg', 'ndrhd.default.svg', 'ndrhd.white.svg']);
+  assert.deepStrictEqual(names('SWR3'), ['swr3.default.png']);
+  for (const none of ['ZDF 3', '', null, 'constructor', '__proto__', 'HD', 'q', 'x']) assert.deepStrictEqual(names(none), [], String(none));
+  assert.strictEqual(picons.key('BR Fernsehen Süd HD'), 'brfernsehensuedhd');
+  assert.strictEqual(picons.key('TV5 Québec +1'), 'tv5quebecplus1');
+  assert.strictEqual(picons.key('Канал 5'), '', 'not the logo of a channel called 5');
+});
 
-  // only a yellow sign on a white page: nothing to lighten, but the page goes
-  const sign = run((x, y) => (bar(x, y, 8, 31) ? YELLOW : WHITE));
-  assert.strictEqual(sign.r.how, 'paper');
-  assert.strictEqual(at(sign.r.data, W, 0, 0)[3], 0);
-  assert.deepStrictEqual(at(sign.r.data, W, 20, 10), YELLOW);
+test('picons: the table finds most of the sample, and every address is one of the collection\'s logos', () => {
+  const text = fs.readFileSync(path.join(ROOT, 'dev/logos/names.txt'), 'utf8');
+  const names = text.split('\n').filter((l) => l && l[0] !== '#');
+  const found = names.filter((n) => picons.candidates(n).length);
+  assert.strictEqual(names.length, 211);
+  assert.ok(found.length >= 180, String(found.length));
+  const table = picons.parse(require('../js/picons-table.js'));
+  for (const k of Object.keys(table)) {
+    for (const u of table[k]) assert.match(u, /^https:\/\/raw\.githubusercontent\.com\/picons\/picons\/master\/build-source\/logos\/[a-z0-9_-]+\.(light|default|white)\.(svg|png)$/);
+  }
+  const file = (n) => picons.candidates(n)[0].slice(picons.base.length).split('.')[0];
+  assert.deepStrictEqual(['Das Erste HD', 'WDR 2', 'NDR FS HH HD', 'RTL Television', 'Nick', 'Melodie TV', 'KiKA', 'Österreich 3'].map(file),
+    ['daserstehd', 'wdr2', 'ndrhd', 'rtl', 'nick', 'melodietv', 'kika', 'oe3hitradio']);
+});
 
-  // a dark blue box with round corners saved on white, white letters in it: the corners go,
-  // the letters stay (they are not the page)
-  const round = run((x, y) => ((x < 2 || x > 37) && (y < 2 || y > 17) ? WHITE : (bar(x, y, 12, 15) || bar(x, y, 20, 23) ? WHITE : NAVY)));
-  assert.strictEqual(analyse(round.d, W, H).box, 'corners');
-  assert.strictEqual(round.r.how, 'paper');
-  assert.strictEqual(at(round.r.data, W, 0, 0)[3], 0);
-  assert.deepStrictEqual(at(round.r.data, W, 13, 10), WHITE);
-  assert.deepStrictEqual(at(round.r.data, W, 5, 10), NAVY, 'the box is not lightened: its letters would be gone');
+test('the page may ask the two logo servers and no other of the internet', () => {
+  const csp = /Content-Security-Policy" content="([^"]*)"/.exec(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'))[1];
+  const https = csp.match(/https:[^ ;]*/g);
+  assert.deepStrictEqual(https, ['https://tv.avm.de', 'https://raw.githubusercontent.com']);
+  assert.ok(logoNames.base.startsWith(https[0] + '/') && picons.base.startsWith(https[1] + '/'));
 });
 
 // ---------------------------------------------------------------- the loader's rules
 
-// What was measured of a picture: seen on the dark tile only, on the light tile only (and
-// nothing could be done about it), and one that was made for the dark tile (`relight`).
+// What was measured of a picture: seen on the dark tile only, and on the light tile only.
 const LIGHT_LOGO = { onDark: 1, onLight: 0, box: null }, DARK_LOGO = { onDark: 0.1, onLight: 1, box: null };
-const RELIT_LOGO = { onDark: 0.3, onLight: 0.9, box: null, dark: true };
 const RULES = createLogoLoader.RULES;
 const GOOD = DARK_LOGO;
 const NONE = 404, STAND_IN = 'stand-in';
@@ -373,12 +286,12 @@ function harness(files, opts) {
     },
     raster: (bytes) => {
       const url = tagOf(bytes), m = of(url);
-      return m && typeof m === 'object' ? Promise.resolve({ m, bytes: 'png(' + url + ')', small: 'sm(' + url + ')', dark: !!m.dark }) : Promise.reject(new Error('not a picture'));
+      return m && typeof m === 'object' ? Promise.resolve({ m, bytes: 'png(' + url + ')', small: 'sm(' + url + ')' }) : Promise.reject(new Error('not a picture'));
     },
     cache: opts.cache === null ? null : {
       get: (k) => Promise.resolve(stored.get(k) || null),
       put: (rec) => { puts.push(rec); stored.set(rec.k, rec); return Promise.resolve(); },
-      prune: (prefix) => { let n = 0; for (const k of [...stored.keys()]) if (!k.startsWith(prefix)) { stored.delete(k); n++; } return Promise.resolve(n); }
+      prune: (prefixes) => { let n = 0; for (const k of [...stored.keys()]) if (!prefixes.some((p) => k.startsWith(p))) { stored.delete(k); n++; } return Promise.resolve(n); }
     }
   }, opts.loader || {}));
   const settle = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
@@ -388,23 +301,61 @@ function harness(files, opts) {
 test.after(() => { Object.keys(createLogoLoader.STAND_INS).forEach((k) => { if (/^41:/.test(k)) delete createLogoLoader.STAND_INS[k]; }); });
 
 test('loader: the first candidate that the server has is the logo; it is measured, shown on its ground and kept', async () => {
-  const h = harness({ 'hd/a': NONE, 'a': DARK_LOGO, 'hd/b': LIGHT_LOGO, 'b': DARK_LOGO, 'c': RELIT_LOGO });
+  const h = harness({ 'hd/a': NONE, 'a': DARK_LOGO, 'hd/b': LIGHT_LOGO, 'b': DARK_LOGO });
   h.loader.want(['hd/a', 'a']);
   h.loader.want(['hd/b', 'b']);
-  h.loader.want(['c']);
   await h.settle();
-  assert.deepStrictEqual(h.requests, ['hd/a', 'hd/b', 'c', 'a'], 'b needs no second request');
+  assert.deepStrictEqual(h.requests, ['hd/a', 'hd/b', 'a'], 'b needs no second request');
   assert.deepStrictEqual(h.patches, [], 'handed over in a batch a moment later');
   h.clock.advance(100);
   assert.deepStrictEqual(h.all(), {
-    'hd/a': { u: 'blob:png(a)', s: 'blob:sm(a)', p: true },            // drawn dark, and no help for it: the light tile
-    'hd/b': { u: 'blob:png(hd/b)', s: 'blob:sm(hd/b)', p: false },     // drawn light: the dark tile
-    'c': { u: 'blob:png(c)', s: 'blob:sm(c)', p: false }               // made for the dark tile, whatever it measures
+    'hd/a': { u: 'blob:png(a)', s: 'blob:sm(a)', p: true },            // drawn dark: the light tile
+    'hd/b': { u: 'blob:png(hd/b)', s: 'blob:sm(hd/b)', p: false }      // drawn light: the dark tile
   });
   assert.deepStrictEqual(h.puts.map((r) => [r.k, r.b, r.s, r.p, r.r, r.t]).sort(), [
-    ['c', 'png(c)', 'sm(c)', false, RULES, T0], ['hd/a', 'png(a)', 'sm(a)', true, RULES, T0], ['hd/b', 'png(hd/b)', 'sm(hd/b)', false, RULES, T0]],
+    ['hd/a', 'png(a)', 'sm(a)', true, RULES, T0], ['hd/b', 'png(hd/b)', 'sm(hd/b)', false, RULES, T0]],
     'both sizes, the tile and the rules they were made by are kept');
-  assert.deepStrictEqual(h.loader.stats(), { cached: 0, loaded: 3, plate: 1, none: 0, failed: 0, requests: 4, running: 0, waiting: 0 });
+  assert.deepStrictEqual(h.loader.stats(), { cached: 0, loaded: 2, plate: 1, none: 0, failed: 0, requests: 3, running: 0, waiting: 0 });
+});
+
+test('loader: of a source for the dark ground the first version that is seen there is taken, else the first one on the light tile', async () => {
+  const run = async (files, urls, opts) => {
+    const h = harness(files, opts || { loader: { drawnFor: () => 'dark' } });
+    h.loader.want(urls);
+    await h.settle();
+    h.clock.advance(100);
+    return h;
+  };
+  let h = await run({ 'a.default': DARK_LOGO, 'a.white': LIGHT_LOGO }, ['a.default', 'a.white']);
+  assert.deepStrictEqual(h.all(), { 'a.default': { u: 'blob:png(a.white)', s: 'blob:sm(a.white)', p: false } });
+  assert.strictEqual(h.loader.stats().plate, 0);
+  h = await run({ 'a.light': LIGHT_LOGO, 'a.default': DARK_LOGO }, ['a.light', 'a.default']);
+  assert.deepStrictEqual(h.requests, ['a.light'], 'no request more than needed');
+  // a version was renamed or taken out of the collection: the others serve
+  h = await run({ 'a.light': NONE, 'a.default': DARK_LOGO, 'a.white': NONE }, ['a.light', 'a.default', 'a.white']);
+  assert.deepStrictEqual(h.all(), { 'a.light': { u: 'blob:png(a.default)', s: 'blob:sm(a.default)', p: true } });
+  assert.strictEqual(h.puts.length, 1);
+  // a version that got no answer might be the better one: shown, not kept
+  h = await run({ 'a.default': DARK_LOGO, 'a.white': null }, ['a.default', 'a.white']);
+  assert.strictEqual(h.all()['a.default'].p, true);
+  assert.strictEqual(h.puts.length, 0);
+  // a source for the light ground: the first file is the logo
+  h = await run({ a: DARK_LOGO, b: LIGHT_LOGO }, ['a', 'b'], {});
+  assert.deepStrictEqual(h.requests, ['a']);
+});
+
+test('loader: a name that ends in .svg is read as an SVG and drawn from the checked text', async () => {
+  const drawn = [];
+  const files = { 'a.svg': svg(' viewBox="0 0 2 1"'), 'b.svg': svg(' viewBox="0 0 2 1"', '<script/>'), 'c.png': svg(' viewBox="0 0 2 1"') };
+  const h = harness({}, { loader: { fetchFile: (url) => Promise.resolve({ status: 200, bytes: bytesOf(files[url]) }),
+    raster: (bytes, text) => { drawn.push(text); return Promise.resolve({ m: LIGHT_LOGO, bytes: 'png', small: 'sm' }); } } });
+  Object.keys(files).forEach((u) => h.loader.want([u]));
+  await h.settle();
+  h.clock.advance(100);
+  assert.strictEqual(drawn.length, 1);
+  assert.match(drawn[0], / width="864" height="432">/);
+  assert.deepStrictEqual(Object.keys(h.all()).filter((k) => h.all()[k].u), ['a.svg']);
+  assert.strictEqual(h.loader.stats().failed, 2);
 });
 
 test('loader: status 404 and the stand-in picture mean "no logo"; that is kept too and not asked again for 30 days', async () => {
@@ -455,7 +406,7 @@ test('loader: a logo kept from an earlier run needs no request, its tile is kept
   assert.strictEqual(h.loader.stats().cached, 2);
   // pictures of an earlier version of the app, made by other rules or before there were any:
   // not shown, asked for again
-  const g = harness({ a: RELIT_LOGO, b: LIGHT_LOGO }, { kept: [['a', { k: 'a', b: 'old', s: 'oldS', p: true, r: RULES - 1, t: T0 }], ['b', { k: 'b', b: 'oldB', m: DARK_LOGO, t: T0 }]] });
+  const g = harness({ a: LIGHT_LOGO, b: LIGHT_LOGO }, { kept: [['a', { k: 'a', b: 'old', s: 'oldS', p: true, r: RULES - 1, t: T0 }], ['b', { k: 'b', b: 'oldB', m: DARK_LOGO, t: T0 }]] });
   g.loader.want(['a']);
   g.loader.want(['b']);
   await g.settle();
@@ -466,7 +417,7 @@ test('loader: a logo kept from an earlier run needs no request, its tile is kept
   assert.strictEqual(g.loader.stats().cached, 0);
   // what was kept for another source is dropped on request
   h.stored.set('old/x', { k: 'old/x', b: 'x' });
-  assert.strictEqual(await h.loader.prune('a'), 2);
+  assert.strictEqual(await h.loader.prune(['a', 'q']), 2);
   assert.deepStrictEqual([...h.stored.keys()], ['a']);
 });
 
@@ -788,7 +739,7 @@ test('loader: without a store of its own it works from the network alone; a PC p
   await h.settle();
   h.clock.advance(100);
   assert.deepStrictEqual(h.all(), { a: { u: 'blob:png(a)', s: 'blob:sm(a)', p: true } });
-  assert.strictEqual(await h.loader.prune('x'), null);
+  assert.strictEqual(await h.loader.prune(['x']), null);
   h.loader.want([]);
   h.loader.want(null);
   h.loader.want([42]);
@@ -828,7 +779,7 @@ function app(settings) {
   const sandbox = { console, Math, Date, Object, Array, String, JSON, Number, Error };
   sandbox.self = sandbox;
   vm.createContext(sandbox);
-  for (const f of ['store.js', 'main.js', 'state.js', 'engine.mock.js', 'ui/util.js', 'ui/marks.js', 'ui/backdrop.js', 'ui/osd.js', 'ui/diag.js', 'ui/list.js', 'ui/epg.js', 'ui/menu.js']) {
+  for (const f of ['store.js', 'main.js', 'state.js', 'engine.mock.js', 'picons-table.js', 'picons.js', 'ui/util.js', 'ui/marks.js', 'ui/backdrop.js', 'ui/osd.js', 'ui/diag.js', 'ui/list.js', 'ui/epg.js', 'ui/menu.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), sandbox, { filename: f });
   }
   const FTV = sandbox.FTV;
@@ -836,7 +787,7 @@ function app(settings) {
   const timing = { now: () => clock.now(), setTimeout: (f, ms) => clock.setTimeout(f, ms), clearTimeout: (id) => clock.clearTimeout(id) };
   const logos = { candidates: (name) => (/^(Das Erste HD|ZDF HD|WDR 2)$/.test(name) ? ['L/' + name + '.light', 'L/' + name + '.default'] : []) };
   const engine = FTV.createMockEngine(Object.assign({ random: () => 0.5, logos }, timing));
-  const store = FTV.createStore(Object.assign({ engine, settings: settings || {} }, timing));
+  const store = FTV.createStore(Object.assign({ engine, settings: Object.assign({ logos: 1 }, settings) }, timing));
   const doc = makeDoc();
   FTV.boot({ doc, engine, store, attachKeys: false, platform: false });
   const wanted = [];
@@ -853,7 +804,6 @@ test('interface: the mock engine and the store carry the logo candidates of a ch
   assert.deepStrictEqual(Array.from(byName('Das Erste HD').logo), ['L/Das Erste HD.light', 'L/Das Erste HD.default']);
   assert.strictEqual(byName('3sat HD').logo.length, 0);
   assert.strictEqual(JSON.stringify(s.logos), '{}');
-  assert.strictEqual(s.set.logos, true, 'on as delivered');
 });
 
 test('interface: a tile asks for its logo, shows the short name until it comes, then the picture', () => {
@@ -914,19 +864,36 @@ test('interface: a channel whose logo could not be loaded keeps its short name; 
 });
 
 test('interface: with the setting off no tile asks for a logo or shows one; on again they are back', () => {
-  const t = app({ logos: false });
+  const t = app({ logos: 0 });
   t.press('ok');
   assert.deepStrictEqual(t.wanted, []);
   t.store.setLogos({ 'L/Das Erste HD.light': { u: 'blob:1', p: false } });
   assert.deepStrictEqual(t.tile('list-row-0', '.badge'), { text: 'ERSTE', logo: false, plate: false, img: '' });
   t.press('back', 'blue', 'down', 'down', 'down', 'down');
   assert.strictEqual(t.store.setRows()[t.store.getState().setRow].key, 'logos');
-  assert.match(t.store.setRows()[4].desc, /aus dem Internet.*FRITZ!Box-Herstellers \(tv\.avm\.de\).*Heimnetz/);
+  assert.deepStrictEqual(Array.from(t.store.setRows()[4].values), ['Aus', 'Von FRITZ! (AVM)', 'Picons']);
+  assert.match(t.store.setRows()[4].desc, /alles bleibt im Heimnetz/);
   t.press('ok');
-  assert.strictEqual(t.store.getState().set.logos, true);
+  assert.strictEqual(t.store.getState().set.logos, 1);
+  assert.match(t.store.setRows()[4].desc, /aus dem Internet.*FRITZ!Box-Herstellers \(tv\.avm\.de\)/);
   t.press('back', 'ok');
   assert.deepStrictEqual(t.tile('list-row-0', '.badge'), { text: '', logo: true, plate: false, img: 'url("blob:1")' });
   assert.ok(t.wanted.includes('L/ZDF HD.light'));
+});
+
+test('interface: with "Picons" a tile asks for the logos of that collection; each source keeps its own', () => {
+  const t = app({ logos: 2, diag: true });
+  t.press('ok');
+  const key = picons.candidates('Das Erste HD')[0];
+  assert.ok(t.wanted.includes(key));
+  assert.ok(t.wanted.every((u) => u.startsWith(picons.base)), 'nothing of the other source');
+  t.store.setLogos({ [key]: { u: 'blob:p', p: false }, 'L/Das Erste HD.light': { u: 'blob:1', p: true } });
+  assert.deepStrictEqual(t.tile('list-row-0', '.badge'), { text: '', logo: true, plate: false, img: 'url("blob:p")' });
+  t.press('back', 'blue', 'down', 'down', 'down', 'down');
+  assert.match(t.store.setRows()[4].desc, /Picons.*raw\.githubusercontent\.com/);
+  t.press('left', 'back', 'ok');
+  assert.strictEqual(t.store.getState().set.logos, 1);
+  assert.strictEqual(t.tile('list-row-0', '.badge').img, 'url("blob:1")');
 });
 
 test('interface: the radio screen shows the logo of the station', () => {
@@ -962,9 +929,11 @@ test('store: setLogos merges, and an unchanged patch changes nothing', () => {
 test('technical page: the row "Senderlogos" counts the logos of the list', () => {
   const t = app({ diag: true });
   const v = () => t.doc.getElementById('diag-v20').textContent;
-  assert.strictEqual(v(), '0 von 3 · neu 2 · Fehler 1');
+  assert.strictEqual(v(), 'AVM · 0 von 3 · neu 2 · Fehler 1');
   t.store.setLogos({ 'L/Das Erste HD.light': { u: 'blob:1', p: false }, 'L/ZDF HD.light': { u: '', s: '', p: false } });
-  assert.strictEqual(v(), '1 von 3 · neu 2 · Fehler 1');
+  assert.strictEqual(v(), 'AVM · 1 von 3 · neu 2 · Fehler 1');
   t.press('blue', 'down', 'down', 'down', 'down', 'ok');
+  assert.match(v(), /^Picons · 0 von \d+ · neu 2 · Fehler 1$/);
+  t.press('ok');
   assert.strictEqual(v(), 'aus');
 });

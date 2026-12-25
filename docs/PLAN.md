@@ -22,7 +22,7 @@ Each is recorded with its issue in [known-issues.md](known-issues.md).
 | A box at another address, two boxes, four tuners in use (other hardware is needed) | 7, 14 |
 | Switching the TV off at the mains, a firmware update, uninstalling the app | 13 |
 | Network loss, standby and Art Mode with the app open, a TV without internet, a day of use with a person at the remote | 14 |
-| The lists scrolled with the logos of the box maker's server | 16 |
+| The three values of "Senderlogos": the white tiles, the SVG files of the picons collection and its first load; the lists scrolled with either | 16 |
 | Radio text: how often a text comes, texts with umlauts, the stations not read yet | 22 |
 | Why the picture hitches when teletext opens, with decoding cost, memory and drawing; whether the bar with topics reads well from the sofa | 23, 25 |
 | A channel whose streams moved since the box's channel search (none is known) | 28 |
@@ -115,3 +115,4 @@ Each of these changes code that plays on the TV, so each needs a test there.
    (names in Greek or Cyrillic letters are read as Latin-1).
 6. Take out the reading of stored data that Fritizen 1.0 does not write: the buffer profile and
    the favourites tab in `js/state.js`, the logos of another source in `js/main.js`.
+   Later also what 1.0 wrote for "Senderlogos" (true or false, `js/state.js`).

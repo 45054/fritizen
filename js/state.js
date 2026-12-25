@@ -50,17 +50,17 @@
   // `diag`: the technical information page (js/ui/diag.js), off until the user asks for it.
   // `netOrder`: the channel lists by the cable operator's channel numbers, not as the box has them.
   // `buffer`, `gap`: indexes into BUFFER_MS and GAP_MS.
-  // `logos`: channel logos in the tiles, loaded from the internet (js/logos.js, docs/logos.md);
-  // off = no request leaves the home network.
+  // `logos`: channel logos in the tiles, loaded from the internet (js/logos.js, docs/logos.md):
+  // 0 = none, no request leaves the home network; 1 = the box maker's; 2 = the picons collection.
   var DEFAULT_SET = {
-    box: '', separate: false, netOrder: false, radio: true, logos: true, arrowZap: true, buffer: 0, gap: 0, diag: false
+    box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, gap: 0, diag: false
   };
   var BUFFER_MS = [1000, 2000, 3000];
   var GAP_MS = [2000, 3000, 4000];
   // Which stored value is accepted for each setting; anything else leaves the default.
   var SETTINGS_SCHEMA = {
     box: { type: 'string', max: 200 }, separate: { type: 'boolean' }, netOrder: { type: 'boolean' }, radio: { type: 'boolean' },
-    logos: { type: 'boolean' }, arrowZap: { type: 'boolean' },
+    logos: { type: 'choice', values: [0, 1, 2] }, arrowZap: { type: 'boolean' },
     buffer: { type: 'choice', values: [0, 1, 2] }, gap: { type: 'choice', values: [0, 1, 2] },
     diag: { type: 'boolean' }
   };
@@ -568,13 +568,19 @@
     }
     return '„Sendernummern des Kabelnetzes“ zeigt und ordnet die Sender nach den Nummern des Kabelanbieters. Sender ohne eine solche Nummer stehen am Ende.';
   }
+  // The description of "Senderlogos": what the chosen source is and which server is asked.
+  function logosText(state) {
+    if (state.set.logos === 1) return 'Fritizen lädt die Logos aus dem Internet, vom Server des FRITZ!Box-Herstellers (tv.avm.de), wie die FRITZ!Box selbst. Einige zeigen ein älteres Aussehen.';
+    if (state.set.logos === 2) return 'Fritizen lädt die Logos aus dem Internet, aus der freien Sammlung „Picons“ (raw.githubusercontent.com). Sie sind meist aktueller, örtliche Sender fehlen öfter.';
+    return 'Die Sender zeigen farbige Kürzel, und alles bleibt im Heimnetz. Logos lädt Fritizen aus dem Internet: von FRITZ! (AVM) oder aus der freien Sammlung „Picons“.';
+  }
   sel.setRows = function (state) {
     return [
       { key: 'addr', label: 'FRITZ!Box-Adresse', values: [state.set.box || DEFAULT_BOX], desc: 'Adresse der FRITZ!Box im Heimnetz. OK öffnet die Eingabe. Kommt von dort keine Senderliste, sucht Fritizen die FRITZ!Box selbst. Die Werkseinstellung der FRITZ!Box ist ' + DEFAULT_BOX + '.' },
       { key: 'separate', label: 'Senderliste', values: ['Jeder Sender einmal', 'HD und SD getrennt'], desc: '„Jeder Sender einmal“ zeigt von Sendern, die es in HD und SD gibt, nur die bessere Fassung.' },
       { key: 'netOrder', label: 'Reihenfolge', values: ['Wie die FRITZ!Box', 'Sendernummern des Kabelnetzes'], desc: orderText(state) },
       { key: 'radio', label: 'Radiosender', values: ['Anzeigen', 'Ausblenden'], desc: 'Zeigt die Radiosender der FRITZ!Box als eigene Liste.' },
-      { key: 'logos', label: 'Senderlogos', values: ['An', 'Aus'], desc: 'Zeigt Logos statt der farbigen Kürzel. Fritizen lädt sie aus dem Internet, vom Server des FRITZ!Box-Herstellers (tv.avm.de), wie die FRITZ!Box selbst. Mit „Aus“ bleibt alles im Heimnetz.' },
+      { key: 'logos', label: 'Senderlogos', values: ['Aus', 'Von FRITZ! (AVM)', 'Picons'], desc: logosText(state) },
       { key: 'arrowZap', label: 'Pfeiltasten ▲▼', values: ['Umschalten', 'Durchblättern'], desc: 'Durchblättern zeigt im Fernsehbild erst, was auf den anderen Sendern läuft. OK schaltet dann um.' },
       { key: 'buffer', label: 'Puffer', values: ['1 Sekunde', '2 Sekunden', '3 Sekunden'], desc: 'Ein größerer Puffer überbrückt kurze Lücken im WLAN. Dafür dauert das Umschalten entsprechend länger.' },
       { key: 'gap', label: 'Umschaltpause', values: ['2 Sekunden', '3 Sekunden', '4 Sekunden'], desc: 'Mindestabstand zwischen zwei Senderwechseln. Er schont die FRITZ!Box, wenn schnell hintereinander umgeschaltet wird.' },
@@ -587,12 +593,12 @@
   sel.setIdx = function (state, key) {
     var v = state.set[key];
     if (key === 'addr' || key === 'reset' || key === 'about') return 0;
-    if (key === 'buffer' || key === 'gap') return v;
+    if (key === 'buffer' || key === 'gap' || key === 'logos') return v;
     if (key === 'separate' || key === 'netOrder') return v ? 1 : 0;
     return v ? 0 : 1;
   };
   function setFromIdx(key, i) {
-    if (key === 'buffer' || key === 'gap') return i;
+    if (key === 'buffer' || key === 'gap' || key === 'logos') return i;
     if (key === 'separate' || key === 'netOrder') return i === 1;
     return i === 0;
   }
@@ -713,12 +719,16 @@
     // Stored values are restored before the first render. `favRefs` (favourites, with what is
     // needed to find a channel again after a new scan) and `lastRef` are what is written back;
     // `state.favs` only holds the ids of the favourites found in the current list.
-    var rawSet = storage.get(K_SETTINGS);
+    var rawSet = storage.get(K_SETTINGS), settingsStored = !!rawSet;
     var storedSet = P.sanitizeSettings(rawSet, SETTINGS_SCHEMA);
     // the address entry writes nothing else; a stored value of another kind is not used
     if (storedSet.box !== undefined && storedSet.box !== '' && !homeIpv4(storedSet.box)) delete storedSet.box;
     // builds before 1.0 stored a buffer profile instead: "Stabil" (1) had the 2 s of buffer 1
     if (storedSet.buffer === undefined && rawSet && typeof rawSet === 'object' && rawSet.profile === 1) storedSet.buffer = 1;
+    // Builds before 1.1 knew "Senderlogos" as on or off, on as delivered. On stays the box maker's
+    // logos, also where no setting was ever changed: then only the last channel is stored
+    // (`saveLast` stores the settings with it since).
+    if (rawSet && typeof rawSet === 'object' ? rawSet.logos === true : storage.get(K_LAST) !== null && storage.get(K_LAST) !== undefined) storedSet.logos = 1;
     var initialSet = Object.assign({}, DEFAULT_SET, deps.settings || {}, storedSet);
     var favRefs = P.cleanRefs(storage.get(K_FAVS)) || [];
     var lastRef = P.cleanRef(storage.get(K_LAST));
@@ -887,7 +897,7 @@
         opts: Object.assign({}, s.opts, { audio: 0, subs: 0 })
       });
       lastRef = P.refOf(channelOf(id), state.set.separate);
-      storage.set(K_LAST, lastRef);
+      saveLast();
     }
     function osdTimer(ms) {
       later('osd', ms || T.OSD, function () { setState({ osd: false, osdExt: false, browse: null }); });
@@ -1397,6 +1407,12 @@
       ttxSync({ status: e.state });
     }
 
+    // The last channel, and the settings with it when none are stored: see `initialSet`.
+    function saveLast() {
+      storage.set(K_LAST, lastRef);
+      if (!settingsStored) { settingsStored = true; storage.set(K_SETTINGS, state.set); }
+    }
+
     function setMove(key) {
       var s = state, n = sel.setRows(s).length;
       setState({ setRow: (s.setRow + (key === 'down' ? 1 : n - 1)) % n });
@@ -1639,7 +1655,7 @@
         var lr = P.resolveRefs([lastRef], channels, { radio: ctx.radio, separate: ctx.separate });
         if (lr.matched.length) {
           out.last = lr.matched[0].channel.id;
-          if (lr.changed) { lastRef = lr.refs[0]; goodRef = lastRef; storage.set(K_LAST, lastRef); }
+          if (lr.changed) { lastRef = lr.refs[0]; goodRef = lastRef; saveLast(); }
         }
       }
       return out;
@@ -1701,7 +1717,7 @@
       if (!forThisChannel(m.channelId)) return;
       if (m.phase === 'playing' && channelOf(state.tuned)) {
         goodRef = P.refOf(channelOf(state.tuned), state.set.separate);
-        if (!lastRef || lastRef.id !== goodRef.id) { lastRef = goodRef; storage.set(K_LAST, lastRef); }
+        if (!lastRef || lastRef.id !== goodRef.id) { lastRef = goodRef; saveLast(); }
       }
       var patch = { phase: m.phase };
       if (m.phase !== 'playing') patch.subtitle = null;
@@ -1773,7 +1789,7 @@
       if ((PERMANENT_ERRORS[m.code] === true || nameless) && m.channelId && m.channelId === state.tuned && goodRef && goodRef.id !== state.tuned &&
           lastRef && lastRef.id === state.tuned) {
         lastRef = goodRef;
-        storage.set(K_LAST, lastRef);
+        saveLast();
       }
       // `phase` is not touched: playback errors are followed by `state {phase:'error'}`, list and
       // box errors are not (a channel may keep playing).

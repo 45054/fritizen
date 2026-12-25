@@ -8,6 +8,18 @@ Unless its section says otherwise, a version is checked on one TV (Samsung The F
 FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
 
+## [Unreleased]
+
+Checked by the PC tests and desktop runs only, not yet on the TV.
+
+- "Senderlogos" is now a choice of three: "Aus", "Von FRITZ! (AVM)" and "Picons", the free
+  collection at GitHub with mostly newer logos, many of them made for a dark ground. Each source
+  is asked alone; a channel without a logo there shows its short name.
+- A new installation starts with "Aus", so nothing leaves the home network unasked. Whoever has
+  logos on keeps those of AVM.
+- The logos of AVM stand on a white tile in their own colours. The app no longer recolours logos.
+- After the update each logo is loaded once more.
+
 ## [1.0.1] - 2026-12-24
 
 Two faults of timing. Not checked on the TV before its tag: the PC tests and desktop runs passed.

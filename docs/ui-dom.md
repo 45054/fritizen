@@ -149,7 +149,7 @@ engine: "–"), of the open or the last reading, and `ui.ttxDraws` (section "Tel
 page is shown. The buffer row is the engine's figure in ms. The App row is the version
 (`createStore.VERSION`), followed by commit and build time (local, "19.12.2026 14:05") when
 the package carries a build stamp `FTV.BUILD` or `window.FTV_BUILD` = `{ commit, builtAt }`
-(the measurement packages built by `tools/tv-e3.sh` and `tools/tv-q1.sh`). The row "Senderlogos": logos shown of the
+(the measurement packages built by `tools/tv-e3.sh` and `tools/tv-q1.sh`). The row "Senderlogos": the source ("AVM" or "Picons"), logos shown of the
 channel list's channels, then what the loader says (`ui.logos.stats()`): loaded from the internet in
 this run, failed loads; "aus" with the setting off ([logos.md](logos.md#6-what-the-interface-shows)).
 
@@ -158,9 +158,9 @@ A tile (`.badge` with `.badge-sm` 92 × 52, `.badge-md` 122 × 70 or `.badge-xl`
 set by `ui.setTile(el, state, channel[, small])` wherever a channel is shown: the rows of the channel
 list and the guide, the infobar, the menu's head, the radio screen.
 - Without a logo: text = the short name, `--badge` = the channel's colour.
-- With a logo (the setting `logos` is on and `state.logos` has a picture for the channel's
-  first candidate URL): class `has-logo`, `--logo` = `url("blob:…")`, no text; `is-plate`
-  when the logo needs the light tile (rare: a dark logo that could not be lightened). A
+- With a logo (the setting `logos` is not 0 and `state.logos` has a picture for the channel's
+  first candidate URL at that source, `ui.logoUrls`): class `has-logo`, `--logo` = `url("blob:…")`, no text; `is-plate`
+  when the logo stands on the light tile (most of the box maker's, few of the picons). A
   `.badge-sm` tile takes the logo's small picture
   (74 × 38 px at most, its inside: drawn without scaling), the others the large one: the
   renderer says so with the fourth argument, `ui.setTile(el, state, channel, true)`;
@@ -437,7 +437,7 @@ no buttons (the reset is going on). Content: `FTV.selectors.resetView`: the ques
 | `is-ext` | `#ov-infobar` | the description of the running programme |
 | `is-noextra` | `#ov-help` | "Keine Abkürzungen auf dieser Seite." instead of the shortcut rows |
 | `has-logo` | `.badge` | the logo (`--logo`) instead of the short name, on the dark tile |
-| `is-plate` | `.badge.has-logo` | the light tile instead, for a dark logo that could not be lightened for the dark one (none of the 203 logos of the sample, [logos.md](logos.md)) |
+| `is-plate` | `.badge.has-logo` | the light tile instead: most logos of the box maker, few of the picons ([logos.md](logos.md)) |
 | `has-action` | `#ov-error`, `#ov-reset` | the row of buttons |
 | `has-detail` | `#ov-error` | the technical detail line |
 
@@ -462,7 +462,7 @@ The same numbers are tokens (`--row-list`, `--row-gc`, `--row-gp`, `--row-opt`, 
   surfaces), `--fg` #F5F5F7, `--fg-white`, `--fg-muted`, `--fg-soft`, `--fg-body` (the text
   colour at three strengths), `--ink` #0B0D12, `--info` #8AB4F8, `--warn` #F5B942,
   `--fav` #FFCC33, `--fav-on-focus` #C98A00, `--red` #E5484D, `--badge-default` #1B3050,
-  `--tile-dark` #14161C and `--tile-light` #F1F2F4 (the two grounds of a logo; `js/logos.js`
+  `--tile-dark` #14161C and `--tile-light` #FFFFFF (the two grounds of a logo; `js/logos.js`
   measures against their luminance).
 - Focus: `--focus-bg` (light), `--focus-fg` (dark text on it), `--focus-fg-soft`,
   `--focus-track`, `--focus-fill`, `--focus-fav`.

@@ -1203,25 +1203,29 @@
     var s = st(), out = { known: 0, have: 0, small: 0 };
     Object.keys(s.channels).forEach(function (id) {
       var c = s.channels[id];
-      if (!c.logo || !c.logo.length) return;
+      var urls = root.FTV.ui.logoUrls(s, c);
+      if (!urls) return;
       out.known++;
-      var e = s.logos[c.logo[0]];
+      var e = s.logos[urls[0]];
       if (e && e.u) out.have++;
       if (e && e.s) out.small++;
     });
     return out;
   }
-  // the setting "Senderlogos" by the keys a user has: Blue, down to the row, OK
-  async function logosSetting(on) {
-    if (!!st().set.logos === on) return true;
+  // the setting "Senderlogos" by the keys a user has: Blue, down to the row, then ► until it
+  // stands at `source` (0 = off, 1 = the box maker's logos, 2 = picons)
+  async function logosSetting(source) {
+    if (st().set.logos === source) return true;
     await plainPicture();
     press(KEY.blue);
     await sleep(500);
     var row = function () { var r = store.setRows()[st().setRow]; return r ? r.key : null; };
     for (var i = 0; i < 12 && st().overlay === 'settings' && row() !== 'logos'; i++) { press(KEY.down); await sleep(150); }
-    if (st().overlay === 'settings' && row() === 'logos') { press(KEY.ok); await sleep(500); }
+    if (st().overlay === 'settings' && row() === 'logos') {
+      for (var n = 0; n < 2 && st().set.logos !== source; n++) { press(KEY.right); await sleep(500); }
+    }
     await plainPicture();
-    return !!st().set.logos === on;
+    return st().set.logos === source;
   }
   // the loader has nothing left to do, for two seconds
   async function logosIdle(ms) {
@@ -1280,7 +1284,9 @@
     if (root.FTV_LOGO_PINNING !== false) { P.skipped = 'the loader did not start without its pictures in memory'; return; }
     await plainPicture();
     if (st().error) { P.skipped = 'a message is on the screen (' + st().error.code + ')'; return; }
-    if (!(await logosSetting(true))) { P.skipped = 'the setting "Senderlogos" could not be switched on'; return; }
+    // the source that is set, or the box maker's; the setting is put back at the end
+    var was = st().set.logos, source = was || 1;
+    if (!(await logosSetting(source))) { P.skipped = 'the setting "Senderlogos" could not be switched on'; return; }
     var tWait = perf.now();
     P.idle = await logosIdle(C.logoWaitMs || 240000);
     P.waitMs = Math.round(perf.now() - tWait);
@@ -1288,7 +1294,7 @@
     P.logos = Object.assign(logoCount(), { loader: lg.stats(), lastError: lg.lastError ? lg.lastError() : '' });
     if (!P.logos.have) { P.skipped = 'no logo is there (' + JSON.stringify(P.logos) + ')'; return; }
     // logoPasses: false = only "do the logos come": no scrolling
-    if (C.logoPasses === false) { await lg.pinning(true); return; }
+    if (C.logoPasses === false) { await logosSetting(was); await lg.pinning(true); return; }
     var steps = C.logoSteps || 150;
     var plan = [
       { name: 'off', on: false },
@@ -1301,7 +1307,7 @@
       for (var i = 0; i < plan.length; i++) {
         var p = plan[i], v = { name: p.name, at: now() };
         P.variants.push(v);
-        if (!(await logosSetting(p.on))) { v.skipped = 'the setting "Senderlogos" did not change'; continue; }
+        if (!(await logosSetting(p.on ? source : 0))) { v.skipped = 'the setting "Senderlogos" did not change'; continue; }
         if (p.pin) { var t0 = perf.now(); await lg.pinning(true); v.pinMs = Q.r1(perf.now() - t0); }
         if (p.small !== undefined) ui.logoSmall = p.small;
         if (p.on) await logosIdle(20000);
@@ -1316,7 +1322,7 @@
       closeSeries(P);
     }
     P.memoryEnd = await memory();
-    await logosSetting(true);
+    await logosSetting(was);
     await lg.pinning(true);
     await plainPicture();
   }

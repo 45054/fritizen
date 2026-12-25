@@ -93,7 +93,7 @@ test('settings and favourites are restored from storage', () => {
 
 test('settings as delivered: the known keys only, 1 s buffer and 2 s tune gap; the version is 1.0', () => {
   const t = setup({ channels: false });
-  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: true, arrowZap: true, buffer: 0, gap: 0, diag: false });
+  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, gap: 0, diag: false });
   assert.strictEqual(createStore.VERSION, 'Fritizen 1.0.1');
 });
 
@@ -1568,7 +1568,7 @@ test('settings: rows wrap, values cycle with left/right/OK', () => {
   assert.strictEqual(t.store.setRows()[t.s().setRow].key, 'diag');
   assert.strictEqual(t.s().set.diag, true);
   assert.deepStrictEqual(t.engine.sent.filter((m) => m.type === 'loadChannels' || m.type === 'init'), []);
-  assert.deepStrictEqual(t.storage.m['ftv.settings'], { box: '', separate: false, netOrder: false, radio: true, logos: true, arrowZap: false, buffer: 0, gap: 0, diag: true });
+  assert.deepStrictEqual(t.storage.m['ftv.settings'], { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: false, buffer: 0, gap: 0, diag: true });
 });
 
 test('settings: the last row opens the page "Über Fritizen"; OK or Back lead back to it', () => {
@@ -1589,7 +1589,8 @@ test('settings: the last row opens the page "Über Fritizen"; OK or Back lead ba
       assert.strictEqual(t.s().setRow, 10, 'back on the row it was opened from');
     }
   }
-  assert.strictEqual(t.storage.m['ftv.settings'], undefined, 'no setting was changed');
+  assert.strictEqual(t.storage.m['ftv.settings'].arrowZap, true);
+  assert.deepStrictEqual(t.storage.m['ftv.settings'], t.s().set, 'no setting was changed');
   assert.deepStrictEqual(t.engine.sent.filter((m) => m.type === 'loadChannels' || m.type === 'init'), []);
   // an error closes the page, as it closes the key help
   t.press('ok');

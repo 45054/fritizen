@@ -45,10 +45,16 @@ Both files are the Latin subsets served by Google Fonts, unchanged.
 
 Channel logos
 -------------
-The package contains no logo. With the setting "Senderlogos" on, Fritizen loads logos from
-tv.avm.de, the server of the FRITZ!Box's maker that the FRITZ!Box's own interface takes
-its channel logos from. No licence is stated for those files. The logos themselves are
-marks of the broadcasters.
+The package contains no logo. When the user chooses a source under "Senderlogos", Fritizen
+loads logos at run time from
+- tv.avm.de, the server of the FRITZ!Box's maker that the FRITZ!Box's own interface takes its
+  channel logos from. No licence is stated for those files; or
+- raw.githubusercontent.com, the picons collection (https://github.com/picons/picons), GNU
+  General Public License, version 3.
+The logos themselves are marks of the broadcasters.
+js/picons-table.js, a table of file names and channel names without any logo, is derived from
+the index files of the picons collection (Copyright its contributors), GNU General Public
+License, version 3: COPYING.
 
 Compiled into wasm/channel_core.wasm
 ------------------------------------

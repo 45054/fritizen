@@ -102,6 +102,8 @@ data and errors.
 - `dev/logos/count.js` counts which channel names have a logo at the box maker's server,
   and `dev/logos/sheet.html` shows every logo tile with what the loader measured, from a
   local copy of the files ([logos.md §7](logos.md#7-on-the-pc)).
+- `dev/logos/picons.js` makes `js/picons-table.js` from a clone of the picons collection, when
+  channels are new or renamed ([logos.md §3](logos.md#picons)).
 - `dev/engine-run.js` runs the real engine in desktop Chromium against a fake AVPlay
   (`dev/fake-tv.js`) and the relay service on a fake box; `dev/persist-check.js` checks
   the stored values across a reload and the reset, with the browser's own storage. It serves the

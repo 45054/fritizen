@@ -35,7 +35,7 @@ can go wrong is therefore narrow:
 | another app on the TV | the same, without an `Origin` header | the page's key |
 | a device in the home network | nothing of the service (loopback only); it can answer the search for the box, and it can send UDP to the TV | only private IPv4 addresses, the box in use keeps its place, RTP from the box's address only, tune addresses on the box only |
 | whatever answers at the box's address | lists, RTSP answers, the broadcast itself | limits on every size, no text taken as code, a module that is started again after a fault |
-| the logos' server (`tv.avm.de`, the box maker's) | PNG files | PNG files only, of a logo's size (1 MB, 4096 pixels a side, checked before a file is decoded), drawn into a canvas and stored as the app's own PNG |
+| the logos' server of the source that is chosen (`tv.avm.de`, the box maker's, or `raw.githubusercontent.com`, the picons collection; none as delivered) | PNG and SVG files | of a logo's size only (1 MB; a PNG 4096 pixels a side, checked before it is decoded); an SVG without scripts, pictures, links, filters and entities ([logos.md §4](logos.md#svg-files)); drawn as an image into a canvas and stored as the app's own PNG |
 | the broadcaster | broadcast tables (names, programme texts) | the channel module's parsers and limits |
 
 Not guarded against: someone with access to the TV itself (developer mode, the remote
@@ -81,7 +81,8 @@ either.
 
 - **A Content-Security-Policy** (`index.html`): scripts, styles and fonts from the package
   only, no script written into the page; requests to the relay service, to the box (HTTP, any
-  address: which one the box has is a setting) and to the logos' server (`https://tv.avm.de`);
+  address: which one the box has is a setting) and to the two logos' servers
+  (`https://tv.avm.de`, `https://raw.githubusercontent.com`);
   pictures from the package and those the page made itself (`blob:`). `'unsafe-eval'` is
   there because Chromium 85 compiles WebAssembly only with it; the page evaluates no text.
 - **No text as markup or code.** Names and programme texts from the box and the broadcast
@@ -179,12 +180,15 @@ Each of these is known and left as it is, for the reason given.
 - **The page may ask any HTTP address** (`access origin="*"` in `config.xml`,
   `connect-src http://*` in the policy). The box can have any
   private address; neither file can say "private addresses only". The page itself asks only
-  the box address, the relay service and the logos' server.
-- **The logos' server learns** the TV's public address and the names of the list's channels
+  the box address, the relay service and the logos' server that is chosen.
+- **`raw.githubusercontent.com` in the policy** serves files of anyone, so the policy alone does
+  not limit the page to the picons collection; the app's table does (fixed base, file names of
+  `a-z 0-9 _ -`). A script from there cannot run: scripts come from the package only.
+- **The logos' server learns** the TV's public address and which channels are in the list
   ([logos.md §9](logos.md#9-what-leaves-the-home-network)). Nothing else the app asks for
-  leaves the home network, and the setting "Senderlogos" turns this off. The files are
+  leaves the home network, and nothing does with "Senderlogos" at "Aus", as delivered. The files are
   whatever that server sends at the time, not pinned to a known state: they are checked only
-  for being PNG files of a logo's size, and are redrawn before they are kept or shown.
+  for being harmless pictures of a logo's size, and are redrawn before they are kept or shown.
 - **A TV clock far off** (before 2000, after 2100) gives wrong programme data, not a fault.
 - **One broken descriptor drops its whole table section**, and a channel that changed its
   place keeps its old entry until the next start. Both cost programme data only.

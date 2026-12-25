@@ -25,9 +25,9 @@
 //        catches a panel half-way
 // hold=1 keeps the infobar on the screen once it is shown (its timers become ten minutes), for
 //        a picture taken some time after the last key
-// logos=1 loads the channel logos (off on a PC page otherwise) and waits, at most 25 s, until
-//        every logo of the channel list is there before the keys run. A PC page cannot read
-//        the logos' server: mirror=/build/logos/mirror/ names a copy of its files
+// logos=1 (the box maker's) or 2 (picons) sets "Senderlogos", loads the logos (off on a PC page
+//        otherwise) and waits, at most 25 s, until every logo of the channel list is there
+//        before the keys run. A PC page cannot read the box maker's server: mirror=/build/logos/mirror/ names a copy of its files
 //        (node dev/logos/count.js --mock --save build/logos/mirror).
 //
 // When finished: document.title = 'drive:done', window.driveDone = true, and
@@ -92,7 +92,13 @@
       var tm = w.FTV.createStore.TIMINGS;
       tm.OSD = tm.OSD_BROWSE = tm.OSD_EXT = 600000;
     }
-    if (q.get('logos') === '1') {
+    var source = Number(q.get('logos'));
+    if (source === 1 || source === 2) {
+      // the setting by the keys a user has
+      app.store.press('blue'); app.store.keyUp('blue');
+      while (app.store.setRows()[app.store.getState().setRow].key !== 'logos') { app.store.press('down'); app.store.keyUp('down'); }
+      while (app.store.getState().set.logos !== source) { app.store.press('right'); app.store.keyUp('right'); }
+      app.store.press('back'); app.store.keyUp('back');
       app.logos.enable({ mirror: q.get('mirror') });
       t0 = Date.now();
       await sleep(300);
