@@ -10,12 +10,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:      # release.yml: the same checks and the package they were made with
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # called by another workflow, `github.workflow` is that one's name
+  group: ${{ github.workflow }}-ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -51,7 +53,8 @@ jobs:
       - run: make test
       - name: Build the package
         run: make wgt
-      # For trying a change. A release is the package that was checked on the TV, not this one.
+      # For trying a change. A release is a package that release.yml put into a draft and that was
+      # checked on the TV.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: build/fritizen.wgt

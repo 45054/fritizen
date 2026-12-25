@@ -86,8 +86,9 @@ node dev/q1/desktop.js --run memory2,memory2denied,lost,lostStart,lostOff,lostBo
 - On GitHub, `.github/workflows/ci.yml` runs the checks without the desktop runs for every pull
   request and every push to `main`, the service also under Node 12.16.3; `desktop.yml` runs the
   desktop runs weekly and by hand, in the runner's current Chrome. `codeql.yml` and `audit.yml`
-  look for known faults and vulnerable crates. The package CI attaches to a run is for trying a
-  change, never for a release (section 9).
+  look for known faults and vulnerable crates. The package CI attaches to a run ("Artifacts",
+  kept 14 days) is for trying a change, never for a release: that one comes from `release.yml`
+  (section 9).
 
 ## 4. The app on the PC
 
@@ -236,21 +237,30 @@ report's fields.
 
 ## 9. Releases
 
-A release is a git tag `v<version>` and the package that was checked on the TV.
+A release is a git tag `v<version>` and the package that was checked on the TV. GitHub builds
+the package (`.github/workflows/release.yml`) and puts it into a draft that only those who may
+write to the repository see.
 
 1. Set the version in `config.xml`, `package.json` and `APP_VERSION` (`js/state.js`; the
-   app shows it in the settings and on the technical page). Write the section of
-   [CHANGELOG.md](../CHANGELOG.md).
-2. Run the checks (section 3).
-3. Build the release package in a fresh worktree, **before** the check on the TV:
-   `git worktree add --detach <dir> <commit> && make -C <dir> wgt`. Keep that file as
-   `dist/fritizen-<version>.wgt` (`dist/` is git-ignored) and note its SHA-256.
-4. Install that very file (section 7) and check it on the TV, so that the package released
-   is the package checked: a package built again is not the same file (section 2).
-5. After the check: what it showed into [known-issues.md](known-issues.md), the state into
-   [PLAN.md](PLAN.md) and `README.md`, the package's SHA-256 into the change log;
-   `git tag -a v<version>`. Push on the maintainer's word; the package and the archive of
-   the recorded reports (section 8) are attached to the release.
+   app shows it in the settings and on the technical page). Give the section of
+   [CHANGELOG.md](../CHANGELOG.md) the version and a date. Merge that into `main`.
+2. Tag that commit as a release candidate and push the tag:
+   `git tag v<version>-rc.1 <commit> && git push origin v<version>-rc.1`. The workflow checks the
+   versions, the change log and that the commit is on `main` (`tools/release.js`), runs all checks
+   of `ci.yml`, builds the package and makes the draft "Fritizen <version>": the change log's
+   section, `fritizen-<version>.wgt` and its SHA-256.
+3. Download the package **from the draft**, install that very file (section 7) and check it on
+   the TV, so that the package released is the package checked: a package built again is not the
+   same file (section 2).
+4. A fault: mend it on `main` and push `-rc.2`. The draft gets the new package and its notes are
+   written anew; what was changed by hand in them is lost.
+5. In order: publish the draft. GitHub sets the tag `v<version>` on the commit the package was
+   built from. Attach the archive of the recorded reports (section 8), if there are any.
+6. Afterwards on `main`: what the check showed into [known-issues.md](known-issues.md), the state
+   into [PLAN.md](PLAN.md) and `README.md`, the package's SHA-256 into the change log.
+
+A published release is never changed by the workflow: a candidate of a version that has its tag
+is refused.
 
 ## 10. Tools
 
@@ -258,6 +268,7 @@ A release is a git tag `v<version>` and the package that was checked on the TV.
 |---|---|
 | `tools/tv.sh` | the install tool with a lock and a time limit (section 7) |
 | `tools/pack.sh` | builds the package (called by `make wgt`) |
+| `tools/release.js` | checks the versions and the change log for a release and writes its notes (called by `release.yml`) |
 | `tools/check-compat.sh` | the language-level check (`make check`; uses `tools/vendor/acorn/`) |
 | `tools/tasten-doc.js`, `tools/reach.js` | write `docs/tasten.md`; walk the store with the six base keys |
 | `tools/serve.sh`, `tools/screenshot.sh` | serve the repository to a desktop browser; a headless Chromium picture |
