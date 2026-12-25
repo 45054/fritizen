@@ -74,7 +74,8 @@ those of televido-fritz (`src/fritzbox/tvapp.rs`), written anew in JavaScript:
 3. **Exceptions**, 14 file names that do not follow the rule (`kabel_eins` → `kabel1`,
    `prosieben` → `pro7`, `hrfernsehen_hd` → `hr_hd`, `ndr_903` → `ndr903`, …), and five
    groups of regional HD channels that share one logo (`wdr_hd_…` → `wdr_hd`, `ndr_fs_…` →
-   `ndr_hd`, `rbb_…`, `mdr_…`, `br_fernsehen_…`).
+   `ndr_hd`, `rbb_…`, `mdr_…`, `br_fernsehen_…`). The regional windows without a file of their own
+   (`rtl_bayern_…`, `sat1_hh…`, `sat1_ns…`) get the channel's logo.
 
 So a TV channel has two candidates, a radio channel one, a name without a letter of the
 rule none. The candidates are made in the channel worker (`js/engine.worker.js`, every
@@ -296,9 +297,9 @@ at on the sheet:
   | Vodafone West | 86 / 85 / 86 | 87 / 86 / 84 |
   | PYUR | 105 / 105 / 105 | 72 / 72 / 71 |
   | NetCologne | 81 / 81 / 81 | 72 / 71 / 68 |
-  | M-net, Munich | 124 / 119 / 124 | not listed |
-  | wilhelm.tel | 162 / 152 / 152 | not listed |
-  | willy.tel | 166 / 157 / 155 | 111 / 111 / 85 |
+  | M-net, Munich | 124 / 123 / 124 | not listed |
+  | wilhelm.tel | 162 / 154 / 152 | not listed |
+  | willy.tel | 166 / 159 / 155 | 111 / 111 / 85 |
 
   Vodafone's first row has the names of channel scans published at GitHub; the others are the
   operators' lists (Vodafone West: a forum's), where a printed name was put into the broadcast form

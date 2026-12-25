@@ -56,7 +56,9 @@ test('logo names: HD logos lie in hd/, radio logos in radio/, the other list is 
 test('logo names: the file names that do not follow the rule', () => {
   const first = (name, kind) => logoNames.paths(name, kind)[0];
   const sd = { 'ProSieben': 'pro7.png', 'Kabel Eins': 'kabel1.png', 'RTLZWEI': 'rtl2.png', 'TELE 5': 'tele5.png', 'SAT.1 Gold': 'sat1gold.png',
-    'Pro7 MAXX': 'pro7maxx.png', 'SUPER RTL': 'superrtl.png', '1-2-3.tv': 'einszweidrei_tv.png', 'sonnenklar.TV': 'sonnenklar.png', 'ANIXE+': 'anixe_sd.png' };
+    'Pro7 MAXX': 'pro7maxx.png', 'SUPER RTL': 'superrtl.png', '1-2-3.tv': 'einszweidrei_tv.png', 'sonnenklar.TV': 'sonnenklar.png', 'ANIXE+': 'anixe_sd.png',
+    // regional windows: the channel's logo, unless the server has a file for the window
+    'RTL Bayern WÜ': 'rtl_television.png', 'SAT.1 HH/SH': 'sat1.png', 'SAT.1 NS/Bremen': 'sat1.png', 'SAT.1 NRW': 'sat1_nrw.png', 'RTL HH SH': 'rtl_hh_sh.png' };
   Object.keys(sd).forEach((n) => assert.strictEqual(first(n, 'sd'), sd[n], n));
   const hd = { 'hr-fernsehen HD': 'hd/hr_hd.png', 'SR Fernsehen HD': 'hd/sr_hd.png', 'ZDFinfo HD': 'hd/zdf_info_hd.png',
     // regional versions share one logo
