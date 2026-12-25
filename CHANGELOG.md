@@ -8,6 +8,10 @@ Unless its section says otherwise, a version is checked on one TV (Samsung The F
 FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
 
+## [Unreleased]
+
+- A new app icon: a blue tit whose wing is three signal arcs. Not yet seen on the TV.
+
 ## [1.1.0] - 2026-12-25
 
 Channel logos: a choice of the source, and none unasked.
