@@ -19,7 +19,7 @@ const reach = require('./reach.js');
 const DOC = path.join(__dirname, '..', 'docs', 'tasten.md');
 const WHERE = { remote: 'Fernbedienung', pad: 'Taste 123', other: 'andere Fernbedienung' };
 
-function cell(text) { return String(text).replace(/\|/g, '\\|'); }
+function cell(text) { return String(text).replace(/[\\|]/g, '\\$&'); }
 
 // Section "keys": one table per screen, base keys first, then the shortcuts of this remote.
 function keysSection() {

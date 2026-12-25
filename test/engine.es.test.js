@@ -42,7 +42,7 @@ test('the TV service probe parses as ES2019 and uses no API newer than Node 12',
 
 test('every engine script has the SPDX header and is loaded by index.html in order', () => {
   const html = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
-  const order = Array.from(html.matchAll(/<script src="([^"]+)"><\/script>/g)).map((m) => m[1]);
+  const order = Array.from(html.matchAll(/<script src="([^"]+)">/g)).map((m) => m[1]);
   for (const f of PAGE.concat(['js/core.js'])) {
     assert.ok(/^\/\/ SPDX-License-Identifier: GPL-3\.0-or-later/.test(fs.readFileSync(path.join(repo, f), 'utf8')), f);
     assert.ok(order.indexOf(f) >= 0, f + ' in index.html');

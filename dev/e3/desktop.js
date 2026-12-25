@@ -60,10 +60,10 @@ async function shooter(wsUrl, mode, dir) {
   const ws = new WebSocket(wsUrl);
   await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
   let id = 0;
-  const pending = {};
-  ws.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.id && pending[m.id]) { pending[m.id](m); delete pending[m.id]; } };
+  const pending = new Map();
+  ws.onmessage = (ev) => { const m = JSON.parse(ev.data); const answer = pending.get(m.id); if (typeof answer === 'function') { pending.delete(m.id); answer(m); } };
   const send = (method, params, sessionId) => new Promise((resolve) => {
-    const n = ++id; pending[n] = resolve;
+    const n = ++id; pending.set(n, resolve);
     ws.send(JSON.stringify(Object.assign({ id: n, method, params: params || {} }, sessionId ? { sessionId } : {})));
   });
   let sessionId = null;

@@ -24,13 +24,13 @@ function stat(pid, comm, o) {
 const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); }); });
 
 // the probe as the package has it: service/probe.js beside a main.js
-async function withProbe(t, fill) {
+async function withProbe(t, fill, main) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fritizen-probe-test-'));
   const root = path.join(dir, 'root'), port = await freePort();
   fs.mkdirSync(path.join(root, 'proc'), { recursive: true });
   fill(root);
   fs.copyFileSync(PROBE, path.join(dir, 'probe.js'));
-  fs.writeFileSync(path.join(dir, 'main.js'), 'module.exports = {};\n');
+  fs.writeFileSync(path.join(dir, 'main.js'), main || 'module.exports = {};\n');
   const child = childProcess.spawn(process.execPath, [path.join(dir, 'probe.js')], { stdio: 'ignore', env: Object.assign({}, process.env, { FTV_PROBE_PORT: String(port), FTV_PROBE_ROOT: root }) });
   t.after(() => { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); });
   return async (p) => {
@@ -87,4 +87,34 @@ test('GET /procs: as before without a flag; with full=1 swap, kinds of memory an
   assert.deepStrictEqual([full.read.status.asked, full.read.status.ok, full.read.cmdline.asked, full.read.cmdline.ok], [2, 1, 2, 1]);
   assert.match(full.read.status.error, /ENOENT/);
   assert.ok(typeof full.ms === 'number');
+});
+
+test('GET /threads: the threads of one process; a pid that is no number reads nothing', async (t) => {
+  const get = await withProbe(t, (root) => {
+    put(root, 'proc/10/task/10/stat', stat(10, 'main', { utime: 5, stime: 6, rss: 7 }));
+    put(root, 'proc/10/task/11/stat', stat(11, 'worker', { utime: 1, stime: 2, rss: 7 }));
+    put(root, 'secret/task/1/stat', stat(1, 'secret', {}));
+  });
+  const r = await get('/threads?pid=10');
+  assert.deepStrictEqual(r.list, [{ comm: 'main', utime: 5, stime: 6, rss: 7, tid: 10 }, { comm: 'worker', utime: 1, stime: 2, rss: 7, tid: 11 }]);
+  assert.deepStrictEqual([r.pid, r.error], ['10', null]);
+  for (const q of ['', '?pid=', '?pid=..%2Fsecret', '?pid=10%2F..%2F..%2Fsecret', '?pid=10&pid=11']) {
+    const bad = await get('/threads' + q);
+    assert.deepStrictEqual([bad.list, bad.error], [[], 'pid missing'], q);
+  }
+});
+
+test('GET /relaunch: the wait is 3 s unless given, and between 0 and 60 s', async (t) => {
+  const get = await withProbe(t, () => {});
+  for (const [q, after] of [['', 3000], ['after=x', 3000], ['after=8000', 8000], ['after=-5', 0], ['after=1e9', 60000], ['after=Infinity', 60000]]) {
+    assert.deepStrictEqual(await get('/relaunch?app=x&' + q), { ok: true, after }, q);
+  }
+});
+
+test('GET /probe: a main.js that fails is named by its message, without the stack', async (t) => {
+  const get = await withProbe(t, () => {}, "throw new Error('no such thing');\n");
+  const p = await get('/probe');
+  assert.strictEqual(p.mainError, 'no such thing');
+  assert.ok(p.life.some((x) => x.what === 'main.js failed: no such thing'));
+  assert.ok(!/main\.js:\d/.test(JSON.stringify(p)));
 });
