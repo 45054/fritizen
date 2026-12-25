@@ -21,7 +21,7 @@ const httpapi = require('./httpapi.js');
 const { findBoxes } = require('./find.js');
 const { PSI_MODES, LATM_MODES, TEXT_MODES } = require('./pipeline.js');
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const DEFAULT_PORT = 8791;
 const MIN_TUNE_GAP_MS = 1500;
 
@@ -445,7 +445,14 @@ class Service {
     waiters.length = 0;
   }
 
-  _tuneSent() { this.lastTuneAt = mono(); this.persist.tuned(); }
+  // Called right before a SETUP or PLAY is sent. The state file is written first, so that a
+  // crash from here on knows of the tune; the time counts from after that write, which can
+  // take long: the request leaves only now. The write that follows the answer stores it.
+  _tuneSent() {
+    this.persist.tuned();
+    this.lastTuneAt = mono();
+    this.persist.lastTuneAt = Date.now();
+  }
 
   _pump() {
     if (this.gapTimer) { clearTimeout(this.gapTimer); this.gapTimer = null; this.busy = false; }

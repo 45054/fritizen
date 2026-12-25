@@ -314,7 +314,7 @@ function pageHtml(dir, spec, serviceBase, base) {
   html = html.replace(policy, (m, p) => '<meta http-equiv="Content-Security-Policy" content="' +
     p.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'").replace('connect-src ', 'connect-src http://127.0.0.1:* ').replace('img-src ', 'img-src http://127.0.0.1:* ') + '">');
   const b = base.replace(/\/$/, '');
-  const cfg = Object.assign({ report: b, probe: b, appComm: 'chromium', timeScale: SCALE }, spec.cfg);
+  const cfg = Object.assign({ report: b, probe: b, appComm: env.browserComm(), timeScale: SCALE }, spec.cfg);
   const fakes = '<script src="/dev/fake-tv.js"></script>\n<script>FTV_FAKE.install(window, ' +
     JSON.stringify(Object.assign({ tizen: true, returnMs: 3000, avplay: { prepareBytes: 65536, radioPrepareDelayMs: 4000 } }, LATE > 0 ? { launchUrl: env.LAUNCH_PATH } : {})) + ');</script>\n' + robot(spec);
   const over = (spec.logos ? 'window.FTV_LOGOS=true;window.FTV_LOGO_MIRROR="/logo-server/";' : '') + 'window.FTV_ENGINE_CONFIG=' + JSON.stringify(Object.assign({}, spec.engine, { serviceBase, listBase: spec.find ? { [FIND_WRONG]: 'http://127.0.0.1:9/', '*': base } : base })) + ';window.FTV_Q1_BUILT=JSON.parse(JSON.stringify(window.FTV_Q1));Object.assign(window.FTV_Q1,' + JSON.stringify(cfg) + ');';

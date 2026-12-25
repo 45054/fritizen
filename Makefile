@@ -22,7 +22,7 @@ wgt-probe:
 	tools/wgt-probe.sh
 
 test:
-	node --test test/
+	node --test test/*.test.js
 
 # Rust unit tests of channel_core (native).
 test-core:
@@ -31,7 +31,7 @@ test-core:
 # Relay service (service/): unit tests against the fake box, then the ES2019 / Node 12 check.
 # Under Node 12.16.3 (docker): service/test/node12.sh
 test-service:
-	node --test service/test/
+	node --test service/test/*.test.js
 	node service/test/check-es.js
 
 # Everything: builds the wasm first so the core tests in test/ do not skip. The fixture and

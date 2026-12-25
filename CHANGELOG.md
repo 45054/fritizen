@@ -4,9 +4,21 @@ What changed in Fritizen from version to version, newest first. The format follo
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the version numbers
 [Semantic Versioning](https://semver.org/).
 
-Every version is checked on one TV (Samsung The Frame 2022, Tizen 6.5, on Wi-Fi) and one
+Unless its section says otherwise, a version is checked on one TV (Samsung The Frame 2022, Tizen 6.5, on Wi-Fi) and one
 FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
+
+## [1.0.1] - 2026-12-24
+
+Two faults of timing. Not checked on the TV before its tag: the PC tests and desktop runs passed.
+
+- The relay service counts the least time between two channel changes from the moment the
+  request leaves, no longer from before its state file is written: a slow write shortened it.
+- The first channel after a start is no longer given up, and tuned again only 10 s later, when
+  the greeting of the relay service arrives after its answer to the tune.
+
+Package: `fritizen-1.0.1.wgt`, SHA-256
+`fa5ce146433dd89aab575e2900a4e5a4cc7d607cc6f279239b155c7ec99f9cd2`.
 
 ## [1.0.0] - 2026-12-24
 

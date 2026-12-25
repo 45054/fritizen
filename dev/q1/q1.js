@@ -721,6 +721,9 @@
       if (String(x.comm).indexOf(name) === 0 && (!best || x.utime + x.stime > best.utime + best.stime)) best = x;
       if (p.ok && x.pid === p.json.pid) svcProc = x;
     });
+    // the same process as at the last reading while it is there (a desktop browser has several of
+    // that name, and the busiest one changes)
+    if (best && lastApp) best = list.filter(function (x) { return x.pid === lastApp.pid && String(x.comm).indexOf(name) === 0; })[0] || best;
     if (best) {
       out.app = { pid: best.pid, rssMB: Math.round(best.rss * 4096 / 1e5) / 10, ticks: best.utime + best.stime, cpuPct: null };
       if (lastApp && lastApp.pid === best.pid && out.at > lastApp.at) out.app.cpuPct = Math.round((out.app.ticks - lastApp.ticks) / hz / ((out.at - lastApp.at) / 1000) * 1000) / 10;

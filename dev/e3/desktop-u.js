@@ -32,7 +32,7 @@
 //                      (the service's keepaliveMs 3000 here), the long run and text pass/drop; the
 //                      service ends on /quit as on the TV (test/engine.env.js quit 'tv': it answers
 //                      on for 1.1 s with its old start time, then every connection is reset)
-//   round-c-svc-gone   as round-c, but 4 s into part k the service ends at once (no lingering)
+//   round-c-svc-gone   as round-c, but 3 s after the channel of part k plays the service ends at once (no lingering)
 //                      and stays away until the engine launches it again: part k waits for it and
 //                      goes on, the run is not ended as the box's
 //   zap                the 100 changes to their end
@@ -250,8 +250,8 @@ function fakeMemory(o) {
 
 function e3Config(spec, base) {
   const c = { report: base.replace(/\/$/, ''), timeScale: SCALE };
-  if (spec.kind === 'b') Object.assign(c, { latm: 'pass', probe: base.replace(/\/$/, ''), appId: 'Fritizen01.Fritizen', appComm: 'chromium', sampleMs: 1000 });
-  if (spec.kind === 'c' || spec.kind === 'zap') Object.assign(c, { probe: base.replace(/\/$/, ''), appId: 'Fritizen01.Fritizen', appComm: 'chromium' });
+  if (spec.kind === 'b') Object.assign(c, { latm: 'pass', probe: base.replace(/\/$/, ''), appId: 'Fritizen01.Fritizen', appComm: env.browserComm(), sampleMs: 1000 });
+  if (spec.kind === 'c' || spec.kind === 'zap') Object.assign(c, { probe: base.replace(/\/$/, ''), appId: 'Fritizen01.Fritizen', appComm: env.browserComm() });
   return c;
 }
 function fakeOpts(spec) {
@@ -374,7 +374,15 @@ async function runOne(name) {
             if (/^App wird beendet/.test(p.say)) exited = p;
             if (spec.svcGoneIn && !state.svcGoneAt && new RegExp('^Teil ' + spec.svcGoneIn + ' ').test(p.say) && /beginnt/.test(p.say)) {
               state.svcGoneAt = -1;
-              setTimeout(() => { state.svcGoneAt = Date.now(); world.killService().catch(() => {}); }, 4000);
+              // not before the part's own channel plays: how long its tune takes differs by machine
+              const before = world.svc.current ? world.svc.current.id : null;
+              const look = setInterval(() => {
+                const cur = world.svc.current;
+                if (!cur || cur.id === before || world.svc.phase !== 'playing') return;
+                clearInterval(look);
+                setTimeout(() => { state.svcGoneAt = Date.now(); world.killService().catch(() => {}); }, 3000);
+              }, 100);
+              look.unref();
             }
             if (!JSON_OUT) console.log('  [' + name + '] ' + String(Math.round((Date.now() - t0) / 100) / 10).padStart(6) + ' s  ' + String(p.say).slice(0, 220));
           } catch (e) { /* ignore */ }
@@ -432,14 +440,17 @@ async function runOne(name) {
 
 // ---- checks
 
+// minSetupGap: 2000 is the box's rule and holds to the millisecond. A longer one is the run's own
+// spacing, kept by the page and measured at the box: 10 ms for the way there.
 function boxChecks(run, check, minSetupGap) {
+  const least = minSetupGap > 2000 ? minSetupGap - 10 : minSetupGap;
   const m = run.boxLog.map((e) => e.method).filter((x) => x !== 'OPTIONS');
   check('box methods only SETUP, PLAY, TEARDOWN (no OPTIONS but keep-alives, no DESCRIBE)', m.every((x) => /^(SETUP|PLAY|TEARDOWN)$/.test(x)), Array.from(new Set(run.boxLog.map((e) => e.method))).join(','));
   const playOk = m.every((x, i) => x !== 'PLAY' || m[i - 1] === 'SETUP');
   check('every PLAY right after its SETUP (no re-tune by PLAY)', playOk, m.filter((x) => x === 'SETUP').length + ' SETUP, ' + m.filter((x) => x === 'PLAY').length + ' PLAY, ' + m.filter((x) => x === 'TEARDOWN').length + ' TEARDOWN');
   const setups = run.boxLog.filter((e) => e.method === 'SETUP').map((e) => e.t);
   const gaps = setups.slice(1).map((t, i) => t - setups[i]);
-  check('at least ' + minSetupGap + ' ms between two SETUPs at the box', gaps.every((g) => g >= minSetupGap), 'min ' + (gaps.length ? Math.min.apply(null, gaps) : '-') + ' ms over ' + gaps.length + ' gaps');
+  check('at least ' + minSetupGap + ' ms between two SETUPs at the box', gaps.every((g) => g >= least), 'min ' + (gaps.length ? Math.min.apply(null, gaps) : '-') + ' ms over ' + gaps.length + ' gaps');
   return gaps;
 }
 // what reached the box after it stopped answering

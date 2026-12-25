@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The checks of docs/development.md section 3 that need neither a TV, a box nor a browser.
+#
+# Two Node versions on purpose: the relay service runs on the TV under Node 12.16.3 (Tizen 6.5)
+# and is tested under exactly that one (job node12). NODE_VERSION is only the PC side: the test
+# runner (node --test does not exist in Node 12) and the tools. It says nothing about the TV.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: '24'
+  BINARYEN_VERSION: '134.0.0'
+
+jobs:
+  app:
+    name: App and channel_core
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Install the pinned Rust release, wasm-opt and wabt
+        run: |
+          (cd channel_core && rustup toolchain install)
+          npm install --prefix "$RUNNER_TEMP/binaryen" --ignore-scripts --no-audit --no-fund "binaryen@$BINARYEN_VERSION"
+          echo "$RUNNER_TEMP/binaryen/node_modules/.bin" >> "$GITHUB_PATH"
+          sudo apt-get update -q && sudo apt-get install -y -q wabt
+      - name: Build channel_core (fails on wasm features Chromium 85 lacks)
+        run: |
+          command -v wasm-opt wasm-validate
+          make core
+        env:
+          TOOLCHAIN_STRICT: '1'
+      - run: make test-core
+      - run: make test
+      - name: Build the package
+        run: make wgt
+      # For trying a change. A release is the package that was checked on the TV, not this one.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: build/fritizen.wgt
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+  service:
+    name: Relay service
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - run: make test-service
+
+  node12:
+    name: Relay service under Node 12.16.3 (the TV's)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: service/test/node12.sh
+
+  static:
+    name: Language level, key table, shell scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Page code against Chromium 76 / ES2017
+        run: make check
+      - name: docs/tasten.md matches the key table
+        run: node tools/tasten-doc.js --check
+      - name: ShellCheck
+        run: git ls-files -z '*.sh' tools/box-lock | xargs -0 shellcheck -S warning

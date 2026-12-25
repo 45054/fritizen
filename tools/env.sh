@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# shellcheck shell=bash
 # Sourced by the tools that talk to the TV or build packages that report to the dev PC.
 # Addresses of the local network are never built in: each setting comes from the
 # environment or, when it is empty there, from tools/local.env (git-ignored; copy

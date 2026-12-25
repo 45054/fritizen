@@ -59,7 +59,7 @@ PY
     if [ -n "$demo" ]; then
       cp "$src/demo.js" "$tmp/"
       rm -rf "$demo"; mkdir -p "$demo"
-      cp -r "$tmp/." "$demo/"
+      cp -R "$tmp/." "$demo/"
       echo "$demo (desktop demo of $label)"
       exit 0
     fi
@@ -77,7 +77,7 @@ PY
     trap 'rm -rf "$tmp"' EXIT
     mkdir -p "$tmp/js/ui"
     cp index.html config.xml icon.png "$tmp/"
-    cp -r css fonts "$tmp/"
+    cp -R css fonts "$tmp/"
     cp js/store.js js/state.js js/keys.js js/platform.js js/engine.mock.js js/main.js "$tmp/js/"
     cp js/ui/*.js "$tmp/js/ui/"
     python3 -I - "$tmp/index.html" "$tmp/config.xml" <<'PY'
