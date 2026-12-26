@@ -170,6 +170,12 @@ test('E3 engine: facts missed while the event stream was away come with the next
   assert.deepStrictEqual(e.since().filter((m) => m.type === 'tracks'), []);
 }));
 
+test('E3 engine: the fillings of svcTune.fill are the service\'s', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js', 'engine.js'), 'utf8');
+  const { FILL_MODES } = require('../service/lib/fill.js');
+  assert.deepStrictEqual(/FILL_MODES = (\[[^\]]*\])/.exec(src)[1].match(/[a-z]+\d?/g), FILL_MODES);
+});
+
 test('E3 engine: svcTune { psi, latm, text, fill } goes with every tune; unknown values are left out', { skip }, () => withEngine({}, async (e, world) => {
   await e.boot();
   const radio = e.channel('Test Radio'), hd = e.channel('Test HD');

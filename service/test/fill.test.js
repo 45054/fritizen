@@ -12,7 +12,7 @@ const fx = require('./lib/fixtures.js');
 const { setup, waitFor, methods } = require('./lib/env.js');
 const { Pipeline } = require('../lib/pipeline.js');
 const { StreamOut } = require('../lib/output.js');
-const { FILL_MODES, parseFill, fillAt } = require('../lib/fill.js');
+const { parseFill, fillAt } = require('../lib/fill.js');
 
 const TS = 188;
 const MIB = 1024 * 1024;
@@ -156,9 +156,4 @@ test('fill over HTTP: values, answer, status, stats, reuse; the default is off',
     rd.close();
     await env.stop('done');
   } finally { await env.close(); }
-});
-
-test('fill: the engine knows the same values', function () {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'js', 'engine.js'), 'utf8');
-  assert.deepEqual(/FILL_MODES = (\[[^\]]*\])/.exec(src)[1].match(/[a-z]+\d?/g), FILL_MODES);
 });
