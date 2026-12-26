@@ -13,6 +13,7 @@ const { RtspConn, parseSessionHeader } = require('./rtsp.js');
 const { bindUdpPair, rtcpAppText, parseSes1 } = require('./rtp.js');
 const { Pipeline } = require('./pipeline.js');
 const { StreamOut } = require('./output.js');
+const { parseFill } = require('./fill.js');
 const { errText, round1, mono } = require('./util.js');
 
 function tuneError(code, detail) { return { code: code, detail: String(detail).slice(0, 300) }; }
@@ -68,7 +69,7 @@ class BoxSession {
     const self = this;
     this.av = tune.mode === 'av'
       ? new StreamOut({ name: 'av', flushMs: o.flushMs, maxBytes: o.avRingBytes, startPolicy: 'mark', maxBacklog: o.maxBacklog, log: log,
-        onFirstByte: function () { self.mark('firstServed'); } })
+        fill: parseFill(tune.fill), onFirstByte: function () { self.mark('firstServed'); } })
       : null;
     this.tables = new StreamOut({ name: 'tables', flushMs: o.flushMs, maxBytes: o.tablesRingBytes, startPolicy: 'all', maxBacklog: o.maxBacklog, log: log });
     this.teletext = tune.mode === 'av'
@@ -92,6 +93,7 @@ class BoxSession {
       psi: tune.psi,
       latm: tune.latm,
       text: tune.text,
+      keepHead: /^es/.test(tune.fill),
       log: function (l) { self.log(l); },
       onPhase: function (p, why) {
         if (p === 'playing') self.mark('start');

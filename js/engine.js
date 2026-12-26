@@ -55,12 +55,14 @@
     // Options of POST /tune sent with every tune (docs/service-interface.md): psi 'box' | 'pat' |
     // 'patpmt', latm 'pass' | 'adts' | 'adts2', text 'pass' | 'drop' (teletext and subtitle PIDs
     // left out of the player's stream, which AVPlay does not draw; no gain on the TV, so the
-    // service's default 'pass'); null = the service's default (box, pass, pass). psi 'pat': the
+    // service's default 'pass'); null = the service's default (box, pass, pass, off). psi 'pat': the
     // player gets a PAT that names the tuned programme alone. AVPlay finds no programme behind
     // the 32nd of a PAT, and a multiplex of radio stations has 46 (docs/measurements.md §5.4).
     // latm 'adts': radio sound (AAC-LATM) plays through AVPlay only rewrapped ('pass' gives no
     // sound on the TV, 'adts' and 'adts2' play); channels without LATM are not touched.
-    svcTune: { psi: 'pat', latm: 'adts', text: null },
+    // fill 'off' | 'null1' … 'es4' (bytes without content ahead of the first picture) is for the
+    // test page dev/e3/fill.js: whether AVPlay then prepares sooner is not measured yet.
+    svcTune: { psi: 'pat', latm: 'adts', text: null, fill: null },
     // Retries after AVPlay failed to open or prepare (or never ran): the player is opened again
     // on the open session, asked for with POST /tune reuse 'only' (never a box request).
     retryPrepare: 1,
@@ -151,7 +153,8 @@
   var PTS_WRAP_MS = 8589934592 / 90;     // the time stamps of a stream start again after 2^33 ticks (26.5 h)
   var BUFFER_MIN_MS = 1000, BUFFER_MAX_MS = 10000;
   var PSI_MODES = ['box', 'pat', 'patpmt'], LATM_MODES = ['pass', 'adts', 'adts2'], TEXT_MODES = ['pass', 'drop'];
-  FTV.ENGINE_LIMITS = { minTuneGapMs: MIN_TUNE_GAP_MS, bufferMinMs: BUFFER_MIN_MS, bufferMaxMs: BUFFER_MAX_MS, psi: PSI_MODES, latm: LATM_MODES, text: TEXT_MODES };
+  var FILL_MODES = ['off', 'null1', 'null2', 'null4', 'es1', 'es2', 'es4'];
+  FTV.ENGINE_LIMITS = { minTuneGapMs: MIN_TUNE_GAP_MS, bufferMinMs: BUFFER_MIN_MS, bufferMaxMs: BUFFER_MAX_MS, psi: PSI_MODES, latm: LATM_MODES, text: TEXT_MODES, fill: FILL_MODES };
 
   var CODES = { TUNERS_BUSY: 1, BOX_UNREACHABLE: 1, NO_DATA: 1, SCRAMBLED: 1, UNSUPPORTED_FORMAT: 1, NETWORK_DOWN: 1 };
   function isCode(code) { return Object.prototype.hasOwnProperty.call(CODES, String(code)); }
@@ -822,7 +825,7 @@
     function svcTuneOpts() {
       var o = cfg.svcTune || {};
       var out = {};
-      [['psi', PSI_MODES], ['latm', LATM_MODES], ['text', TEXT_MODES]].forEach(function (p) {
+      [['psi', PSI_MODES], ['latm', LATM_MODES], ['text', TEXT_MODES], ['fill', FILL_MODES]].forEach(function (p) {
         var v = o[p[0]];
         if (v === undefined || v === null) return;
         if (p[1].indexOf(v) >= 0) { out[p[0]] = v; return; }
@@ -839,7 +842,7 @@
     function configure(patch) {
       var p = patch || {};
       if (p.bufferMs !== undefined) cfg.bufferMs = p.bufferMs;
-      if (p.svcTune !== undefined) cfg.svcTune = p.svcTune === null ? { psi: null, latm: null, text: null } : merge(cfg.svcTune, p.svcTune);
+      if (p.svcTune !== undefined) cfg.svcTune = p.svcTune === null ? { psi: null, latm: null, text: null, fill: null } : merge(cfg.svcTune, p.svcTune);
       if (p.minTuneGapMs !== undefined) cfg.minTuneGapMs = p.minTuneGapMs;
       if (p.retryPrepare !== undefined) cfg.retryPrepare = p.retryPrepare;
       var o = options();
@@ -992,7 +995,7 @@
         t.tuneId = j.tuneId;
         t.timing = j.timing || null;
         t.reused = !!j.reused;
-        t.svcAnswer = { psi: j.psi === undefined ? null : j.psi, latm: j.latm === undefined ? null : j.latm, text: j.text === undefined ? null : j.text, textDropped: j.textDropped === undefined ? null : j.textDropped, reused: !!j.reused };
+        t.svcAnswer = { psi: j.psi === undefined ? null : j.psi, latm: j.latm === undefined ? null : j.latm, text: j.text === undefined ? null : j.text, textDropped: j.textDropped === undefined ? null : j.textDropped, fill: j.fill === undefined ? null : j.fill, reused: !!j.reused };
         var known = E.svcTunes[j.tuneId];
         if (known && known.facts) t.facts = known.facts;
         forwardPhase(t, known && known.phase ? known.phase : (j.phase || 'waitPsi'));

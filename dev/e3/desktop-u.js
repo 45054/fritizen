@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Desktop dry runs of the unattended E3 packages, without TV and box: round B
 // (dev/e3/round-b.html + round-b.js), the tune-gap run (dev/e3/gap.html + gap.js), round C
-// (dev/e3/round-c.html + round-c.js) and the zap run (dev/e3/zap.html + zap.js), all on
+// (dev/e3/round-c.html + round-c.js), the zap run (dev/e3/zap.html + zap.js) and the
+// start-filling run (dev/e3/fill.html + fill.js), all on
 // dev/e3/common.js.
 //   - the relay service on a fake box (test/engine.env.js) with the recordings of fixtures/
 //     (Das Erste HD, ProSieben, QVC HD, Lilo.TV, Bayern 1; synthetic stand-ins with --synth or
@@ -40,15 +41,19 @@
 //                      request without an answer is a SETUP
 //   zap-stop-teardown  the box stops answering (and sending RTP) 1 s after PLAY #14: the first
 //                      request without an answer is the next change's TEARDOWN
+//   fill               the start-filling run with one round of four fillings: this AVPlay is ready
+//                      after 1.5 MiB or 4 s, so 2 MiB must show in the table and 1 MiB must not do
+//   fill-box           the box stops answering while the fourth tune plays: the abort rule of round B
 //   groups: b (round-b, round-b-box, round-b-resume), g (gap, gap-stop-setup, gap-stop-teardown, gap-hidden),
-//   c (round-c), z (zap, zap-stop-setup, zap-stop-teardown), all (all four), default all; groups
+//   c (round-c), z (zap, zap-stop-setup, zap-stop-teardown), f (fill, fill-box), all (all five), default all; groups
 //   and runs can be mixed (--run b,g or --run c,gap-hidden)
 // Checks per run: the report, what it holds, the box side from the fake box's own log (methods,
 // SETUP gaps, PLAY after SETUP, what came after the box stopped answering, sessions left).
 //
-// usage: node dev/e3/desktop-u.js [--run all|b|g|c|z|<runs>] [--scale 0.06] [--synth] [--json] [--shots]
+// usage: node dev/e3/desktop-u.js [--run all|b|g|c|z|f|<runs>] [--scale 0.06] [--synth] [--json] [--shots]
 //                                 [--package-b build/tv/e3/fritizen-e3-b.wgt] [--package-gap build/tv/e3/fritizen-e3-gap.wgt]
 //                                 [--package-c build/tv/e3/fritizen-e3-c.wgt] [--package-zap build/tv/e3/fritizen-e3-zap.wgt]
+//                                 [--package-fill build/tv/e3/fritizen-e3-fill.wgt]
 //   --package-*: run the built package instead of the sources (its files as they are; only the
 //   receiver URL and the probe address in its index.html are pointed at this process, the fakes
 //   are added). --late-ms (default 2000): the service is not running until the page asks for it
@@ -75,7 +80,7 @@ const SCALE = Number(opt('--scale', '0.06'));
 const TIMEOUT = Number(process.env.RUN_TIMEOUT_MS || 600000);
 const OUT = path.join(env.ROOT, 'build', 'e3-desktop');
 const SHOTS = args.includes('--shots');
-const PACKAGES = { b: opt('--package-b', null), gap: opt('--package-gap', null), c: opt('--package-c', null), zap: opt('--package-zap', null) };
+const PACKAGES = { b: opt('--package-b', null), gap: opt('--package-gap', null), c: opt('--package-c', null), zap: opt('--package-zap', null), fill: opt('--package-fill', null) };
 const LATE = Number(opt('--late-ms', '2000'));
 const unpacked = {};
 function unpack(kind) {
@@ -99,10 +104,12 @@ const RUNS = {
   'round-c-svc-gone': { kind: 'c', page: 'round-c', svc: { keepaliveMs: 3000 }, svcGoneIn: 'k' },
   zap: { kind: 'zap', page: 'zap', stuckAfterPrepares: [10, 28] },
   'zap-stop-setup': { kind: 'zap', page: 'zap', box: 'after-teardown' },
-  'zap-stop-teardown': { kind: 'zap', page: 'zap', box: 'while-playing' }
+  'zap-stop-teardown': { kind: 'zap', page: 'zap', box: 'while-playing' },
+  fill: { kind: 'fill', page: 'fill' },
+  'fill-box': { kind: 'fill', page: 'fill', box: 'fourth-playing' }
 };
-const GROUPS = { b: ['round-b', 'round-b-box', 'round-b-resume'], g: ['gap', 'gap-stop-setup', 'gap-stop-teardown', 'gap-hidden'], c: ['round-c', 'round-c-svc-gone'], z: ['zap', 'zap-stop-setup', 'zap-stop-teardown'] };
-GROUPS.all = GROUPS.b.concat(GROUPS.g, GROUPS.c, GROUPS.z);
+const GROUPS = { b: ['round-b', 'round-b-box', 'round-b-resume'], g: ['gap', 'gap-stop-setup', 'gap-stop-teardown', 'gap-hidden'], c: ['round-c', 'round-c-svc-gone'], z: ['zap', 'zap-stop-setup', 'zap-stop-teardown'], f: ['fill', 'fill-box'] };
+GROUPS.all = GROUPS.b.concat(GROUPS.g, GROUPS.c, GROUPS.z, GROUPS.f);
 
 function channels() {
   const fx = SYNTH ? null : env.fixturesDir();
@@ -252,12 +259,14 @@ function e3Config(spec, base) {
   const c = { report: base.replace(/\/$/, ''), timeScale: SCALE };
   if (spec.kind === 'b') Object.assign(c, { latm: 'pass', probe: base.replace(/\/$/, ''), appId: 'Fritizen01.Fritizen', appComm: env.browserComm(), sampleMs: 1000 });
   if (spec.kind === 'c' || spec.kind === 'zap') Object.assign(c, { probe: base.replace(/\/$/, ''), appId: 'Fritizen01.Fritizen', appComm: env.browserComm() });
+  if (spec.kind === 'fill') Object.assign(c, { rounds: 1, fills: ['off', 'null2', 'es2', 'null1'] });
   return c;
 }
 function fakeOpts(spec) {
   // gap: a TV prepare of 2.5 s (Das Erste HD took about that on the TV in E2), so series 2 cuts tunes
   // zap: radio prepared in 4 s (the TV took 3.8-4.5 s), TV at once
   if (spec.kind === 'zap') return { prepareBytes: 65536, radioPrepareDelayMs: 4000 };
+  if (spec.kind === 'fill') return { prepareBytes: 1536 * 1024, prepareMaxMs: 4000 };
   if (spec.kind === 'c') return { prepareBytes: 65536 };
   return spec.kind === 'b' ? { prepareBytes: 65536, radioPrepareDelayMs: 5000, failAfterAbortedPrepare: true } : { prepareBytes: 65536, prepareDelayMs: 2500 };
 }
@@ -331,6 +340,7 @@ function arm(world, spec, state) {
     const where = spec.kind === 'gap' ? ' (series 2, change 4)' : ' (change 14)';
     if (spec.box === 'after-teardown' && method === 'TEARDOWN' && n.TEARDOWN === 13) die('after TEARDOWN #13' + where);
     if (spec.box === 'while-playing' && method === 'PLAY' && n.PLAY === 14) setTimeout(() => die('1 s after PLAY #14' + where), 1000);
+    if (spec.box === 'fourth-playing' && method === 'PLAY' && n.PLAY === 4) setTimeout(() => die('1 s after PLAY #4'), 1000);
     if (spec.box === 'tv-playing' && method === 'PLAY' && n.PLAY === 6) setTimeout(() => die('2.5 s after PLAY #6 (part a, Das Erste HD, variant i, retryPrepare 0, third time)'), 2500);
   };
 }
@@ -745,6 +755,42 @@ function checksZap(run) {
   return checks;
 }
 
+function checksFill(run) {
+  const checks = [];
+  const check = (name, ok, info) => checks.push({ name, ok: !!ok, info: info === undefined ? '' : String(info) });
+  const r = run.report || {};
+  const tunes = r.parts && r.parts.r1 ? r.parts.r1.tunes || [] : [];
+  check('no page errors', (r.errors || []).length === 0, JSON.stringify(r.errors || []).slice(0, 500));
+  check('the service started late, as on the TV, and the page waited for it', run.late.ok, run.late.info);
+  if (run.name === 'fill') {
+    check('report arrived, the round done', r.ok && r.finished && r.finishReason === 'all parts' && tunes.length === 15, (r.finishReason || r.error || '') + ', ' + tunes.length + ' tunes, ' + Math.round((r.wallMs || 0) / 1000) + ' s');
+    const odd = tunes.filter((t) => t.result !== 'playing' || typeof t.prepareMs !== 'number' || typeof t.zapMs !== 'number' || typeof t.holds !== 'number' || t.svcFill !== t.fill ||
+      (t.fill === 'off' ? t.filled !== 0 : !(t.filled >= Number(t.fill.slice(-1)) * 1048576)));
+    check('every tune played, with prepareMs, zapMs, holds, and filled as asked', tunes.length && odd.length === 0, odd.map((t) => t.n + ' ' + t.channel.name + ' ' + t.fill + ': ' + t.result + ', filled ' + t.filled).join('; '));
+    check('radio only with null packets', !tunes.some((t) => t.channel.kind === 'radio' && /^es/.test(t.fill)) && tunes.some((t) => t.channel.kind === 'radio' && t.fill === 'null2'));
+    const s = r.summary || [];
+    const of = (c, f) => s.find((x) => x.channel === c && x.fill === f) || {};
+    const names = (r.channels || []).map((c) => c.name);
+    // this AVPlay waits for 1.5 MiB: the table has to show it
+    check('the table shows this AVPlay\'s threshold: 2 MiB take the wait away, 1 MiB does not', names.length === 4 && names.every((c) => {
+      const off = of(c, 'off'), n1 = of(c, 'null1'), n2 = of(c, 'null2');
+      return off.prepareMs && n2.prepareMs && n2.prepareMs.median < 700 && n2.againstOffMs < -500 && n1.prepareMs && n1.prepareMs.median > n2.prepareMs.median + 300 && (c === 'Bayern 1' || of(c, 'es2').prepareMs.median < 700);
+    }), names.map((c) => c + ' ' + ['off', 'null1', 'null2', 'es2'].map((f) => f + ' ' + (of(c, f).prepareMs ? of(c, f).prepareMs.median : '-')).join(', ')).join('; '));
+    const open = run.open.length, phase = run.svcStatus && run.svcStatus.state ? run.svcStatus.state.phase : null;
+    check('no box session left open, service idle', open === 0 && phase === 'idle', 'box sessions ' + open + ', service phase ' + phase);
+  } else {
+    const ad = afterDeath(run);
+    check('the box stopped answering (' + (run.state.diedWhy || 'not died') + '): the run ended by the abort rule', r.finished && r.finishReason === 'box' && r.box && r.box.reason, (r.finishReason || r.error || '') + ' ' + JSON.stringify(r.box || null).slice(0, 240));
+    check('requests at the box after the failure: no SETUP, no PLAY, at most the service\'s one TEARDOWN retry', ad.first && ad.first.method === 'TEARDOWN' && !ad.by.SETUP && !ad.by.PLAY && ad.later.length <= 1, JSON.stringify(ad.list));
+    // the fifth is the one whose TEARDOWN got no answer
+    check('the four tunes before the failure and the one it cut are in the report with the table', tunes.length === 5 && tunes.slice(0, 4).every((t) => t.result === 'playing' && typeof t.prepareMs === 'number') && tunes[4].endedBy === 'box' && tunes.every((t) => !t.engine) && (r.summary || []).length >= 4,
+      tunes.map((t) => t.n + ' ' + t.fill + ' ' + (t.endedBy || t.result)).join(', ') + '; ' + (r.summary || []).length + ' rows');
+  }
+  boxChecks(run, check, 4500);
+  check('OK on the last screen closes the app', !!run.exited, run.exited ? run.exited.say : 'no exit');
+  return checks;
+}
+
 async function main() {
   const names = [];
   for (const n of [].concat(...RUN.split(',').map((x) => GROUPS[x] || [x]))) {
@@ -755,7 +801,7 @@ async function main() {
   const out = [];
   for (const name of names) {
     const run = await runOne(name);
-    const checks = run.spec.kind === 'b' ? checksB(run) : run.spec.kind === 'c' ? checksC(run) : run.spec.kind === 'zap' ? checksZap(run) : checksGap(run);
+    const checks = run.spec.kind === 'b' ? checksB(run) : run.spec.kind === 'c' ? checksC(run) : run.spec.kind === 'zap' ? checksZap(run) : run.spec.kind === 'fill' ? checksFill(run) : checksGap(run);
     checks.push({ name: 'the service took the page\'s key and answers nothing without it', ok: !!run.keyed, info: '' });
     allOk = allOk && checks.every((c) => c.ok);
     out.push({ run: name, source: run.source, wallMs: run.wallMs, checks, file: path.join(OUT, name + '.json') });

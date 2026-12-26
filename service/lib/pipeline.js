@@ -25,6 +25,8 @@
 //                still sends them;
 //        'pass'  passed on (the default: leaving them out gained nothing on
 //                the TV).
+//   fill         bytes without content ahead of the first picture (fill.js; the
+//                stream output adds them, 'es*' needs the start packet from here).
 // The teletext stream gets the packets of the PMT's teletext PIDs as they come,
 // whatever `text` says, and only while somebody reads it (StreamOut 'live').
 // Their page headers are looked at all the time, for the subtitle pages the
@@ -83,7 +85,8 @@ class Pipeline {
   // opts: { mode: 'av' | 'tables', urlPids: number[], av: StreamOut | null,
   //   tables: StreamOut | null, teletext: StreamOut | null, subtitles: StreamOut | null, onPhase(phase), onFacts(facts), log(line),
   //   guardMs: drop everything that long, then until the next PAT (re-tune by PLAY),
-  //   psi: 'box' | 'pat' | 'patpmt', latm: 'adts' | 'adts2' | 'pass', text: 'pass' | 'drop' }
+  //   psi: 'box' | 'pat' | 'patpmt', latm: 'adts' | 'adts2' | 'pass', text: 'pass' | 'drop',
+  //   keepHead: hand the start packet of a keyframe's PES to the AV stream's marks }
   constructor(opts) {
     this.mode = opts.mode;
     this.urlPids = opts.urlPids || [];
@@ -103,6 +106,8 @@ class Pipeline {
     this.psiMode = PSI_MODES.indexOf(opts.psi) >= 0 ? opts.psi : 'box';
     this.latmMode = LATM_MODES.indexOf(opts.latm) >= 0 ? opts.latm : 'pass';
     this.textMode = TEXT_MODES.indexOf(opts.text) >= 0 ? opts.text : 'pass';
+    this.keepHead = !!opts.keepHead;
+    this.head = null;                      // the packet the video PES being scanned starts in
     this.textPids = [];                    // the PIDs left out by text 'drop' (current PMT)
     this.role = new Uint8Array(8192);
     this.ccLast = new Uint8Array(8192).fill(0xff);
@@ -767,6 +772,7 @@ class Pipeline {
       const es = p + 9 + b[p + 8];
       if (this.forceStart) { this._mark(offset, 'timeout'); this.forceStart = false; }
       sc.begin(offset, this._prefix());
+      if (this.keepHead) this.head = Buffer.from(b.subarray(o, end));
       if (b[p + 7] & 0x80) sc.pts = readTs(b, p + 9);
       if (es < end) sc.push(b, es, end);
       if (sc.done) this._scanDone();
@@ -792,7 +798,7 @@ class Pipeline {
     if (res.keyframe) {
       this.keyframes += 1;
       if (this.phase !== 'playing' && typeof this.scanner.pts === 'number') this.startPts.video = Math.round(this.scanner.pts / 90);
-      this._mark(res.offset, res.by, res.ctx, typeof this.scanner.pts === 'number' ? Math.round(this.scanner.pts / 90) : null);
+      this._mark(res.offset, res.by, res.ctx, typeof this.scanner.pts === 'number' ? Math.round(this.scanner.pts / 90) : null, this.head);
     }
   }
 
@@ -802,9 +808,9 @@ class Pipeline {
     return pat.concat(pmt);
   }
 
-  _mark(offset, by, prefix, pts) {
+  _mark(offset, by, prefix, pts, head) {
     if (!this.av) return;
-    this.av.mark(offset, prefix || this._prefix(), pts);
+    this.av.mark(offset, prefix || this._prefix(), pts, head);
     if (this.phase !== 'playing') {
       this.t.start = Date.now();
       this.startBy = by;

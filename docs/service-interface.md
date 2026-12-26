@@ -195,7 +195,8 @@ POST /find  {}
 ### POST /tune
 
 Body: `{ "url": "<rtsp url>", "mode": "av" | "tables", "force": true | false,
-"psi": "box" | "pat" | "patpmt", "latm": "pass" | "adts" | "adts2", "text": "pass" | "drop", "reuse": "only" }`.
+"psi": "box" | "pat" | "patpmt", "latm": "pass" | "adts" | "adts2", "text": "pass" | "drop",
+"fill": "off" | "null1" | "null2" | "null4" | "es1" | "es2" | "es4", "reuse": "only" }`.
 
 - `url` is required: the channel's URL as the box's M3U list gives it
   (`rtsp://192.168.178.1:554/?avm=1&freq=…&pids=…`). See
@@ -237,10 +238,18 @@ Body: `{ "url": "<rtsp url>", "mode": "av" | "tables", "force": true | false,
   instead of 0.35 ms per second of Das Erste HD). It brought no gain on the TV
   ([measurements.md §6.4](measurements.md#64-leaving-out-the-teletext-and-subtitle-pids-text-drop)),
   so the default is `"pass"` and the engine sends no `text` option.
+- `fill` is optional, default `"off"` (option `fill`): bytes without content that each reader of
+  `/av.ts` gets ahead of the first picture, 1, 2 or 4 MiB (`service/lib/fill.js`). `"null…"`: TS
+  null packets (PID 0x1FFF) between the reader's PAT/PMT copies and the start packet. `"es…"`: zero
+  bytes inside the video stream, between the first PES header and its first start code, where H.264
+  and MPEG-2 video allow them; a radio channel, or a start without a keyframe, gets none. The
+  stream after it is unchanged, continuity counters included, and decodes to the same pictures.
+  Nothing extra goes to the box. For the measurement whether AVPlay then prepares sooner
+  ([dev/e3/RUN.md](../dev/e3/RUN.md#start-filling)); the engine sends no `fill`.
 - `reuse` is optional. `"only"`: answer `reused` if exactly this tune (URL, mode, `psi`,
-  `latm`, `text`) is open, else `409 NOT_OPEN`; never a request to the box. For the engine's
-  retry after a player failure. A tune with other `psi`, `latm` or `text` than the open one is
-  a new tune.
+  `latm`, `text`, `fill`) is open, else `409 NOT_OPEN`; never a request to the box. For the engine's
+  retry after a player failure. A tune with other `psi`, `latm`, `text` or `fill` than the open
+  one is a new tune.
 
 The answer comes when the box has answered PLAY (or when the tune failed or was
 replaced). At that moment the phase is usually `waitPsi`. Open the stream now
@@ -248,9 +257,9 @@ replaced). At that moment the phase is usually `waitPsi`. Open the stream now
 
 | status | body | when |
 |---|---|---|
-| 200 | `{ ok: true, tuneId, mode, url, sessionId, streamId, phase, timing, psi, latm, text, textDropped }` | tuned |
-| 200 | `{ ok: true, tuneId, reused: true, mode, url, phase, psi, latm, text, textDropped }` | the same tune is open |
-| 400 | `BAD_REQUEST` | body not a JSON object, `url` not a string, bad `mode`, `psi`, `latm`, `text` or `reuse` |
+| 200 | `{ ok: true, tuneId, mode, url, sessionId, streamId, phase, timing, psi, latm, text, textDropped, fill }` | tuned |
+| 200 | `{ ok: true, tuneId, reused: true, mode, url, phase, psi, latm, text, textDropped, fill }` | the same tune is open |
+| 400 | `BAD_REQUEST` | body not a JSON object, `url` not a string, bad `mode`, `psi`, `latm`, `text`, `fill` or `reuse` |
 | 400 | `BAD_TARGET` | the URL is not a channel on the box address in use ([§7](#7-tune-rules)) |
 | 409 | `SUPERSEDED` (+ `tuneId`) | a newer `tune` or `stop`, or a change of the box address, came first ([§7](#7-tune-rules)) |
 | 409 | `NOT_OPEN` (+ `phase`) | `reuse: "only"` and this tune is not open |
@@ -263,7 +272,7 @@ or, behind `retuneByPlay`, `"PLAY on the open session"`), `teardownPrevMs` (TEAR
 previous channel), `gapWaitMs` (time held back by the tune gap), `udpBound`, `tcpConnected`,
 `setupSent`, `setupDone`, `playSent`, `playDone`. Later the same object (in `state` events
 and `/status`) also gets `firstRtp`, `firstPayload`, `pmt`, `firstServed` (first byte to a
-reader) and `start` (stream start point found). `psi`, `latm` and `text` are the tune's
+reader) and `start` (stream start point found). `psi`, `latm`, `text` and `fill` are the tune's
 options as used (the service's defaults filled in). `textDropped` lists the PIDs that
 `text: "drop"` leaves out: `[]` with `"pass"` and for tables tunes, `null` while the PMT has
 not come (usual in the first answer; `/status` `tune.textDropped` and the `stats` event's
@@ -273,10 +282,10 @@ A 502 is followed by an `error` event (`fatal: true`) and `state error`.
 
 ```
 POST /tune  {"url":"rtsp://192.168.178.1:554/?avm=1&freq=330&bw=8&msys=dvbc&mtype=256qam&sr=6900&specinv=0&pids=0,16,17,18,20,256,257,258,260"}
-200 {"ok":true,"tuneId":1,"mode":"av","url":"rtsp://192.168.178.1:554/?avm=1&freq=330&bw=8&msys=dvbc&mtype=256qam&sr=6900&specinv=0&pids=0,16,17,18,20,256,257,258,260","sessionId":"500","streamId":"1","phase":"waitPsi","timing":{"method":"TEARDOWN + SETUP + PLAY","udpBound":1.3,"tcpConnected":2,"setupSent":2.2,"setupDone":3.4,"playSent":3.6,"playDone":4.2},"psi":"box","latm":"pass","text":"pass","textDropped":[]}
+200 {"ok":true,"tuneId":1,"mode":"av","url":"rtsp://192.168.178.1:554/?avm=1&freq=330&bw=8&msys=dvbc&mtype=256qam&sr=6900&specinv=0&pids=0,16,17,18,20,256,257,258,260","sessionId":"500","streamId":"1","phase":"waitPsi","timing":{"method":"TEARDOWN + SETUP + PLAY","udpBound":1.3,"tcpConnected":2,"setupSent":2.2,"setupDone":3.4,"playSent":3.6,"playDone":4.2},"psi":"box","latm":"pass","text":"pass","textDropped":[],"fill":"off"}
 
 POST /tune  (same url again)
-200 {"ok":true,"tuneId":1,"reused":true,"mode":"av","url":"rtsp://…","phase":"playing","psi":"box","latm":"pass","text":"pass","textDropped":[]}
+200 {"ok":true,"tuneId":1,"reused":true,"mode":"av","url":"rtsp://…","phase":"playing","psi":"box","latm":"pass","text":"pass","textDropped":[],"fill":"off"}
 
 POST /tune  {"url":"rtsp://fritz.box:554/?freq=330"}
 400 {"ok":false,"error":{"code":"BAD_TARGET","detail":"host fritz.box is not an IPv4 literal"}}
@@ -410,7 +419,7 @@ GET /status
      "events":{"clients":1,"seq":7},"listen":[{"host":"127.0.0.1","port":8791,"ok":true,"error":null}],
      "config":{"minTuneGapMs":1500,"retuneByPlay":false,"keepaliveMs":25000,"rtspTimeoutMs":3000,"noDataMs":3000,"emptyMs":1500,
                "psiTimeoutMs":3000,"keyframeTimeoutMs":5000,"stallTeardownMs":10000,"readerWaitMs":10000,"readerGoneMs":4000,
-               "pageSilentMs":10000,"idleExitMs":900000,"rcvbuf":2097152,"psi":"box","latm":"pass","text":"pass","tablesIdleMs":15000},
+               "pageSilentMs":10000,"idleExitMs":900000,"rcvbuf":2097152,"psi":"box","latm":"pass","text":"pass","fill":"off","tablesIdleMs":15000},
      "internalErrors":0,"cpuMs":…,"memory":{"rss":…,"heapUsed":…,"external":…}}
 ```
 
@@ -424,9 +433,9 @@ GET /status
   at a change of the box address ([§8](#8-self-clean-up)): `host`, `session`, `streamId`,
   `ageMs`, `result`, the last 20.
 - `tune.session` is `null` while a tune is pending.
-- `tune.psi`, `tune.latm`, `tune.text` and `tune.textDropped` are as in the
-  [POST /tune](#post-tune) answer; `config.psi`, `config.latm` and `config.text` are the
-  service's defaults.
+- `tune.psi`, `tune.latm`, `tune.text`, `tune.textDropped` and `tune.fill` are as in the
+  [POST /tune](#post-tune) answer; `config.psi`, `config.latm`, `config.text` and `config.fill`
+  are the service's defaults.
 
 ### GET /log
 
@@ -486,7 +495,7 @@ is the `seq` of the last event before it, so the next event has `hello.seq + 1`.
 | `hello` | `service, version, startedAt, box, state, facts, radioText, signal, lastError` | first line; `box` is the box address in use when the stream opens; `state` as in the `state` event; `radioText`: the fields of the last `radiotext` event of this tune, or `null` |
 | `state` | `phase, tuneId, mode, url, reason, since`, and `timing` when `playing` | each phase change ([§3](#3-phases)) |
 | `facts` | the `facts` object of `/facts` | stream start; video format change; PMT change; a new page in `subtitlePages`, or the first text of one or of DVB subtitles |
-| `stats` | `tuneId, kbps, rtpLoss, ccErrors, ccAv, upS, cpuPct, datagrams{all, noAv}, packets{av, si, other}, timing{…}, latm, text, radio, tablesPaused, rtp{…}, ts{…}, readers{av, tables, teletext, subtitles}, bytesOut` | every 1 s while a session is open |
+| `stats` | `tuneId, kbps, rtpLoss, ccErrors, ccAv, upS, cpuPct, datagrams{all, noAv}, packets{av, si, other}, timing{…}, latm, text, filled, radio, tablesPaused, rtp{…}, ts{…}, readers{av, tables, teletext, subtitles}, bytesOut` | every 1 s while a session is open |
 | `radiotext` | `tuneId, text, title, artist, station` | radio channels: the text sent with the sound changed (below) |
 | `signal` | `tuneId, lock, level, quality, levelRaw, qualityRaw, frontend, at` | every 1 s while RTCP came within the last 3 s |
 | `error` | `code, detail, tuneId, fatal` | see [§5](#5-errors) |
@@ -517,6 +526,7 @@ noConfig, resyncs, bad, lostPes, pcrPackets, config{profile, rate, channels, sbr
 the teletext and subtitle PIDs left out of the AV stream (`[]` when the channel has none,
 `null` until the PMT is known) and their TS packets since the tune (also counted in
 `packets.other`).
+`filled`: the bytes without content the newest reader of `/av.ts` got (tune option `fill`).
 `radio` is `null` (the channel has video, or its audio announces no RDS the service can read) or
 the counters of the radio text since the tune: `{ codec, frames, withData, walked, unread, bytes,
 uecp, uecpBad, texts, changes, errors }`: audio frames seen, those with data, those walked through
@@ -570,7 +580,7 @@ and without it.
 
 | status | code | meaning |
 |---|---|---|
-| 400 | `BAD_REQUEST` | body not a JSON object, larger than 16 KiB or not complete within 10 s; `url` or `box` missing; bad `mode`, `psi`, `latm`, `text` or `reuse` |
+| 400 | `BAD_REQUEST` | body not a JSON object, larger than 16 KiB or not complete within 10 s; `url` or `box` missing; bad `mode`, `psi`, `latm`, `text`, `fill` or `reuse` |
 | 400 | `BAD_TARGET` | the tune URL is not a channel on the box address in use ([§7](#7-tune-rules)); nothing goes to the box |
 | 400 | `BAD_BOX` | `POST /box`: the address is not an IPv4 literal, or not in a private range ([POST /box](#post-box)); nothing changes |
 | 502 | `FIND_FAILED` | `POST /find`: no question could be sent ([POST /find](#post-find)) |
@@ -874,6 +884,7 @@ tune the current channel again. The tune gap holds across the restart.
 | `psi` | `'box'` | default of the tune option `psi` |
 | `latm` | `'pass'` | default of the tune option `latm` (the app's engine asks for `'adts'`) |
 | `text` | `'pass'` | default of the tune option `text` (`'drop'`: leave out teletext and subtitles, [POST /tune](#post-tune)) |
+| `fill` | `'off'` | default of the tune option `fill` ([POST /tune](#post-tune)) |
 | `tablesIdleMs` | 15000 | AV tunes: pause the tables stream that long after its last reader; 0: never |
 | `tickMs` | 5000 | `tick` interval |
 | `checkMs` | 500 | detection and clean-up check interval |

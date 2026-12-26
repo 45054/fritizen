@@ -220,7 +220,7 @@ report's fields.
 | package | built by | run sheet | measures |
 |---|---|---|---|
 | the app's driver | `tools/tv-q1.sh` | [dev/q1/RUN.md](../dev/q1/RUN.md) | the app itself against its targets ([measurements.md §2](measurements.md)): keys, lists, hide and return, channel changes, a long run with memory samples; on request certain channels by name, the logos, the programme data, the search for the box, and the memory runs (the long run on one channel, what the TV gets back when the app ends, the TV's memory by process and kind with and without the stream, what a copy of the programme data adds) |
-| engine test pages | `tools/tv-e3.sh` | [dev/e3/RUN.md](../dev/e3/RUN.md) | the engine in test pages: radio sound and buffer rated by a viewer, load, changes 2 s apart, 100 changes, lifecycle |
+| engine test pages | `tools/tv-e3.sh` | [dev/e3/RUN.md](../dev/e3/RUN.md) | the engine in test pages: radio sound and buffer rated by a viewer, load, changes 2 s apart, 100 changes, lifecycle, bytes without content ahead of the first picture |
 | key test | `tools/u9-tv.sh keytest` | `dev/u9/keytest/` | which keys of a remote reach an app |
 | interface probe | `tools/wgt-probe.sh` | `dev/tv-probe.js` | start-up and frame timing of the interface with the mock engine |
 | platform probes | `spike/build-probe.sh` | [spike/README.md](../spike/README.md) | what a TV model supports (web platform, AVPlay, WASM Player) |

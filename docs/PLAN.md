@@ -84,7 +84,10 @@ Ideas, in no order. None is promised.
   HbbTV carousels in the list entries are the larger share of the load: 550 kbit/s on Das
   Erste HD, 650 kbit/s on a radio station of 145 kbit/s. Leaving out the text PIDs in the
   service brought nothing ([measurements.md §6.4](measurements.md#64-leaving-out-the-teletext-and-subtitle-pids-text-drop)).
-- **A faster channel change** (issue 2) needs another route. The WASM Player would be faster
+- **A faster channel change** (issue 2) needs another route. Open: whether AVPlay prepares sooner
+  when the service puts bytes without content ahead of the first picture; built as the tune option
+  `fill`, off, to be measured on the TV ([dev/e3/RUN.md](../dev/e3/RUN.md#start-filling)).
+  The WASM Player would be faster
   for the 27 progressive H.264 channels only
   ([samsung-tizen.md §4](samsung-tizen.md#4-wasm-player-tizentvwasmelementarymediastreamsource)).
 - **A faster start:** taking the kept programme data in after the channel list is built

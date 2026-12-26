@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# usage: tools/tv-e3.sh [round-a] [round-b] [gap] [round-c] [zap] [app]      (default: all six)
+# usage: tools/tv-e3.sh [round-a] [round-b] [gap] [round-c] [zap] [fill] [app]      (default: all seven)
 #   environment: E3_OUT (default: build/tv/e3 of this checkout), E3_REPORT (receiver base URL;
 #                else REPORT_BASE from the environment or tools/local.env, see tools/env.sh),
 #                E3_LATM (round B's svcTune.latm for Bayern 1: pass, adts or adts2; default pass)
@@ -18,11 +18,13 @@
 #            (dev/e3/round-c.js); service entry: the service probe, as round B
 #   zap      fritizen-e3-zap.wgt  100 channel changes across multiplexes, 4.5 s apart, unattended,
 #            with the stop rule (dev/e3/zap.js); service entry: the service probe
+#   fill     fritizen-e3-fill.wgt whether AVPlay prepares sooner with bytes without content ahead of
+#            the first picture, 87 tunes, unattended (dev/e3/fill.js)
 #   app      fritizen-app.wgt     the app as the user gets it (`make wgt`) with the build stamp in
 #            the technical page's App row (window.FTV_BUILD)
 # All: the normal package (`make wgt`, same application id Fritizen01.Fritizen and name
 # "Fritizen", relay service included); the test packages replace index.html by their page
-# (dev/e3/round-a.html, round-b.html, gap.html, round-c.html, zap.html) and add its scripts and
+# (dev/e3/round-a.html, round-b.html, gap.html, round-c.html, zap.html, fill.html) and add its scripts and
 # style sheet. Installing
 # one replaces the other.
 set -eu
@@ -37,7 +39,7 @@ report=${E3_REPORT:-$REPORT_BASE}
 latm=${E3_LATM:-pass}
 case $latm in pass|adts|adts2) ;; *) echo "tv-e3.sh: E3_LATM must be pass, adts or adts2" >&2; exit 2 ;; esac
 targets=("$@")
-[ ${#targets[@]} -gt 0 ] || targets=(round-a round-b gap round-c zap app)
+[ ${#targets[@]} -gt 0 ] || targets=(round-a round-b gap round-c zap fill app)
 
 commit=$(git rev-parse --short HEAD)
 git diff --quiet HEAD -- js css index.html config.xml service dev/e3 2>/dev/null || commit="$commit+changes"
@@ -60,10 +62,10 @@ build() {
       cp dev/e3/common.js dev/e3/round-b.js dev/e3/unattended.css "$tmp/dev/e3/"
       cp dev/e3/round-b.html "$tmp/index.html"
       cp dev/e3/service-probe.js "$tmp/service/probe.js" ;;
-    gap)
+    gap|fill)
       mkdir -p "$tmp/dev/e3"
-      cp dev/e3/common.js dev/e3/gap.js dev/e3/unattended.css "$tmp/dev/e3/"
-      cp dev/e3/gap.html "$tmp/index.html" ;;
+      cp dev/e3/common.js "dev/e3/$kind.js" dev/e3/unattended.css "$tmp/dev/e3/"
+      cp "dev/e3/$kind.html" "$tmp/index.html" ;;
     round-c|zap)
       local page=$kind
       mkdir -p "$tmp/dev/e3"
@@ -117,8 +119,9 @@ for t in "${targets[@]}"; do
     gap) build gap "$out/fritizen-e3-gap.wgt" ;;
     round-c) build round-c "$out/fritizen-e3-c.wgt" ;;
     zap) build zap "$out/fritizen-e3-zap.wgt" ;;
+    fill) build fill "$out/fritizen-e3-fill.wgt" ;;
     app) build app "$out/fritizen-app.wgt" ;;
-    *) echo "tv-e3.sh: unknown target $t (round-a, round-b, gap, round-c, zap, app)" >&2; exit 2 ;;
+    *) echo "tv-e3.sh: unknown target $t (round-a, round-b, gap, round-c, zap, fill, app)" >&2; exit 2 ;;
   esac
 done
 cp tools/recv-run.py "$out/recv.py"
@@ -130,6 +133,7 @@ sha_b=$(sha "$out/fritizen-e3-b.wgt")
 sha_gap=$(sha "$out/fritizen-e3-gap.wgt")
 sha_c=$(sha "$out/fritizen-e3-c.wgt")
 sha_zap=$(sha "$out/fritizen-e3-zap.wgt")
+sha_fill=$(sha "$out/fritizen-e3-fill.wgt")
 sha_app=$(sha "$out/fritizen-app.wgt")
 {
   echo "commit $commit"
@@ -141,6 +145,7 @@ sha_app=$(sha "$out/fritizen-app.wgt")
   echo "fritizen-e3-gap.wgt $sha_gap"
   echo "fritizen-e3-c.wgt $sha_c"
   echo "fritizen-e3-zap.wgt $sha_zap"
+  echo "fritizen-e3-fill.wgt $sha_fill"
   echo "fritizen-app.wgt $sha_app"
 } > "$out/BUILD.txt"
 python3 -I - dev/e3/RUN.md "$out/RUN.md" "$out" "$here" "$commit" "$built" "$sha_a" "$sha_app" "$report" "$sha_b" "$sha_gap" "$latm" "$sha_c" "$sha_zap" <<'PY'

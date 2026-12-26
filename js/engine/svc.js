@@ -10,7 +10,7 @@
 //       early: { at, launch: Promise<launch result> } of FTV.launchService at page load (the
 //              first start() takes it instead of launching again)
 //   svc.start()                  -> Promise<{ ok, afterMs, launched, startedAt, error }>
-//   svc.tune(url, opts)          opts (optional): { mode, psi, latm, text, reuse } of POST /tune
+//   svc.tune(url, opts)          opts (optional): { mode, psi, latm, text, fill, reuse } of POST /tune
 //   svc.setBox(host)             POST /box; svc.box() is the address the service last named
 //                                (null: not known), svc.forgetBox() makes the next tune name it again
 //   svc.find()                   POST /find: the FRITZ! devices with DVB-C that answer a search
@@ -449,10 +449,10 @@
     return {
       start: start,
       ping: ping,
-      // opts: { mode, psi, latm, text, reuse } (POST /tune); unset and null fields are left out (service defaults)
+      // opts: { mode, psi, latm, text, fill, reuse } (POST /tune); unset and null fields are left out (service defaults)
       tune: function (url, opts) {
         var body = { url: url };
-        if (opts) ['mode', 'psi', 'latm', 'text', 'reuse'].forEach(function (k) { if (opts[k] !== undefined && opts[k] !== null) body[k] = opts[k]; });
+        if (opts) ['mode', 'psi', 'latm', 'text', 'fill', 'reuse'].forEach(function (k) { if (opts[k] !== undefined && opts[k] !== null) body[k] = opts[k]; });
         return req('POST', '/tune', body, cfg.tuneTimeoutMs || 15000);
       },
       // The box address the service talks to (POST /box): an IPv4 address of a home network. A
