@@ -24,7 +24,7 @@
 //     bit_rate "0", as the TV listed Bayern 1 in E2 round 1) and for ADTS (0x0F; not measured:
 //     inferred from GStreamer's caps name, which matches the TV's 'audio/mpeg' for MP2 and
 //     'audio/x-ac3' for AC-3). opts.latmFourCC / adtsFourCC change them.
-// opts: { prepareBytes (64 KiB), runDelayMs (300), dropAudio: [pmt audio ordinals AVPlay does
+// opts: { prepareBytes (64 KiB), prepareMaxMs (ready that long after prepareAsync with fewer bytes too), runDelayMs (300), dropAudio: [pmt audio ordinals AVPlay does
 //   not list], noAc3 (AVPlay lists no AC-3), failOpen, failPrepare (every prepare fails),
 //   failPrepareOnce (the next prepare fails, then the switch is off again), prepareDelayMs (READY
 //   no earlier than that long after prepareAsync; the PAT, the PMT and prepareBytes are still
@@ -204,8 +204,12 @@
             var v = r.value;
             p.bytes += v.length;
             p.lastDataAt = now();
-            if (!p.psi.streams) p.psi.feed(v);
-            else p.afterPsi += v.length;
+            // in pieces: what follows the PMT in a large chunk counts too
+            for (var at = 0; at < v.length; at += 18800) {
+              var piece = v.subarray(at, at + 18800);
+              if (!p.psi.streams) p.psi.feed(piece);
+              else p.afterPsi += piece.length;
+            }
             tickPrepare(p);
             return pump();
           });
@@ -227,7 +231,7 @@
 
     function tickPrepare(p) {
       if (!p.preparing || p !== P) return;
-      if (p.psi.streams && p.afterPsi >= prepareBytes()) {
+      if (p.psi.streams && (p.afterPsi >= prepareBytes() || (o.prepareMaxMs && now() - p.prepStartedAt >= o.prepareMaxMs))) {
         var delay = o.prepareDelayMs || 0;
         if (o.radioPrepareDelayMs && !p.psi.streams.some(function (s) { return s.type === 0x1b || s.type === 0x01 || s.type === 0x02 || s.type === 0x24; })) delay = o.radioPrepareDelayMs;
         var wait = delay ? delay - (now() - p.prepStartedAt) : 0;

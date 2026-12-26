@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Prints the result of an unattended E3 run as tables: round B (dev/e3/round-b.js, kind
 // fritizen-e3-b), the tune-gap run (dev/e3/gap.js, kind fritizen-e3-gap), round C
-// (dev/e3/round-c.js, kind fritizen-e3-c) or the zap run (dev/e3/zap.js, kind fritizen-e3-zap).
+// (dev/e3/round-c.js, kind fritizen-e3-c), the zap run (dev/e3/zap.js, kind fritizen-e3-zap) or
+// the start-filling run (dev/e3/fill.js, kind fritizen-e3-fill).
 // What the fields mean: dev/e3/RUN.md.
-//   node dev/e3/summary-u.js <report.json> [--part a|b|c|d|s1|s2|h|s|k|z]
+//   node dev/e3/summary-u.js <report.json> [--part a|b|c|d|s1|s2|h|s|k|z|r1|r2|r3]
 // --part prints that part's record in full (JSON). Also require()d by dev/e3/desktop-u.js.
 'use strict';
 const fs = require('node:fs');
@@ -197,10 +198,28 @@ function zap(r) {
   return out;
 }
 
+function fill(r) {
+  const out = [head(r)];
+  const d = (x) => (x ? x.median + ' (' + x.min + '-' + x.max + ')' : '-');
+  out.push('channels: ' + (r.channels || []).map((c) => c.name + ' (' + c.mux + ')').join(', ') + '; engine defaults ' + JSON.stringify(r.defaults || null));
+  out.push('  ' + pad('channel', 14) + pad('filling', 9) + pad('playing', 9) + pad('prepareMs', 19) + pad('against off', 13) + pad('zapMs', 19) + pad('holds/ms', 11) + 'retried, errors');
+  let last = null;
+  for (const x of r.summary || []) {
+    out.push('  ' + pad(x.channel === last ? '' : x.channel, 14) + pad(x.fill, 9) + pad(x.playing + '/' + x.tunes, 9) + pad(d(x.prepareMs), 19) +
+      pad(x.againstOffMs === null ? '-' : (x.againstOffMs > 0 ? '+' : '') + x.againstOffMs, 13) + pad(d(x.zapMs), 19) + pad(x.holds + '/' + x.holdMs, 11) + x.retried + ' ' + JSON.stringify(x.errors));
+    last = x.channel;
+  }
+  // what the service filled in must be what was asked for
+  const odd = [].concat(...Object.keys(r.parts || {}).map((k) => r.parts[k].tunes || [])).filter((t) => t.result === 'playing' && !t.endedBy && (t.svcFill !== t.fill || (t.fill === 'off' ? t.filled !== 0 : !(t.filled >= Number(t.fill.slice(-1)) * 1048576))));
+  if (odd.length) out.push('NOT FILLED AS ASKED: ' + odd.map((t) => t.n + ' ' + t.channel.name + ' ' + t.fill + ': ' + t.svcFill + ', ' + t.filled + ' bytes').join('; ').slice(0, 600));
+  if (r.box) out.push('box stopped answering: ' + JSON.stringify(r.box).slice(0, 500));
+  return out;
+}
+
 function lines(r) {
   // the reports recorded before the app was renamed have the kinds fritztv-e3-…
   const kind = String(r.kind).replace(/^fritztv-/, 'fritizen-');
-  const out = kind === 'fritizen-e3-gap' ? gap(r) : kind === 'fritizen-e3-c' ? roundC(r) : kind === 'fritizen-e3-zap' ? zap(r) : roundB(r);
+  const out = kind === 'fritizen-e3-gap' ? gap(r) : kind === 'fritizen-e3-c' ? roundC(r) : kind === 'fritizen-e3-zap' ? zap(r) : kind === 'fritizen-e3-fill' ? fill(r) : roundB(r);
   // the page waited for the service (not the box): FTV_E3U run.serviceTrouble
   if (r.serviceWaits && r.serviceWaits.length) out.push('waited for the service: ' + JSON.stringify(r.serviceWaits).slice(0, 800));
   if (r.rtsp && r.rtsp.lostWithService && r.rtsp.lostWithService.length) out.push('RTSP requests whose answer went with an ended service (not counted against the box): ' + JSON.stringify(r.rtsp.lostWithService));
@@ -214,7 +233,7 @@ module.exports = { lines };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
-  if (!args[0]) { process.stderr.write('usage: node dev/e3/summary-u.js <report.json> [--part a|b|c|d|s1|s2|h|s|k|z]\n'); process.exitCode = 2; return; }
+  if (!args[0]) { process.stderr.write('usage: node dev/e3/summary-u.js <report.json> [--part a|b|c|d|s1|s2|h|s|k|z|r1|r2|r3]\n'); process.exitCode = 2; return; }
   const r = JSON.parse(fs.readFileSync(args[0], 'utf8'));
   const pi = args.indexOf('--part');
   if (pi >= 0) { process.stdout.write(JSON.stringify((r.parts || {})[args[pi + 1]] || null, null, 2) + '\n'); return; }

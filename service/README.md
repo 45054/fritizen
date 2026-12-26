@@ -19,6 +19,7 @@ the PC (`cli.js`) and in the tests.
 | `lib/session.js` | yes | one box session: SETUP/PLAY/keep-alive/TEARDOWN, RTP/RTCP receive path |
 | `lib/pipeline.js` | yes | per-tune TS path: PID roles, CC and scrambling checks, PSI, keyframe start |
 | `lib/output.js` | yes | output stream with ring, start marks and readers |
+| `lib/fill.js` | yes | the tune option `fill`: bytes without content ahead of the first picture (for a measurement; off) |
 | `lib/ts.js`, `lib/video.js` | yes | PSI sections and descriptors; H.264 SPS/SEI and MPEG-2 headers |
 | `lib/psi.js`, `lib/latm.js` | yes | the tables and packets the service writes itself (own PAT and PMT, PES of rewrapped audio); AAC-LATM rewrapped as ADTS |
 | `lib/radiotext.js`, `lib/aacdata.js` | yes | radio text, title and artist from the RDS data in radio audio; the walk through an AAC frame to its data element |

@@ -219,8 +219,9 @@ function handle(svc, req, res, listener) {
           if (body.psi !== undefined && typeof body.psi !== 'string') { sendError(res, 400, 'BAD_REQUEST', 'psi must be a string'); return; }
           if (body.latm !== undefined && typeof body.latm !== 'string') { sendError(res, 400, 'BAD_REQUEST', 'latm must be a string'); return; }
           if (body.text !== undefined && typeof body.text !== 'string') { sendError(res, 400, 'BAD_REQUEST', 'text must be a string'); return; }
+          if (body.fill !== undefined && typeof body.fill !== 'string') { sendError(res, 400, 'BAD_REQUEST', 'fill must be a string'); return; }
           if (body.reuse !== undefined && body.reuse !== 'only') { sendError(res, 400, 'BAD_REQUEST', 'reuse must be "only"'); return; }
-          svc.tune({ url: body.url, mode: body.mode, force: body.force === true, psi: body.psi, latm: body.latm, text: body.text, reuse: body.reuse },
+          svc.tune({ url: body.url, mode: body.mode, force: body.force === true, psi: body.psi, latm: body.latm, text: body.text, fill: body.fill, reuse: body.reuse },
             function (r) { sendResult(res, r); });
         });
         return;

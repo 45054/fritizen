@@ -5,8 +5,8 @@
 Built by `tools/tv-e3.sh` from commit `@COMMIT@` at `@BUILT@` (UTC) into `@OUT@`. The build fills in
 the words between `@`: read the copy in the output folder.
 
-Five packages drive the playback engine and the relay service alone, without the app's
-interface: round A, where a viewer rates sound and picture, and four unattended ones. They are for
+Six packages drive the playback engine and the relay service alone, without the app's
+interface: round A, where a viewer rates sound and picture, and five unattended ones. They are for
 checking another TV, another box or a changed engine. Figures from the test TV are in
 [measurements.md](../../docs/measurements.md).
 
@@ -24,6 +24,7 @@ answering, or internet or phone in the house fail, stop the run at once: OK or B
 | tune gap | `gap` | `fritizen-e3-gap.wgt` | 900 | `summary-u.js` | 2 min | 20, half of them 2 s apart | fast channel changes |
 | round C | `round-c` | `fritizen-e3-c.wgt` | 4200 | `summary-u.js` | 50 min | 6 | the app disappears once for about 10 s, then Das Erste HD for long stretches and ProSieben |
 | 100 changes | `zap` | `fritizen-e3-zap.wgt` | 1800 | `summary-u.js` | 9 min | 100, one about every 5 s | changes across the channel list, radio included |
+| start filling | `fill` | `fritizen-e3-fill.wgt` | 2400 | `summary-u.js` | 16 min | 87, one about every 11 s | Lilo.TV, ProSieben, Das Erste HD and Bayern 1 in turn |
 
 Each package has the app's id `Fritizen01.Fritizen` and **replaces** the installed app: one run at a
 time, and the app back at the end. Rounds B, C and `zap` have the service probe
@@ -39,6 +40,7 @@ unchanged and adds figures of processor and memory.
 | tune gap | Das Erste HD, ProSieben, QVC HD, Lilo.TV; ZDF HD and wedotv Movies HD as substitutes | goes on with the others; needs two multiplexes |
 | round C | Das Erste HD, ProSieben | ProSieben is replaced by Das Erste HD; without Das Erste HD the run ends |
 | 100 changes | one channel of every multiplex in the list | needs two multiplexes |
+| start filling | Lilo.TV, ProSieben, Das Erste HD, Bayern 1 | goes on with the others; needs two |
 
 To use others, change the names in the page's script (`tv-run.js` is round A's).
 
@@ -90,7 +92,7 @@ folder) with the same command, and empty the TV's staging folder
 - **Stop rule** (unattended pages). An RTSP request without an answer for 3 s, a `BOX_UNREACHABLE`
   the box caused, or a channel list that does not come ends the run: no further tune, one stop, a
   wait with nothing sent, one status request to the service, the report. `finishReason` is `box`
-  (rounds B and C) or `stop rule` (tune gap, zap).
+  (rounds B and C, start filling) or `stop rule` (tune gap, zap).
   - Tune gap and zap also stop when two SETUPs came closer than their gap, or when a change's SETUP
     does not show within 5 s.
   - After the failure only one thing can still reach the box: when the unanswered request was a
@@ -98,7 +100,8 @@ folder) with the same command, and empty the TV's staging folder
     its 60 s timeout.
 - **A silent service is not a silent box** (round C and zap): the page waits up to 30 s for the
   service and goes on (`serviceWaits`); if it does not come back the run ends with `finishReason`
-  `service`. In round B and on the tune-gap page it ends the run like a silent box.
+  `service`. The start-filling page does the same.
+  In round B and on the tune-gap page it ends the run like a silent box.
 
 ## If the box stops answering
 
@@ -127,6 +130,7 @@ The pages' lines are German.
 | `Teil a (…) beginnt`, `Teil a fertig` | a part; `(übersprungen: …)` gives the reason it was skipped |
 | `r1-pass fertig: playing … ms, Antworten …` | a case of round A; `(keine Taste)` after an answer: the question timed out |
 | `Serie 1 fertig: 10 von 10 liefen, …` | a series of the tune gap |
+| `5/87 ProSieben es2: playing, prepare … ms, zap … ms, Aussetzer 0` | a tune of the start-filling run; `Versuche 2`: AVPlay ran only on the retry |
 | `10 Wechsel: … liefen, Fehler {…}, …` | every 10 changes of zap |
 | `gestoppt (same channel again)` | the stop before the same channel is tuned with another setting |
 | `Dienst: antwortet wieder nach … ms` | the page waited for the service; normal at the start, a finding later |
@@ -301,3 +305,30 @@ and end, and a line per change; `--part z` everything.
   `NO_DATA` or `BOX_UNREACHABLE` with "within 16 s" is a tune that never finished. `NO_DATA` with "no
   PMT with the requested PIDs" on an entry "Service NNNNN" is a placeholder in the box's list
   ([known-issues.md](../../docs/known-issues.md)).
+
+## Start filling
+
+Most of a channel change is AVPlay's `prepareAsync`, and it takes the longer the lower the channel's
+bit rate is ([samsung-tizen.md §3](../../docs/samsung-tizen.md)). That looks like a wait for an amount
+of data. This run asks whether it is one, and where AVPlay counts it: the service puts bytes without
+content ahead of the first picture (`fill` of [POST /tune](../../docs/service-interface.md#post-tune)).
+The box notices nothing of it, the app does not use it.
+
+Three rounds. In each, every channel is tuned once with every filling and twice without, in an order
+that differs per channel and round, and plays for 8 s. Radio has no video stream and gets the null
+packets only. The run ends after 32 minutes at the latest.
+
+`node summary-u.js results/fill.json` prints the median (min-max) of `prepareMs` and `zapMs` per
+channel and filling; `against off` is the median's distance to the one without filling. Tunes AVPlay
+ran only on a retry are left out of the times and counted under `retried`. `--part r1` prints round 1.
+
+| `prepareMs` against `off` | means |
+|---|---|
+| falls with `null1`, `null2`, `null4` | AVPlay waits for bytes and counts them ahead of the demultiplexer |
+| falls with `es1`, `es2`, `es4` only | it counts them in the video stream |
+| the same with every filling | it waits for playing time or for a clock: filling does not help |
+| falls, but `holds` go up | it starts too early: a gain only with a larger buffer behind it |
+
+The spread without filling is large (it depends on where the keyframe falls): a difference counts when
+it shows on more than one channel and is larger than the range of `off`. `NOT FILLED AS ASKED` lists
+tunes the service did not fill (video whose keyframe was not found): leave them out.
