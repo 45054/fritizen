@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fritizen – Muster: Mitlesen</title>
+<link rel="stylesheet" href="readalong-page.css">
+</head>
+<body>
+<!-- Mockup of "Mitlesen" (the subtitles as a running text beside the picture): the real index.html
+     (mock engine) with a layer of its own on top. Serve with tools/serve.sh (the iframe must be
+     same-origin). What it changes: readalong.js; the parameters: boot.js, and `set=` below.
+     Dev only, not packaged. -->
+<div id="screen"><div id="scaler"><iframe id="app" src="../../index.html?storage=memory" width="1920" height="1080" scrolling="no" title="Fritizen"></iframe></div></div>
+<div id="desk">
+  <div class="pad" id="pad">
+    <button data-key="up" aria-label="Hoch">▲</button>
+    <button data-key="left" aria-label="Links">◄</button>
+    <button data-key="ok">OK</button>
+    <button data-key="right" aria-label="Rechts">►</button>
+    <button data-key="down" aria-label="Runter">▼</button>
+    <button data-key="back" class="wide">Zurück</button>
+    <button data-key="chup" class="wide">CH ▲</button>
+    <button data-key="chdown" class="wide">CH ▼</button>
+  </div>
+  <div class="knobs" id="knobs">
+    <div class="knob"><span>Mitlesen</span><button data-set="open" data-value="true">An</button><button data-set="open" data-value="false">Aus</button></div>
+    <div class="knob"><span>TV-Bild</span><button data-set="beside" data-value="false">Unter dem Text</button><button data-set="beside" data-value="true">Kleiner daneben</button></div>
+    <div class="knob"><span>Untertitel</span><button data-set="kind" data-value="text">Teletext</button><button data-set="kind" data-value="picture">DVB (Bilder)</button><button data-set="kind" data-value="live">Livesendung</button></div>
+    <div class="knob"><span>Vorschau</span><button data-set="ahead" data-value="true">An</button><button data-set="ahead" data-value="false">Aus</button></div>
+  </div>
+</div>
+<pre id="drive-report"></pre>
+<script src="readalong-page.js"></script>
+<script src="boot.js" data-layer="readalong"></script>
+</body>
+</html>
