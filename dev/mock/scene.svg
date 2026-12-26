@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <!-- A made-up still for dev/mock/readalong.html: two people on a bridge at night. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101c33"/><stop offset=".6" stop-color="#35476b"/><stop offset="1" stop-color="#7a6a78"/></linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3f4d"/><stop offset="1" stop-color="#14161d"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".85"/><stop offset=".3" stop-color="#ffc766" stop-opacity=".3"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="330" cy="210" r="62" fill="#e9e4d0"/>
+  <path fill="#1c2740" d="M0 700V560h90v-60h120v90h80V470h70v-50h60v50h50v130h110v-70h150v90h90V500h130v120h120v-70h90v-60h70v60h80v90h110V520h140v80h100v-90h120v70h140v120z"/>
+  <g fill="#ffd98a" opacity=".7"><path d="M120 540h12v16h-12zM170 580h12v16h-12zM380 500h12v16h-12zM410 560h12v16h-12zM660 560h12v16h-12zM1010 540h12v16h-12zM1070 590h12v16h-12zM1340 560h12v16h-12zM1560 560h12v16h-12zM1740 550h12v16h-12z"/></g>
+  <path d="M0 690h1920v70H0z" fill="#27344f"/>
+  <path d="M0 760h1920v320H0z" fill="url(#deck)"/>
+  <g stroke="#0c0f17" fill="none"><path stroke-width="16" d="M0 640h1920"/><path stroke-width="9" d="M0 700h1920"/><path stroke-width="10" d="M60 640v130M240 640v130M420 640v130M600 640v130M780 640v130M960 640v130M1140 640v130M1320 640v130M1500 640v130M1680 640v130M1860 640v130"/></g>
+  <g><path d="M1090 960V250q0-60 66-60h40" stroke="#0a0d14" stroke-width="18" fill="none"/><circle cx="1210" cy="205" r="330" fill="url(#glow)"/><path d="M1168 186h84l16 26h-116z" fill="#0a0d14"/><ellipse cx="1210" cy="218" rx="40" ry="12" fill="#fff0c4"/></g>
+  <!-- left: with an umbrella -->
+  <g>
+    <path fill="#12151e" d="M560 1080V800q0-120 110-140h70q110 20 110 140v280z"/>
+    <path fill="#c99a7e" d="M680 600h50v80q-25 24-50 0z"/><ellipse cx="705" cy="552" rx="58" ry="72" fill="#d9ab8e"/>
+    <path fill="#2b1d18" d="M640 560q-14-104 66-106 82 2 64 110-10-56-44-62-60 6-86 58z"/>
+    <path d="M850 860V430" stroke="#0a0d14" stroke-width="10"/><path fill="#8c2f39" d="M620 440q40-150 230-156 190 6 230 156-58-34-115 0-57-34-115 0-57-34-115 0-57-34-115 0z"/>
+  </g>
+  <!-- right: with a hat -->
+  <g>
+    <path fill="#262b39" d="M1290 1080V830q0-120 120-146h70q124 26 124 146v250z"/>
+    <path fill="#b98a6c" d="M1420 626h50v78q-25 24-50 0z"/><ellipse cx="1445" cy="580" rx="58" ry="72" fill="#c99a7c"/>
+    <path fill="#0e1119" d="M1350 540q95-40 190 0l-10 16q-85-30-170 0zM1388 530q0-84 57-84t57 84q-57-20-114 0z"/>
+    <path fill="#5b3b27" d="M1590 930h150v110h-150z"/><path d="M1640 930v-24h50v24" stroke="#5b3b27" stroke-width="10" fill="none"/>
+  </g>
+  <g stroke="#cfe0ff" stroke-width="3" opacity=".22"><path d="M90 60l-22 90M310 330l-22 90M520 130l-22 90M700 260l-22 90M930 80l-22 90M1010 480l-22 90M1300 330l-22 90M1500 120l-22 90M1700 300l-22 90M1840 90l-22 90M180 820l-22 90M430 640l-22 90M1000 830l-22 90M1220 760l-22 90M1780 700l-22 90"/></g>
+</svg>
