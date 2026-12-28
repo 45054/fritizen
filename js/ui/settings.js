@@ -10,7 +10,7 @@
   var FTV = root.FTV = root.FTV || {};
   var ui = FTV.ui = FTV.ui || {};
 
-  var ROWS = 11, PITCH = 64;
+  var ROWS = 12, PITCH = 60;
   var DATA = ['setRow', 'set', 'order'];
   var ADDR_DIGITS = 12, ADDR_PITCH = 64, ADDR_GROUP = 28;
 

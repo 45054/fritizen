@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // E3 start-filling run on the TV (dev only; the page of the package tools/tv-e3.sh fill builds,
-// never part of the app). Does AVPlay prepare sooner when the service puts bytes without content
-// ahead of the first picture (POST /tune fill, service/lib/fill.js)? Unattended:
-//   Lilo.TV, ProSieben, Das Erste HD and Bayern 1 in turn, so every tune is a channel change;
-//   three rounds, in each every channel with every filling (null packets or zeros inside the
-//   video stream; 1, 2 or 4 MiB) once and twice without, in an order that differs per channel and
-//   round; radio has no video stream and gets the null packets only. 87 tunes, each played for
-//   8 s: prepareMs, zapMs, holds, retries, what the service filled in.
+// never part of the app). The setting "Schneller umschalten": what the filling ahead of the first
+// picture (POST /tune fill, service/lib/fill.js) saves, and when AVPlay holds. Unattended:
+//   Lilo.TV, ProSieben and Das Erste HD in turn, so every tune is a channel change; three rounds,
+//   in each every channel twice with the filling and twice without, taking turns. 36 tunes, each
+//   played for 20 s: prepareMs, zapMs, every hold with its time, retries, what the service filled in.
 // Everything else as the app has it (the engine's defaults, buffer 1000 ms). The result is the
-// table per channel and filling (R.summary): the median of prepareMs against that without.
+// table per channel and filling (R.summary): the median of prepareMs against that without,
+// and the holds by 5 s of playing.
 // Box rules, the stop rule, the end by OK or Back, the resume after Home (with the round not
 // done): as round B (dev/e3/round-b.js), on dev/e3/common.js.
-// window.FTV_E3 = { report, timeScale (the 8 s; the tune gap stays), rounds (3), fills (the
+// window.FTV_E3 = { report, timeScale (the 20 s; the tune gap stays), rounds (3), fills (the
 // fillings of a round) }. ES2017, classic script.
 (function () {
   'use strict';
@@ -23,9 +22,9 @@
   var R = run.R, T = run.T, brief = U.brief, errText = U.errText;
   var GAP_MS = 4500;                 // between two tunes, never scaled
   var TUNE_WAIT_MS = 25000;
-  var WATCH_MS = T(8000);
+  var WATCH_MS = T(20000), BIN_MS = T(5000);
   var BOX_WAIT_MS = T(60000);
-  var FILLS = C0.fills || ['off', 'null2', 'es2', 'null1', 'off', 'null4', 'es4', 'es1'];
+  var FILLS = C0.fills || ['off', 'es2', 'off', 'es2'];
   R.rules = { tuneGapMs: GAP_MS, tuneWaitMs: TUNE_WAIT_MS, watchMs: WATCH_MS, boxWaitMs: BOX_WAIT_MS, noAnswerMs: 3000, fills: FILLS };
   var channels = [], defaults = null, sent = 0, total = 0;
 
@@ -34,8 +33,7 @@
     var out = [];
     FILLS.forEach(function (f, s) {
       channels.forEach(function (ch, c) {
-        var fill = FILLS[(s + 2 * c + 3 * r) % FILLS.length];
-        if (ch.kind === 'radio' && /^es/.test(fill)) return;
+        var fill = FILLS[(s + c + r) % FILLS.length];
         out.push([ch, fill]);
       });
     });
@@ -60,6 +58,9 @@
     rec.svcFill = e.svcAnswer ? e.svcAnswer.fill : null;
     rec.holds = p.nHolds === undefined ? null : p.nHolds;
     rec.holdMs = p.holdMs === undefined ? null : p.holdMs;
+    // every hold as [ms after the clock ran, its length]; the player counts from its start, 'open'
+    var ran = rec.marks && rec.marks.running - rec.marks.open;
+    rec.holdsAt = ran && p.holds ? p.holds.map(function (h) { return [Math.round(h[0] - ran), Math.round(h[1] - h[0])]; }) : null;
     rec.playerErrors = p.errors || null;
     ['mark', 'firstFrame', 'engine', 'player', 'tracks', 'avTracks', 'facts', 'phases', 'options', 'label', 'requestedAtMs'].forEach(function (k) { delete rec[k]; });
   }
@@ -76,7 +77,7 @@
       rec.fill = fill;
       openRec = rec;
       P.tunes.push(rec);
-      showRunning(ch.kind !== 'radio');
+      showRunning(true);
       stopWatch = run.watchBox(500, 3000);
       await run.settle(rec, ch, TUNE_WAIT_MS);
       if (rec.result === 'playing') {
@@ -103,7 +104,7 @@
     var all = [];
     ROUNDS.forEach(function (id) { if (R.parts[id]) all = all.concat(R.parts[id].tunes || []); });
     var rows = [];
-    var order = ['off', 'null1', 'null2', 'null4', 'es1', 'es2', 'es4'];
+    var order = ['off', 'es2'];
     (R.channels || []).forEach(function (ch) {
       var base = null;
       order.forEach(function (fill) {
@@ -115,8 +116,10 @@
           channel: ch.name, fill: fill, tunes: ts.length, playing: ts.filter(function (t) { return t.result === 'playing'; }).length,
           retried: ts.filter(function (t) { return t.retries; }).length, errors: ts.filter(function (t) { return t.error; }).map(function (t) { return t.error.code; }),
           prepareMs: dist(clean.map(function (t) { return t.prepareMs; })), zapMs: dist(clean.map(function (t) { return t.zapMs; })),
-          holds: clean.reduce(function (a, t) { return a + (t.holds || 0); }, 0), holdMs: clean.reduce(function (a, t) { return a + (t.holdMs || 0); }, 0), againstOffMs: null
+          holds: clean.reduce(function (a, t) { return a + (t.holds || 0); }, 0), holdMs: clean.reduce(function (a, t) { return a + (t.holdMs || 0); }, 0), againstOffMs: null,
+          holdsBy: [0, 0, 0, 0]        // in the first 5 s of playing, the second, ...
         };
+        clean.forEach(function (t) { (t.holdsAt || []).forEach(function (h) { row.holdsBy[Math.max(0, Math.min(3, Math.floor(h[0] / BIN_MS)))] += 1; }); });
         if (fill === 'off') base = row.prepareMs;
         else if (base && row.prepareMs) row.againstOffMs = row.prepareMs.median - base.median;
         rows.push(row);
@@ -182,7 +185,7 @@
     run.setPhase('running');
     var ok = await run.loadList();
     if (!ok) { run.end('box', 'channel list fetch failed: ' + JSON.stringify(R.list)); run.check(); }
-    channels = [run.byName(/^lilo\.?\s*tv$/i, 'tv'), run.byName(/^prosieben$/i, 'tv'), run.byName(/^das erste hd$/i, 'tv'), run.byName(/^bayern\s*1$/i, 'radio')].filter(Boolean);
+    channels = [run.byName(/^lilo\.?\s*tv$/i, 'tv'), run.byName(/^prosieben$/i, 'tv'), run.byName(/^das erste hd$/i, 'tv')].filter(Boolean);
     R.channels = channels.map(brief);
     run.progress('Sender: ' + channels.map(function (c) { return c.name + ' (' + c.mux + ')'; }).join(', '), R.channels);
     if (channels.length < 2) { R.error = 'fewer than two of the channels are in the list'; run.end('failure', R.error); run.check(); }

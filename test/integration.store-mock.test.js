@@ -304,7 +304,7 @@ test('integration: scenario loss raises the packet-loss toast once', () => {
 
 test('integration: the settings "Puffer" and "Umschaltpause" reach the engine with init', () => {
   const t = setup();
-  assert.deepStrictEqual(t.of('init'), [{ box: '', profile: 'fast', bufferMs: 1000, minTuneGapMs: 2000 }]);
+  assert.deepStrictEqual(t.of('init'), [{ box: '', profile: 'fast', bufferMs: 1000, minTuneGapMs: 2000, quickStart: false }]);
   t.boot();
   t.clock.advance(1100);                       // a stats message
   assert.deepStrictEqual([t.engine.mock.snapshot().profile, t.s().stats.bufferMs], ['fast', 1000]);
@@ -315,13 +315,13 @@ test('integration: the settings "Puffer" and "Umschaltpause" reach the engine wi
     t.clock.advance(1100);
   };
   change('buffer');
-  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 2000, minTuneGapMs: 2000 });
+  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 2000, minTuneGapMs: 2000, quickStart: false });
   assert.deepStrictEqual([t.engine.mock.snapshot().profile, t.s().stats.bufferMs], ['stable', 2000]);
   change('buffer');
-  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 2000 });
+  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 2000, quickStart: false });
   assert.strictEqual(t.s().stats.bufferMs, 3000);
   change('gap');
-  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 3000 });
+  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 3000, quickStart: false });
   assert.strictEqual(t.of('init').length, 4);
   // none of it interrupts the channel
   assert.strictEqual(t.s().phase, 'playing');
@@ -329,7 +329,7 @@ test('integration: the settings "Puffer" and "Umschaltpause" reach the engine wi
   t.done();
   // a stored choice is there from the first init on
   const u = setup({ buffer: 2, gap: 2 });
-  assert.deepStrictEqual(u.of('init'), [{ box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 4000 }]);
+  assert.deepStrictEqual(u.of('init'), [{ box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 4000, quickStart: false }]);
   u.boot();
   u.clock.advance(1100);
   assert.strictEqual(u.s().stats.bufferMs, 3000);

@@ -12,7 +12,7 @@ const fx = require('./lib/fixtures.js');
 const { setup, waitFor, methods } = require('./lib/env.js');
 const { Pipeline } = require('../lib/pipeline.js');
 const { StreamOut } = require('../lib/output.js');
-const { parseFill, fillAt } = require('../lib/fill.js');
+const { FILL_MODES, fillBytes, fillPes } = require('../lib/fill.js');
 
 const TS = 188;
 const MIB = 1024 * 1024;
@@ -26,8 +26,8 @@ function packets(b) { const out = []; for (let o = 0; o + TS <= b.length; o += T
 
 // The stream through a pipeline; a reader from the start and one from half way.
 function play(b, mode) {
-  const av = new StreamOut({ name: 'av', startPolicy: 'mark', maxBytes: 64 * MIB, fill: parseFill(mode) });
-  const p = new Pipeline({ mode: 'av', urlPids: fx.pidsOf(b), av: av, tables: new StreamOut({ name: 'tables', startPolicy: 'all' }), psi: 'pat', keepHead: /^es/.test(mode) });
+  const av = new StreamOut({ name: 'av', startPolicy: 'mark', maxBytes: 64 * MIB, fill: fillBytes(mode) });
+  const p = new Pipeline({ mode: 'av', urlPids: fx.pidsOf(b), av: av, tables: new StreamOut({ name: 'tables', startPolicy: 'all' }), psi: 'pat', keepHead: mode !== 'off' });
   const first = [];
   const late = [];
   const half = Math.floor(b.length / 2 / 1316) * 1316;
@@ -70,59 +70,33 @@ function esOf(b, pid) {
 }
 
 test('fill: the values', function () {
-  assert.equal(parseFill('off'), null);
-  assert.equal(parseFill('null3'), null);
-  assert.deepEqual(parseFill('null4'), { kind: 'null', bytes: 4 * MIB });
-  assert.deepEqual(parseFill('es1'), { kind: 'es', bytes: MIB });
-  assert.equal(fillAt(parseFill('es1'), null), null, 'no start packet: nothing');
-  assert.equal(fillAt(parseFill('es1'), Buffer.alloc(TS, 0xff)), null, 'not the start of a PES: nothing');
+  assert.deepEqual(FILL_MODES.map(fillBytes), [0, 2 * MIB]);
+  assert.equal(fillPes(Buffer.alloc(TS, 0xff), 2 * MIB), null, 'not the start of a PES: nothing');
 });
 
-test('fill null*: null packets between the tables and the start packet, the rest byte for byte', function () {
-  for (const ch of [H264, MPEG2, RADIO]) {
-    const off = play(ch.data, 'off');
-    assert.equal(off.filled, 0);
-    for (const mode of ['null1', 'null4']) {
-      const r = play(ch.data, mode);
-      for (const k of ['first', 'late']) {
-        const all = packets(r[k]);
-        const nulls = all.filter(function (p) { return pidOf(p, 0) === 0x1fff; });
-        assert.ok(nulls.length * TS >= parseFill(mode).bytes && nulls.length * TS === r.filled, mode + ' ' + k + ': ' + nulls.length);
-        assert.ok(nulls.every(function (p) { return p[0] === 0x47 && p[3] === 0x10; }));
-        const at = all.findIndex(function (p) { return pidOf(p, 0) === 0x1fff; });
-        assert.ok(at >= 2 && all.slice(0, at).every(function (p) { const x = pidOf(p, 0); return x === 0 || x === 0x100; }), mode + ' ' + k + ': after PAT and PMT');
-        assert.ok(all.slice(at, at + nulls.length).every(function (p) { return pidOf(p, 0) === 0x1fff; }), 'in one piece');
-        assert.ok(Buffer.concat(all.filter(function (p) { return pidOf(p, 0) !== 0x1fff; })).equals(off[k]), mode + ' ' + k + ': the rest');
-      }
-    }
-  }
-});
-
-test('fill es*: zeros between the first PES header and its first start code; everything else unchanged, counters run on', function () {
+test('fill es2: zeros between the first PES header and its first start code; everything else unchanged, counters run on', function () {
   for (const ch of [H264, MPEG2]) {
     const off = play(ch.data, 'off');
-    for (const mode of ['es1', 'es2', 'es4']) {
-      const r = play(ch.data, mode);
-      assert.ok(r.filled >= parseFill(mode).bytes && r.filled % TS === 0);
-      for (const k of ['first', 'late']) {
-        assert.equal(r[k].length, off[k].length + r.filled, mode + ' ' + k);
-        assert.equal(ccJumps(r[k]), ccJumps(off[k]), mode + ' ' + k + ': counters');
-        const a = esOf(off[k], 0x101);
-        const b = esOf(r[k], 0x101);
-        const n = b.es.length - a.es.length;
-        assert.ok(n >= parseFill(mode).bytes, mode + ' ' + k + ': ' + n + ' bytes in the video stream');
-        assert.ok(b.es.subarray(0, n).equals(Buffer.alloc(n)), 'zeros first');
-        assert.ok(b.es.subarray(n).equals(a.es), 'then the stream');
-        assert.deepEqual([b.head[4], b.head[5]], [0, 0], 'PES length open');
-        assert.ok(b.head.subarray(6).equals(a.head.subarray(6)), 'time stamps kept');
-        const other = function (x) { return Buffer.concat(packets(x).filter(function (p) { return pidOf(p, 0) !== 0x101; })); };
-        assert.ok(other(r[k]).equals(other(off[k])), 'the other PIDs');
-      }
+    const r = play(ch.data, 'es2');
+    assert.ok(r.filled >= 2 * MIB && r.filled % TS === 0);
+    for (const k of ['first', 'late']) {
+      assert.equal(r[k].length, off[k].length + r.filled, k);
+      assert.equal(ccJumps(r[k]), ccJumps(off[k]), k + ': counters');
+      const a = esOf(off[k], 0x101);
+      const b = esOf(r[k], 0x101);
+      const n = b.es.length - a.es.length;
+      assert.ok(n >= 2 * MIB, k + ': ' + n + ' bytes in the video stream');
+      assert.ok(b.es.subarray(0, n).equals(Buffer.alloc(n)), 'zeros first');
+      assert.ok(b.es.subarray(n).equals(a.es), 'then the stream');
+      assert.deepEqual([b.head[4], b.head[5]], [0, 0], 'PES length open');
+      assert.ok(b.head.subarray(6).equals(a.head.subarray(6)), 'time stamps kept');
+      const other = function (x) { return Buffer.concat(packets(x).filter(function (p) { return pidOf(p, 0) !== 0x101; })); };
+      assert.ok(other(r[k]).equals(other(off[k])), 'the other PIDs');
     }
   }
 });
 
-test('fill es*: a radio channel gets none', function () {
+test('fill es2: a radio channel gets none', function () {
   const r = play(RADIO.data, 'es2');
   assert.equal(r.filled, 0);
   assert.ok(r.first.equals(play(RADIO.data, 'off').first));
@@ -132,7 +106,7 @@ test('fill over HTTP: values, answer, status, stats, reuse; the default is off',
   const env = await setup({ box: { sources: { 442: { data: H264.data, bps: 4000000 } } } });
   try {
     const url = synth.url(442, URL_PIDS);
-    for (const bad of [{ fill: 'null3' }, { fill: 'OFF' }, { fill: 2 }, { fill: true }]) {
+    for (const bad of [{ fill: 'es1' }, { fill: 'OFF' }, { fill: 2 }, { fill: true }]) {
       const r = await env.tune(url, bad);
       assert.equal(r.status, 400, JSON.stringify(bad) + ' ' + r.text);
       assert.equal(r.json.error.code, 'BAD_REQUEST');
@@ -142,15 +116,15 @@ test('fill over HTTP: values, answer, status, stats, reuse; the default is off',
     assert.equal(r.json.fill, 'off');
     const st = await env.get('/status');
     assert.deepEqual([st.json.config.fill, st.json.tune.fill], ['off', 'off']);
-    assert.equal((await env.tune(url, { fill: 'null1', reuse: 'only' })).status, 409, 'another fill is another tune');
-    const f = await env.tune(url, { fill: 'null1' });
+    assert.equal((await env.tune(url, { fill: 'es2', reuse: 'only' })).status, 409, 'another fill is another tune');
+    const f = await env.tune(url, { fill: 'es2' });
     assert.equal(f.status, 200, f.text);
-    assert.equal(f.json.fill, 'null1');
+    assert.equal(f.json.fill, 'es2');
     assert.notEqual(f.json.tuneId, r.json.tuneId);
     const rd = env.reader('/av.ts?tune=' + f.json.tuneId);
-    await waitFor(function () { return rd.bytes().length > MIB + 100000 && env.eventsOf('stats').some(function (s) { return s.tuneId === f.json.tuneId && s.filled >= MIB; }); }, 4000, 'filling, stream and stats');
-    const same = await env.tune(url, { fill: 'null1', reuse: 'only' });
-    assert.deepEqual([same.status, same.json.reused, same.json.fill], [200, true, 'null1']);
+    await waitFor(function () { return rd.bytes().length > 2 * MIB + 100000 && env.eventsOf('stats').some(function (s) { return s.tuneId === f.json.tuneId && s.filled >= 2 * MIB; }); }, 4000, 'filling, stream and stats');
+    const same = await env.tune(url, { fill: 'es2', reuse: 'only' });
+    assert.deepEqual([same.status, same.json.reused, same.json.fill], [200, true, 'es2']);
     assert.equal((await env.get('/status')).json.stats.filled, env.svc.session.av.filled);
     assert.deepEqual(methods(env.box), ['SETUP', 'PLAY', 'TEARDOWN', 'SETUP', 'PLAY'], 'the box sees nothing of it');
     rd.close();

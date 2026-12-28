@@ -164,6 +164,32 @@ change; the app asks for `pat` for another reason (section 5.4).
 channels, and the channels common to both are close: Das Erste HD 2.6 s in the median on the
 same multiplex against 2.5 s from another, ProSieben 2.5 against 2.7 s.
 
+### 3.10 Bytes without content ahead of the first picture
+
+A test page ([RUN.md](../dev/e3/RUN.md#start-filling)), 87 tunes of 8 s, buffer 1000 ms, six per
+channel without filling and three with each filling. The service put the bytes ahead of the first
+picture: `null`: TS null packets, `es`: zero bytes inside the video stream, 1, 2 or 4 MiB. All
+played, without a retry. Median `zapMs`, in brackets that of `prepareMs`:
+
+| channel | without | `null` 1 / 2 / 4 | `es` 1 MiB | `es` 2 MiB | `es` 4 MiB |
+|---|---|---|---|---|---|
+| Lilo.TV | 4051 (3798) | 3903 / 3939 / 3709 | 2530 (1295) | 1984 (1478) | 2569 (2326) |
+| ProSieben | 2697 (2352) | 2676 / 2411 / 2663 | 2071 (1560) | 1751 (1264) | 2096 (1736) |
+| Das Erste HD | 2047 (1684) | 2575 / 2150 / 2618 | 1779 (884) | 1728 (1256) | 2384 (1849) |
+| Bayern 1 | 3606 (3223) | 3694 / 3743 / 3620 | - | - | - |
+
+- **Zeros in the video stream shorten the change, null packets do not.** *Inferred:* AVPlay waits
+  for an amount of data and counts it behind the demultiplexer, in the video stream.
+- With 2 MiB Lilo.TV gains 2.1 s and ProSieben 0.9 s; the 0.3 s of Das Erste HD lie within its
+  spread. With 1 MiB the clock often started late (up to 1.2 s after `play()`), 4 MiB took longer.
+- **The price is short holds:** with 2 MiB in 7 of 9 tunes, 0.25 s per tune in the mean, mostly
+  many of about 30 ms; without filling in 4 of 18 (TV channels), 0.03 s. *Inferred:* the player
+  starts with less in hand. Whether they end after the first seconds is not known: this run kept
+  their number only.
+
+The service keeps the 2 MiB (`fill: 'es2'`), behind the setting "Schneller umschalten
+(experimentell)", off by default.
+
 ## 4. Buffer, holds and the audio/video skew
 
 ### 4.1 QVC HD by buffer size

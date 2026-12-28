@@ -41,8 +41,8 @@
 //                      request without an answer is a SETUP
 //   zap-stop-teardown  the box stops answering (and sending RTP) 1 s after PLAY #14: the first
 //                      request without an answer is the next change's TEARDOWN
-//   fill               the start-filling run with one round of four fillings: this AVPlay is ready
-//                      after 1.5 MiB or 4 s, so 2 MiB must show in the table and 1 MiB must not do
+//   fill               the start-filling run with one round: this AVPlay is ready
+//                      after 1.5 MiB or 4 s, so the filling must show in the table, and holds once, 0.5 s after its clock ran
 //   fill-box           the box stops answering while the fourth tune plays: the abort rule of round B
 //   groups: b (round-b, round-b-box, round-b-resume), g (gap, gap-stop-setup, gap-stop-teardown, gap-hidden),
 //   c (round-c), z (zap, zap-stop-setup, zap-stop-teardown), f (fill, fill-box), all (all five), default all; groups
@@ -259,14 +259,14 @@ function e3Config(spec, base) {
   const c = { report: base.replace(/\/$/, ''), timeScale: SCALE };
   if (spec.kind === 'b') Object.assign(c, { latm: 'pass', probe: base.replace(/\/$/, ''), appId: 'Fritizen01.Fritizen', appComm: env.browserComm(), sampleMs: 1000 });
   if (spec.kind === 'c' || spec.kind === 'zap') Object.assign(c, { probe: base.replace(/\/$/, ''), appId: 'Fritizen01.Fritizen', appComm: env.browserComm() });
-  if (spec.kind === 'fill') Object.assign(c, { rounds: 1, fills: ['off', 'null2', 'es2', 'null1'] });
+  if (spec.kind === 'fill') c.rounds = 1;
   return c;
 }
 function fakeOpts(spec) {
   // gap: a TV prepare of 2.5 s (Das Erste HD took about that on the TV in E2), so series 2 cuts tunes
   // zap: radio prepared in 4 s (the TV took 3.8-4.5 s), TV at once
   if (spec.kind === 'zap') return { prepareBytes: 65536, radioPrepareDelayMs: 4000 };
-  if (spec.kind === 'fill') return { prepareBytes: 1536 * 1024, prepareMaxMs: 4000 };
+  if (spec.kind === 'fill') return { prepareBytes: 1536 * 1024, prepareMaxMs: 4000, holdAfterMs: 500 };
   if (spec.kind === 'c') return { prepareBytes: 65536 };
   return spec.kind === 'b' ? { prepareBytes: 65536, radioPrepareDelayMs: 5000, failAfterAbortedPrepare: true } : { prepareBytes: 65536, prepareDelayMs: 2500 };
 }
@@ -763,19 +763,18 @@ function checksFill(run) {
   check('no page errors', (r.errors || []).length === 0, JSON.stringify(r.errors || []).slice(0, 500));
   check('the service started late, as on the TV, and the page waited for it', run.late.ok, run.late.info);
   if (run.name === 'fill') {
-    check('report arrived, the round done', r.ok && r.finished && r.finishReason === 'all parts' && tunes.length === 15, (r.finishReason || r.error || '') + ', ' + tunes.length + ' tunes, ' + Math.round((r.wallMs || 0) / 1000) + ' s');
-    const odd = tunes.filter((t) => t.result !== 'playing' || typeof t.prepareMs !== 'number' || typeof t.zapMs !== 'number' || typeof t.holds !== 'number' || t.svcFill !== t.fill ||
+    check('report arrived, the round done', r.ok && r.finished && r.finishReason === 'all parts' && tunes.length === 12, (r.finishReason || r.error || '') + ', ' + tunes.length + ' tunes, ' + Math.round((r.wallMs || 0) / 1000) + ' s');
+    const odd = tunes.filter((t) => t.result !== 'playing' || typeof t.prepareMs !== 'number' || typeof t.zapMs !== 'number' || typeof t.holds !== 'number' || t.holds !== 1 || !t.holdsAt || t.holdsAt.length !== 1 || !(t.holdsAt[0][0] > 250 && t.holdsAt[0][0] < 750) || !(t.holdsAt[0][1] > 50 && t.holdsAt[0][1] < 300) || t.svcFill !== t.fill ||
       (t.fill === 'off' ? t.filled !== 0 : !(t.filled >= Number(t.fill.slice(-1)) * 1048576)));
-    check('every tune played, with prepareMs, zapMs, holds, and filled as asked', tunes.length && odd.length === 0, odd.map((t) => t.n + ' ' + t.channel.name + ' ' + t.fill + ': ' + t.result + ', filled ' + t.filled).join('; '));
-    check('radio only with null packets', !tunes.some((t) => t.channel.kind === 'radio' && /^es/.test(t.fill)) && tunes.some((t) => t.channel.kind === 'radio' && t.fill === 'null2'));
+    check('every tune played, with prepareMs, zapMs, its hold where it was, and filled as asked', tunes.length && odd.length === 0, odd.map((t) => t.n + ' ' + t.channel.name + ' ' + t.fill + ': ' + t.result + ', filled ' + t.filled + ', holds ' + JSON.stringify(t.holdsAt)).join('; '));
     const s = r.summary || [];
     const of = (c, f) => s.find((x) => x.channel === c && x.fill === f) || {};
     const names = (r.channels || []).map((c) => c.name);
     // this AVPlay waits for 1.5 MiB: the table has to show it
-    check('the table shows this AVPlay\'s threshold: 2 MiB take the wait away, 1 MiB does not', names.length === 4 && names.every((c) => {
-      const off = of(c, 'off'), n1 = of(c, 'null1'), n2 = of(c, 'null2');
-      return off.prepareMs && n2.prepareMs && n2.prepareMs.median < 700 && n2.againstOffMs < -500 && n1.prepareMs && n1.prepareMs.median > n2.prepareMs.median + 300 && (c === 'Bayern 1' || of(c, 'es2').prepareMs.median < 700);
-    }), names.map((c) => c + ' ' + ['off', 'null1', 'null2', 'es2'].map((f) => f + ' ' + (of(c, f).prepareMs ? of(c, f).prepareMs.median : '-')).join(', ')).join('; '));
+    check('the table shows this AVPlay\'s threshold: 2 MiB take the wait away', names.length === 3 && names.every((c) => {
+      const off = of(c, 'off'), es = of(c, 'es2');
+      return off.prepareMs && es.prepareMs && es.prepareMs.median < 700 && es.againstOffMs < -500;
+    }), names.map((c) => c + ' ' + ['off', 'es2'].map((f) => f + ' ' + (of(c, f).prepareMs ? of(c, f).prepareMs.median : '-')).join(', ')).join('; '));
     const open = run.open.length, phase = run.svcStatus && run.svcStatus.state ? run.svcStatus.state.phase : null;
     check('no box session left open, service idle', open === 0 && phase === 'idle', 'box sessions ' + open + ', service phase ' + phase);
   } else {

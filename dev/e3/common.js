@@ -788,7 +788,7 @@
       }
       var ps = null;
       try { ps = run.eng.real.player.snapshot(); } catch (e) { ps = { error: errText(e) }; }
-      rec.player = ps ? { gen: ps.gen, stage: ps.stage, prepareMs: ps.prepareMs, bufferMs: ps.bufferMs, buffer: ps.buffer, calls: ps.calls, errors: ps.errors, events: (ps.events || []).slice(-15), nHolds: ps.nHolds, holdMs: ps.holdMs, closed: ps.closed, error: ps.error } : null;
+      rec.player = ps ? { gen: ps.gen, stage: ps.stage, prepareMs: ps.prepareMs, bufferMs: ps.bufferMs, buffer: ps.buffer, calls: ps.calls, errors: ps.errors, events: (ps.events || []).slice(-15), nHolds: ps.nHolds, holdMs: ps.holdMs, holds: ps.holds, closed: ps.closed, error: ps.error } : null;
       return rec;
     };
 

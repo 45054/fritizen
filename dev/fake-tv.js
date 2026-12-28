@@ -24,7 +24,7 @@
 //     bit_rate "0", as the TV listed Bayern 1 in E2 round 1) and for ADTS (0x0F; not measured:
 //     inferred from GStreamer's caps name, which matches the TV's 'audio/mpeg' for MP2 and
 //     'audio/x-ac3' for AC-3). opts.latmFourCC / adtsFourCC change them.
-// opts: { prepareBytes (64 KiB), prepareMaxMs (ready that long after prepareAsync with fewer bytes too), runDelayMs (300), dropAudio: [pmt audio ordinals AVPlay does
+// opts: { prepareBytes (64 KiB), prepareMaxMs (ready that long after prepareAsync with fewer bytes too), runDelayMs (300), holdAfterMs (one hold of about 100 ms once the clock has run that long), dropAudio: [pmt audio ordinals AVPlay does
 //   not list], noAc3 (AVPlay lists no AC-3), failOpen, failPrepare (every prepare fails),
 //   failPrepareOnce (the next prepare fails, then the switch is off again), prepareDelayMs (READY
 //   no earlier than that long after prepareAsync; the PAT, the PMT and prepareBytes are still
@@ -264,6 +264,8 @@
         if (P !== p || p.state !== 'PLAYING') return;
         var t = now();
         var fresh = p.lastDataAt !== null && t - p.lastDataAt < 1000;
+        if (o.holdAfterMs && !p.holdUntil && p.runningSince !== null && p.media + t - p.runningSince >= o.holdAfterMs) p.holdUntil = t + 100;
+        if (p.holdUntil > t) fresh = false;
         if (p.stuck) { /* the clock never moves */ }
         else if (p.runningSince === null && !p.holding && t - p.playAt >= runDelayMs() && fresh) { p.runningSince = t; }
         else if (p.runningSince !== null && !fresh && !p.holding) {

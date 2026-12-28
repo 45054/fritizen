@@ -114,6 +114,7 @@ const FUNCTIONS = [
   { id: 'set.arrowZap', name: 'Einstellung Pfeiltasten', test: (c) => c.a.set.arrowZap !== c.b.set.arrowZap },
   { id: 'set.buffer', name: 'Einstellung Puffer', test: (c) => c.a.set.buffer !== c.b.set.buffer },
   { id: 'set.gap', name: 'Einstellung Umschaltpause', test: (c) => c.a.set.gap !== c.b.set.gap },
+  { id: 'set.quick', name: 'Einstellung Schneller umschalten', test: (c) => c.a.set.quick !== c.b.set.quick },
   { id: 'set.close', name: 'Einstellungen schließen', test: (c) => closed(c, 'settings') },
   // address entry (from its settings row)
   { id: 'addr.digit', name: 'FRITZ!Box-Adresse: Ziffer ändern', test: (c) => both(c, 'addr') && c.a.addr.digits !== c.b.addr.digits },

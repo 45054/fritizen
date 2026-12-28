@@ -181,9 +181,9 @@ after 15 minutes idle (`service/main.js`).
 Interface settings (`js/state.js`, stored in `ftv.settings`), defaults: "Senderliste"
 "Jeder Sender einmal", "Reihenfolge" "Wie die FRITZ!Box", "Radiosender" "Anzeigen",
 "Senderlogos" "Aus", "Pfeiltasten ▲▼" "Umschalten", "Puffer"
-"1 Sekunde" (also 2 and 3 s), "Umschaltpause" "2 Sekunden" (also 3 and 4 s), "Technische
-Infos" off, box address empty (the engine then uses 192.168.178.1).
-"Puffer" and "Umschaltpause" go to the engine with `init`.
+"1 Sekunde" (also 2 and 3 s), "Umschaltpause" "2 Sekunden" (also 3 and 4 s), "Schneller
+umschalten (experimentell)" off, "Technische Infos" off, box address empty (the engine then uses 192.168.178.1).
+"Puffer", "Umschaltpause" and "Schneller umschalten" go to the engine with `init`.
 
 "Reihenfolge" "Sendernummern des Kabelnetzes" orders and numbers the lists as the cable
 operator does ([engine-interface.md](engine-interface.md#data-types)). The order is made when
@@ -229,7 +229,7 @@ the settings, whose first row is the box address.
 
 | where | name | what | after a reset |
 |---|---|---|---|
-| `localStorage` | `ftv.settings` | the nine settings, the box address (typed or found) among them | removed |
+| `localStorage` | `ftv.settings` | the ten settings, the box address (typed or found) among them | removed |
 | | `ftv.favs` | the favourites | removed |
 | | `ftv.last` | the last tuned channel | removed |
 | | `ftv.tab` | the list ▲ ▼ go through | removed |

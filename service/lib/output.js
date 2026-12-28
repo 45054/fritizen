@@ -23,13 +23,13 @@
 // is paused (nothing copied, nothing held) whenever it has none.
 'use strict';
 
-const { fillAt } = require('./fill.js');
+const { fillPes } = require('./fill.js');
 
 const BLOCK = 256 * 1024;
 
 class StreamOut {
   // opts: { name, flushMs, maxBytes, startPolicy: 'mark' | 'all' | 'live', maxBacklog, log, onReaderGone,
-  //   fill (parseFill() of the tune option, or null) }
+  //   fill: bytes without content ahead of the first picture (fill.js), 0: none }
   constructor(opts) {
     this.name = opts.name;
     this.flushMs = opts.flushMs || 40;
@@ -38,7 +38,7 @@ class StreamOut {
     this.maxBacklog = opts.maxBacklog || 16 * 1024 * 1024;
     this.log = opts.log || function () {};
     this.onFirstByte = opts.onFirstByte || null;
-    this.fill = opts.fill || null;
+    this.fill = opts.fill || 0;
     this.filled = 0;         // bytes of filling the newest reader got
     this.blocks = [];        // { buf, start (absolute offset of buf[0]), used }
     this.pos = 0;            // absolute bytes written
@@ -146,11 +146,11 @@ class StreamOut {
     r.markAt = m.at;
     this.readerPts = m.pts === undefined ? null : m.pts;
     for (let i = 0; i < m.prefix.length; i++) this._out(r, m.prefix[i]);
-    const f = fillAt(this.fill, m.head);
-    this.filled = f ? f.bytes : 0;
+    const f = this.fill && m.head ? fillPes(m.head, this.fill) : null;
+    this.filled = f ? f.added : 0;
     if (f) {
       for (let i = 0; i < f.buffers.length; i++) this._out(r, f.buffers[i]);
-      r.from += f.skip;
+      r.from += m.head.length;      // the start packet: they hold it
       r.sent = r.from;
     }
     if (this.flushed > r.from) this._send(r, r.from, this.flushed);

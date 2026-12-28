@@ -18,8 +18,8 @@
 #            (dev/e3/round-c.js); service entry: the service probe, as round B
 #   zap      fritizen-e3-zap.wgt  100 channel changes across multiplexes, 4.5 s apart, unattended,
 #            with the stop rule (dev/e3/zap.js); service entry: the service probe
-#   fill     fritizen-e3-fill.wgt whether AVPlay prepares sooner with bytes without content ahead of
-#            the first picture, 87 tunes, unattended (dev/e3/fill.js)
+#   fill     fritizen-e3-fill.wgt the setting "Schneller umschalten": what it saves and when AVPlay
+#            holds, 36 tunes, unattended (dev/e3/fill.js)
 #   app      fritizen-app.wgt     the app as the user gets it (`make wgt`) with the build stamp in
 #            the technical page's App row (window.FTV_BUILD)
 # All: the normal package (`make wgt`, same application id Fritizen01.Fritizen and name

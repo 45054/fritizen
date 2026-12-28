@@ -60,8 +60,9 @@
     // the 32nd of a PAT, and a multiplex of radio stations has 46 (docs/measurements.md §5.4).
     // latm 'adts': radio sound (AAC-LATM) plays through AVPlay only rewrapped ('pass' gives no
     // sound on the TV, 'adts' and 'adts2' play); channels without LATM are not touched.
-    // fill 'off' | 'null1' … 'es4' (bytes without content ahead of the first picture) is for the
-    // test page dev/e3/fill.js: whether AVPlay then prepares sooner is not measured yet.
+    // fill 'off' | 'es2' (2 MiB without content ahead of the first picture: AVPlay prepares sooner,
+    // with more short holds, docs/measurements.md §3.10) is the setting "Schneller umschalten"
+    // (init.quickStart).
     svcTune: { psi: 'pat', latm: 'adts', text: null, fill: null },
     // Retries after AVPlay failed to open or prepare (or never ran): the player is opened again
     // on the open session, asked for with POST /tune reuse 'only' (never a box request).
@@ -153,7 +154,7 @@
   var PTS_WRAP_MS = 8589934592 / 90;     // the time stamps of a stream start again after 2^33 ticks (26.5 h)
   var BUFFER_MIN_MS = 1000, BUFFER_MAX_MS = 10000;
   var PSI_MODES = ['box', 'pat', 'patpmt'], LATM_MODES = ['pass', 'adts', 'adts2'], TEXT_MODES = ['pass', 'drop'];
-  var FILL_MODES = ['off', 'null1', 'null2', 'null4', 'es1', 'es2', 'es4'];
+  var FILL_MODES = ['off', 'es2'];
   FTV.ENGINE_LIMITS = { minTuneGapMs: MIN_TUNE_GAP_MS, bufferMinMs: BUFFER_MIN_MS, bufferMaxMs: BUFFER_MAX_MS, psi: PSI_MODES, latm: LATM_MODES, text: TEXT_MODES, fill: FILL_MODES };
 
   var CODES = { TUNERS_BUSY: 1, BOX_UNREACHABLE: 1, NO_DATA: 1, SCRAMBLED: 1, UNSUPPORTED_FORMAT: 1, NETWORK_DOWN: 1 };
@@ -1989,6 +1990,8 @@
           // tuneGapMs() apply); from the next tune on
           if (typeof payload.bufferMs === 'number' && isFinite(payload.bufferMs)) cfg.bufferMs = payload.bufferMs;
           if (typeof payload.minTuneGapMs === 'number' && isFinite(payload.minTuneGapMs)) cfg.minTuneGapMs = payload.minTuneGapMs;
+          // the setting "Schneller umschalten"
+          if (typeof payload.quickStart === 'boolean') cfg.svcTune = merge(cfg.svcTune, { fill: payload.quickStart ? 'es2' : null });
           if (!svc.isReady()) svc.start();
           workerStart().catch(function () {});
           return;

@@ -189,14 +189,14 @@ test('E3 engine: svcTune { psi, latm, text, fill } goes with every tune; unknown
   assert.deepStrictEqual(e.engine.real.current().svcOpts, { psi: 'pat', latm: 'adts' });
   assert.deepStrictEqual(e.engine.real.current().svcAnswer, { psi: 'pat', latm: 'adts', text: 'pass', textDropped: [], fill: 'off', reused: false });
   // only latm changes, text 'drop' (Test HD has teletext); psi stays; a bad value is not sent (the service default applies)
-  e.engine.real.configure({ svcTune: { latm: 'adts2', text: 'drop', fill: 'null1' } });
+  e.engine.real.configure({ svcTune: { latm: 'adts2', text: 'drop', fill: 'es2' } });
   e.setMark();
   e.engine.send('tune', { channelId: hd.id });
   await e.playing('Test HD');
   st = world.svc.status();
   assert.deepStrictEqual([st.tune.psi, st.tune.latm, st.tune.text], ['pat', 'adts2', 'drop']);
   assert.strictEqual(e.engine.real.current().svcAnswer.text, 'drop');
-  assert.deepStrictEqual([st.tune.fill, e.engine.real.current().svcAnswer.fill, st.stats.filled > 1048576], ['null1', 'null1', true]);
+  assert.deepStrictEqual([st.tune.fill, e.engine.real.current().svcAnswer.fill, st.stats.filled > 2097152], ['es2', 'es2', true]);
   assert.ok(st.tune.textDropped && st.tune.textDropped.length >= 1, JSON.stringify(st.tune.textDropped));
   e.engine.real.configure({ svcTune: { psi: 'nonsense', latm: null, text: null, fill: null } });
   e.setMark();
@@ -205,6 +205,24 @@ test('E3 engine: svcTune { psi, latm, text, fill } goes with every tune; unknown
   st = world.svc.status();
   assert.deepStrictEqual([st.tune.psi, st.tune.latm, st.tune.text], ['box', 'pass', 'pass']);
   assert.ok(e.engine.real.log().some((l) => /svcTune\.psi "nonsense" is not one of/.test(l)));
+}));
+
+test('E3 engine: init.quickStart (the setting "Schneller umschalten") switches the filling on and off from the next tune on', { skip }, () => withEngine({}, async (e, world) => {
+  await e.boot();
+  const before = e.engine.real.options().svcTune;
+  const hd = e.channel('Test HD'), radio = e.channel('Test Radio');
+  const tuned = async (ch, name) => { e.setMark(); e.engine.send('tune', { channelId: ch.id }); await e.playing(name); return world.svc.status(); };
+  const init = (quickStart) => e.engine.send('init', Object.assign({ box: '', profile: 'fast' }, quickStart === undefined ? {} : { quickStart }));
+  init(true);
+  let st = await tuned(hd, 'Test HD');
+  assert.deepStrictEqual([st.tune.fill, st.stats.filled > 2097152], ['es2', true]);
+  init();                                      // says nothing about it: stays
+  st = await tuned(radio, 'Test Radio');
+  assert.deepStrictEqual([st.tune.fill, st.stats.filled], ['es2', 0], 'a radio channel has no video to fill');
+  init(false);
+  st = await tuned(hd, 'Test HD');
+  assert.deepStrictEqual([st.tune.fill, st.stats.filled], ['off', 0]);
+  assert.deepStrictEqual(e.engine.real.options().svcTune, before);
 }));
 
 test('E3 engine: with the recordings, Bayern 1 as ADTS reaches AVPlay as stream type 0x0F', { skip: skip || (env.fixturesDir() ? false : 'no recordings in fixtures/') }, async () => {

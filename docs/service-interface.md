@@ -196,7 +196,7 @@ POST /find  {}
 
 Body: `{ "url": "<rtsp url>", "mode": "av" | "tables", "force": true | false,
 "psi": "box" | "pat" | "patpmt", "latm": "pass" | "adts" | "adts2", "text": "pass" | "drop",
-"fill": "off" | "null1" | "null2" | "null4" | "es1" | "es2" | "es4", "reuse": "only" }`.
+"fill": "off" | "es2", "reuse": "only" }`.
 
 - `url` is required: the channel's URL as the box's M3U list gives it
   (`rtsp://192.168.178.1:554/?avm=1&freq=…&pids=…`). See
@@ -239,13 +239,13 @@ Body: `{ "url": "<rtsp url>", "mode": "av" | "tables", "force": true | false,
   ([measurements.md §6.4](measurements.md#64-leaving-out-the-teletext-and-subtitle-pids-text-drop)),
   so the default is `"pass"` and the engine sends no `text` option.
 - `fill` is optional, default `"off"` (option `fill`): bytes without content that each reader of
-  `/av.ts` gets ahead of the first picture, 1, 2 or 4 MiB (`service/lib/fill.js`). `"null…"`: TS
-  null packets (PID 0x1FFF) between the reader's PAT/PMT copies and the start packet. `"es…"`: zero
-  bytes inside the video stream, between the first PES header and its first start code, where H.264
+  `/av.ts` gets ahead of the first picture (`service/lib/fill.js`). `"es2"`: 2 MiB of zero bytes
+  inside the video stream, between the first PES header and its first start code, where H.264
   and MPEG-2 video allow them; a radio channel, or a start without a keyframe, gets none. The
   stream after it is unchanged, continuity counters included, and decodes to the same pictures.
-  Nothing extra goes to the box. For the measurement whether AVPlay then prepares sooner
-  ([dev/e3/RUN.md](../dev/e3/RUN.md#start-filling)); the engine sends no `fill`.
+  Nothing extra goes to the box. AVPlay prepares sooner with it, with more short holds
+  ([measurements.md §3.10](measurements.md#310-bytes-without-content-ahead-of-the-first-picture));
+  the engine sends it when the setting "Schneller umschalten" is on.
 - `reuse` is optional. `"only"`: answer `reused` if exactly this tune (URL, mode, `psi`,
   `latm`, `text`, `fill`) is open, else `409 NOT_OPEN`; never a request to the box. For the engine's
   retry after a player failure. A tune with other `psi`, `latm`, `text` or `fill` than the open

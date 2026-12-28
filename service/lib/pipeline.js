@@ -26,7 +26,7 @@
 //        'pass'  passed on (the default: leaving them out gained nothing on
 //                the TV).
 //   fill         bytes without content ahead of the first picture (fill.js; the
-//                stream output adds them, 'es*' needs the start packet from here).
+//                stream output adds them; it needs the start packet from here).
 // The teletext stream gets the packets of the PMT's teletext PIDs as they come,
 // whatever `text` says, and only while somebody reads it (StreamOut 'live').
 // Their page headers are looked at all the time, for the subtitle pages the
