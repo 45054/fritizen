@@ -208,7 +208,12 @@ A channel change closes the player and opens a new one on the new stream.
   0–0.5 s, and the clock moved 85–259 ms after `play()`. In 16 changes `prepareAsync` took
   0.6–1.7 s to HD channels and 2.3–3.3 s to SD channels, MPEG-2 and H.264 576i alike, although
   the first keyframe was there after 0.4–0.6 s for both. *inferred*: AVPlay waits for an amount
-  of data or a time limit before it is prepared.
+  of data before it is prepared (next point).
+- **measured** **2 MiB of zero bytes in the video stream, ahead of the first start code, shorten
+  the change:** Lilo.TV 4.1 → 2.0 s, ProSieben 2.7 → 1.8 s, Das Erste HD 2.0 → 1.7 s (within its
+  spread), with short holds in 7 of 9 tunes instead of 4 of 18. The same bytes as null packets
+  gain nothing, radio included. *inferred*: AVPlay counts what its demultiplexer finds in the video
+  stream ([measurements.md §3.10](measurements.md#310-bytes-without-content-ahead-of-the-first-picture)).
 - **measured** What did not shorten AVPlay's part: waiting for a keyframe before `open()`
   (six changes, 1.6–2.7 s as without); serving only the tuned programme in the PAT, or a
   reduced PMT (one tune each on an SD and a radio channel: 3.49–3.57 s on Lilo.TV with every

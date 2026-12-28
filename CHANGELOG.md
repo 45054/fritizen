@@ -8,6 +8,13 @@ Unless its section says otherwise, a version is checked on one TV (Samsung The F
 FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
 
+## [Unreleased]
+
+- New setting "Schneller umschalten (experimentell)", off by default: the picture comes sooner
+  after a channel change, on the test TV 2.0 instead of 4.1 s on Lilo.TV and 1.8 instead of 2.7 s
+  on ProSieben, with more short holds. Radio is unchanged.
+- The rows of the settings are a little lower, so that all twelve fit.
+
 ## [1.1.1] - 2026-12-25
 
 A new app icon; the app itself is unchanged.

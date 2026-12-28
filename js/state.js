@@ -50,10 +50,11 @@
   // `diag`: the technical information page (js/ui/diag.js), off until the user asks for it.
   // `netOrder`: the channel lists by the cable operator's channel numbers, not as the box has them.
   // `buffer`, `gap`: indexes into BUFFER_MS and GAP_MS.
+  // `quick`: a faster start of the picture, experimental (init.quickStart, docs/measurements.md §3.10).
   // `logos`: channel logos in the tiles, loaded from the internet (js/logos.js, docs/logos.md):
   // 0 = none, no request leaves the home network; 1 = the box maker's; 2 = the picons collection.
   var DEFAULT_SET = {
-    box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, gap: 0, diag: false
+    box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, gap: 0, quick: false, diag: false
   };
   var BUFFER_MS = [1000, 2000, 3000];
   var GAP_MS = [2000, 3000, 4000];
@@ -62,7 +63,7 @@
     box: { type: 'string', max: 200 }, separate: { type: 'boolean' }, netOrder: { type: 'boolean' }, radio: { type: 'boolean' },
     logos: { type: 'choice', values: [0, 1, 2] }, arrowZap: { type: 'boolean' },
     buffer: { type: 'choice', values: [0, 1, 2] }, gap: { type: 'choice', values: [0, 1, 2] },
-    diag: { type: 'boolean' }
+    quick: { type: 'boolean' }, diag: { type: 'boolean' }
   };
   var TAB_IDS = ['all', 'hd', 'sd', 'fav', 'radio'];
   // errors of a channel that do not pass by themselves
@@ -584,6 +585,7 @@
       { key: 'arrowZap', label: 'Pfeiltasten ▲▼', values: ['Umschalten', 'Durchblättern'], desc: 'Durchblättern zeigt im Fernsehbild erst, was auf den anderen Sendern läuft. OK schaltet dann um.' },
       { key: 'buffer', label: 'Puffer', values: ['1 Sekunde', '2 Sekunden', '3 Sekunden'], desc: 'Ein größerer Puffer überbrückt kurze Lücken im WLAN. Dafür dauert das Umschalten entsprechend länger.' },
       { key: 'gap', label: 'Umschaltpause', values: ['2 Sekunden', '3 Sekunden', '4 Sekunden'], desc: 'Mindestabstand zwischen zwei Senderwechseln. Er schont die FRITZ!Box, wenn schnell hintereinander umgeschaltet wird.' },
+      { key: 'quick', label: 'Schneller umschalten (experimentell)', values: ['An', 'Aus'], desc: 'Das Bild kommt nach dem Umschalten früher, vor allem bei SD-Sendern. Dafür kann die Wiedergabe öfter kurz stocken. Bei Radiosendern ändert sich nichts.' },
       { key: 'diag', label: 'Technische Infos', values: ['An', 'Aus'], desc: 'Blendet links eine Seite mit Sender-, Empfangs- und Systemwerten ein, zum Beispiel für die Fehlersuche.' },
       { key: 'reset', label: 'Zurücksetzen', values: ['Auslieferungszustand'], desc: 'Löscht Einstellungen, FRITZ!Box-Adresse, Favoriten, Programmdaten und Senderlogos. Fritizen startet dann wie beim ersten Mal. OK fragt vorher nach.' },
       { key: 'about', label: 'Über Fritizen', values: [APP_VERSION.replace(/^Fritizen\s*/, 'Version ')], desc: 'Was Fritizen ist, was davon ins Internet geht und unter welcher Lizenz es steht. OK öffnet die Seite.' }
@@ -855,13 +857,15 @@
     }
 
     function send(type, payload) { if (engine) engine.send(type, payload); }
-    // bufferMs and minTuneGapMs are the settings "Puffer" and "Umschaltpause"; `profile` says the
+    // bufferMs, minTuneGapMs and quickStart are the settings "Puffer", "Umschaltpause" and
+    // "Schneller umschalten"; `profile` says the
     // same to an engine that knows only the two profiles of 0.6
     function initPayload() {
       var set = state.set;
       return {
         box: set.box || '', profile: set.buffer > 0 ? 'stable' : 'fast',
-        bufferMs: BUFFER_MS[set.buffer] || BUFFER_MS[0], minTuneGapMs: GAP_MS[set.gap] || GAP_MS[0]
+        bufferMs: BUFFER_MS[set.buffer] || BUFFER_MS[0], minTuneGapMs: GAP_MS[set.gap] || GAP_MS[0],
+        quickStart: !!set.quick
       };
     }
     function loadPayload() {
@@ -1431,7 +1435,7 @@
       setState(patch);
       storage.set(K_SETTINGS, set);
       if (r.key === 'separate' || r.key === 'netOrder' || r.key === 'radio') loadList();
-      else if (r.key === 'buffer' || r.key === 'gap') send('init', initPayload());
+      else if (r.key === 'buffer' || r.key === 'gap' || r.key === 'quick') send('init', initPayload());
       if (r.key === 'separate') toast(set.separate ? 'Senderliste wird neu geladen: HD und SD getrennt' : 'Senderliste wird neu geladen');
       if (r.key === 'netOrder') toast('Senderliste wird neu geladen');
     }
