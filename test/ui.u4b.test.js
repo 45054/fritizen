@@ -535,23 +535,23 @@ test('settings: values and description follow the row and the toggled settings',
   t.press('blue');
   const d = t.doc;
   const part = (i, sel) => d.getElementById('set-row-' + i).querySelector(sel).textContent;
-  const all = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const all = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   assert.deepStrictEqual(all.map((i) => part(i, '.set-label')),
-    ['FRITZ!Box-Adresse', 'Senderliste', 'Reihenfolge', 'Radiosender', 'Senderlogos', 'Pfeiltasten ▲▼', 'Puffer', 'Schneller umschalten (experimentell)', 'Technische Infos', 'Zurücksetzen', 'Über Fritizen']);
+    ['FRITZ!Box-Adresse', 'Senderliste', 'Reihenfolge', 'Radiosender', 'Senderlogos', 'Pfeiltasten ▲▼', 'Puffer', 'Technische Infos', 'Zurücksetzen', 'Über Fritizen']);
   assert.deepStrictEqual(all.map((i) => part(i, '.set-val')),
-    ['192.168.178.1', 'Jeder Sender einmal', 'Wie die FRITZ!Box', 'Anzeigen', 'Aus', 'Umschalten', '1 Sekunde', 'Aus', 'Aus', 'Auslieferungszustand', 'Version 1.3.0']);
+    ['192.168.178.1', 'Jeder Sender einmal', 'Wie die FRITZ!Box', 'Anzeigen', 'Aus', 'Umschalten', '1 Sekunde', 'Aus', 'Auslieferungszustand', 'Version 1.3.0']);
   assert.strictEqual(t.text('set-desc'), t.store.setRows()[0].desc);
   // a step: the bar, two rows and the description
   t.mark();
   t.press('down');
   assert.deepStrictEqual(t.lines(), ['class set-row-0 is-sel false', 'class set-row-1 is-sel true',
-    'text set-desc ' + t.store.setRows()[1].desc, 'transform set-focus translateY(60px)']);
+    'text set-desc ' + t.store.setRows()[1].desc, 'transform set-focus translateY(64px)']);
   assert.match(t.text('set-desc'), /^„Jeder Sender einmal“ zeigt/);
   t.mark();
   t.press('right');
   assert.strictEqual(part(1, '.set-val'), 'HD und SD getrennt');
   assert.deepStrictEqual(t.mine().filter((w) => w.kind === 'text').map((w) => w.owner + '=' + w.v), ['set-row-1 .set-val=HD und SD getrennt']);
-  assert.strictEqual(d.getElementById('set-focus').style.transform, 'translateY(60px)');
+  assert.strictEqual(d.getElementById('set-focus').style.transform, 'translateY(64px)');
   t.press('right');
   assert.strictEqual(part(1, '.set-val'), 'Jeder Sender einmal');
   t.press('back');
@@ -563,17 +563,17 @@ test('settings: "Puffer" has three values and goes to the engine', () => {
   const t = setup();
   const val = (i) => t.doc.getElementById('set-row-' + i).querySelector('.set-val').textContent;
   const BUF = 6;                // the row "Puffer"
-  assert.deepStrictEqual(t.sent('init'), [{ box: '', profile: 'fast', bufferMs: 1000, quickStart: false }]);
+  assert.deepStrictEqual(t.sent('init'), [{ box: '', profile: 'fast', bufferMs: 1000 }]);
   t.press('blue', 'down', 'down', 'down', 'down', 'down', 'down');
   assert.strictEqual(t.s().setRow, 6);
-  assert.strictEqual(t.doc.getElementById('set-focus').style.transform, 'translateY(360px)');
+  assert.strictEqual(t.doc.getElementById('set-focus').style.transform, 'translateY(384px)');
   assert.match(t.text('set-desc'), /^Ein größerer Puffer/);
   const buffer = [val(BUF)];
   for (let i = 0; i < 3; i++) { t.press('right'); buffer.push(val(BUF)); }
   assert.deepStrictEqual(buffer, ['1 Sekunde', '2 Sekunden', '3 Sekunden', '1 Sekunde']);
   t.press('left');
   assert.strictEqual(val(BUF), '3 Sekunden');
-  assert.deepStrictEqual(t.sent('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, quickStart: false });
+  assert.deepStrictEqual(t.sent('init').pop(), { box: '', profile: 'stable', bufferMs: 3000 });
   t.press('ok');                                 // OK changes a value like ►
   assert.strictEqual(val(BUF), '1 Sekunde');
   t.done();

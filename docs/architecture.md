@@ -181,9 +181,8 @@ after 15 minutes idle (`service/main.js`).
 Interface settings (`js/state.js`, stored in `ftv.settings`), defaults: "Senderliste"
 "Jeder Sender einmal", "Reihenfolge" "Wie die FRITZ!Box", "Radiosender" "Anzeigen",
 "Senderlogos" "Aus", "Pfeiltasten ▲▼" "Umschalten", "Puffer"
-"1 Sekunde" (also 2 and 3 s), "Schneller
-umschalten (experimentell)" off, "Technische Infos" off, box address empty (the engine then uses 192.168.178.1).
-"Puffer" and "Schneller umschalten" go to the engine with `init`.
+"1 Sekunde" (also 2 and 3 s), "Technische Infos" off, box address empty (the engine then uses 192.168.178.1).
+"Puffer" goes to the engine with `init`.
 
 "Reihenfolge" "Sendernummern des Kabelnetzes" orders and numbers the lists as the cable
 operator does ([engine-interface.md](engine-interface.md#data-types)). The order is made when

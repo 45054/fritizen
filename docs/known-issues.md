@@ -40,12 +40,10 @@ use.
   ([architecture.md §1](architecture.md#1-the-route-an-rtp-relay-inside-the-app-avplay-plays)).
   Most of the time is AVPlay's own preparation, which grows as the bit rate falls; the box and
   the service take 0.15–1.04 s of it.
-- **What you can do:** the setting "Schneller umschalten (experimentell)", off by default, brings
-  the picture sooner: 2.1 instead of 3.8 s on Lilo.TV, 2.1 instead of 2.8 s on ProSieben, 1.9
-  instead of 2.5 s on Das Erste HD, nothing on radio. The price is more short holds (issue 3) in
-  the first 3 s, 0.2 s per change in the mean; later ones are almost all shorter than a picture
+- **What you can do:** leave the setting "Puffer" at 1 s; more makes changes slower.
+- **Tried and taken out:** bytes without content ahead of the first picture made changes 0.7–2.1 s
+  shorter, but the picture and sound then stopped briefly right after most of them
   ([measurements.md §3.10](measurements.md#310-bytes-without-content-ahead-of-the-first-picture)).
-  The setting "Puffer" above 1 s makes changes slower.
 
 ### 3. Short holds of the picture, mostly on QVC HD and ProSieben
 
@@ -66,7 +64,7 @@ use.
 - **What Fritizen does:** after 20 lost packets in one tune it names the network as the cause, once
   ("Datenverluste im Netz erkannt – ein LAN-Kabel oder besseres WLAN kann helfen"). A larger
   buffer cannot bring lost packets back.
-  Against the holds a larger "Puffer" is no known cure. "Schneller umschalten" adds holds.
+  Against the holds a larger "Puffer" is no known cure.
 - **Unchecked:** the buffer sizes on QVC HD while the Wi-Fi has delivery pauses; whether such
   pauses line up with the holds on ProSieben.
 

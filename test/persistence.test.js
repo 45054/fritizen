@@ -94,10 +94,10 @@ test('restart: every setting of the settings page, the technical-page switch, fa
   const a = run(b);
   favourite(a, 'h4');                                  // channel menu, row "Favorit"
   menu(a, 'diag');                                     // menu row "Technische Infos"
-  for (const key of ['separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer', 'quick']) setting(a, key);
+  for (const key of ['separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer']) setting(a, key);
   a.store.setBox('192.168.178.1');                     // the address row
   const set = a.s().set;
-  assert.deepStrictEqual(set, { box: '192.168.178.1', separate: true, netOrder: true, radio: false, logos: 1, arrowZap: false, buffer: 1, quick: true, diag: true });
+  assert.deepStrictEqual(set, { box: '192.168.178.1', separate: true, netOrder: true, radio: false, logos: 1, arrowZap: false, buffer: 1, diag: true });
   assert.deepStrictEqual(stored(b, 'ftv.settings'), set);
   a.engine.emit('channels', fixture({ separate: true, radio: false }));
   a.store.zapTo('s2');
@@ -108,7 +108,7 @@ test('restart: every setting of the settings page, the technical-page switch, fa
   assert.deepStrictEqual(t.s().set, set);
   assert.deepStrictEqual(t.s().favs, { h4: true });
   assert.strictEqual(t.s().zapTab, a.s().zapTab);
-  assert.deepStrictEqual(t.engine.of('init'), [{ box: '192.168.178.1', profile: 'stable', bufferMs: 2000, quickStart: true }]);
+  assert.deepStrictEqual(t.engine.of('init'), [{ box: '192.168.178.1', profile: 'stable', bufferMs: 2000 }]);
   assert.deepStrictEqual(t.engine.of('loadChannels'), [{ separate: true, radio: false, numbers: true }]);
   t.engine.emit('channels', fixture({ separate: true, radio: false, numbers: true }));
   assert.strictEqual(t.s().tuned, a.s().tuned);
@@ -320,13 +320,13 @@ test('hiding radio does not lose radio favourites, and does not count them as mi
 test('stored content that is broken or wrong never breaks the app: defaults are used', () => {
   const b = fakeBackend();
   const put = (k, d) => b.m.set(k, JSON.stringify({ v: 1, d }));
-  put('ftv.settings', { box: 5, separate: 'yes', netOrder: 1, radio: null, arrowZap: 1, buffer: 3, gap: '1', profile: 7, epgStart: [], quick: 1, diag: 'true', unknown: true });
+  put('ftv.settings', { box: 5, separate: 'yes', netOrder: 1, radio: null, arrowZap: 1, buffer: 3, gap: '1', profile: 7, epgStart: [], diag: 'true', unknown: true });
   put('ftv.favs', { h3: true });                               // the wrong shape (the old map)
   put('ftv.last', 12345);
   put('ftv.tab', 'nonsense');
   const t = run(b);
-  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, quick: false, diag: false });
-  assert.deepStrictEqual(t.engine.of('init'), [{ box: '', profile: 'fast', bufferMs: 1000, quickStart: false }]);
+  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false });
+  assert.deepStrictEqual(t.engine.of('init'), [{ box: '', profile: 'fast', bufferMs: 1000 }]);
   assert.deepStrictEqual(t.s().favs, {});
   assert.strictEqual(t.s().tuned, 'h1');
   assert.strictEqual(t.s().zapTab, 'all');
@@ -345,7 +345,7 @@ test('stored content that is partly valid keeps what is valid', () => {
   put('ftv.settings', { buffer: 2, gap: 5, radio: 'no', box: '192.168.0.7' });
   put('ftv.favs', [{ id: 'h2', name: 'HD Sender 2', mux: 'm/2', kind: 'hd' }, 42, { nope: 1 }, 'zz']);
   const t = run(b);
-  assert.deepStrictEqual(t.s().set, { box: '192.168.0.7', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 2, quick: false, diag: false });
+  assert.deepStrictEqual(t.s().set, { box: '192.168.0.7', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 2, diag: false });
   assert.deepStrictEqual(Object.keys(t.s().favs).sort(), ['h2']);   // the bare id 'zz' has no name and is not in the list
 });
 
@@ -418,14 +418,14 @@ test('the settings written are exactly the known keys (nothing else leaks into s
   const b = fakeBackend();
   const t = run(b, { setup: { deps: { settings: { buffer: 1 } } } });
   setting(t, 'separate');
-  assert.deepStrictEqual(Object.keys(stored(b, 'ftv.settings')).sort(), ['arrowZap', 'box', 'buffer', 'diag', 'logos', 'netOrder', 'quick', 'radio', 'separate']);
-  // settings of 0.6 in storage: its keys `profile` and `epgStart` are gone with the first write
+  assert.deepStrictEqual(Object.keys(stored(b, 'ftv.settings')).sort(), ['arrowZap', 'box', 'buffer', 'diag', 'logos', 'netOrder', 'radio', 'separate']);
+  // settings of 0.6 and 1.3 in storage: their keys `profile`, `epgStart` and `quick` are gone with the first write
   const old = fakeBackend();
-  old.m.set('ftv.settings', JSON.stringify({ v: 1, d: { box: '', separate: false, radio: true, arrowZap: true, profile: 0, epgStart: true, diag: false, unknown: 1 } }));
+  old.m.set('ftv.settings', JSON.stringify({ v: 1, d: { box: '', separate: false, radio: true, arrowZap: true, profile: 0, epgStart: true, quick: true, diag: false, unknown: 1 } }));
   const u = run(old);
-  assert.deepStrictEqual(u.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, quick: false, diag: false });
+  assert.deepStrictEqual(u.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false });
   setting(u, 'radio');
-  assert.deepStrictEqual(stored(old, 'ftv.settings'), { box: '', separate: false, netOrder: false, radio: false, logos: 0, arrowZap: true, buffer: 0, quick: false, diag: false });
+  assert.deepStrictEqual(stored(old, 'ftv.settings'), { box: '', separate: false, netOrder: false, radio: false, logos: 0, arrowZap: true, buffer: 0, diag: false });
 });
 
 test('settings of 0.6: the buffer profile "Stabil" becomes the 2 s buffer, "Schnell" the 1 s buffer', () => {
@@ -439,19 +439,19 @@ test('settings of 0.6: the buffer profile "Stabil" becomes the 2 s buffer, "Schn
   };
   const init = (t) => t.engine.of('init');
   const stable = start({ profile: 1 });
-  assert.deepStrictEqual(stable.s().set, { box: '192.168.0.1', separate: false, netOrder: false, radio: true, logos: 1, arrowZap: true, buffer: 1, quick: false, diag: false });
-  assert.deepStrictEqual(init(stable), [{ box: '192.168.0.1', profile: 'stable', bufferMs: 2000, quickStart: false }]);
+  assert.deepStrictEqual(stable.s().set, { box: '192.168.0.1', separate: false, netOrder: false, radio: true, logos: 1, arrowZap: true, buffer: 1, diag: false });
+  assert.deepStrictEqual(init(stable), [{ box: '192.168.0.1', profile: 'stable', bufferMs: 2000 }]);
   // the start alone writes nothing; the next change writes the new keys, and the buffer stays
   assert.strictEqual(stored(stable.b, 'ftv.settings').profile, 1);
-  setting(stable, 'quick');
-  assert.deepStrictEqual(stored(stable.b, 'ftv.settings'), { box: '192.168.0.1', separate: false, netOrder: false, radio: true, logos: 1, arrowZap: true, buffer: 1, quick: true, diag: false });
+  setting(stable, 'radio');
+  assert.deepStrictEqual(stored(stable.b, 'ftv.settings'), { box: '192.168.0.1', separate: false, netOrder: false, radio: false, logos: 1, arrowZap: true, buffer: 1, diag: false });
   const again = run(stable.b, { withList: false });
-  assert.deepStrictEqual([again.s().set.buffer, again.s().set.quick], [1, true]);
-  assert.deepStrictEqual(init(again), [{ box: '192.168.0.1', profile: 'stable', bufferMs: 2000, quickStart: true }]);
+  assert.strictEqual(again.s().set.buffer, 1);
+  assert.deepStrictEqual(init(again), [{ box: '192.168.0.1', profile: 'stable', bufferMs: 2000 }]);
 
   const fast = start({ profile: 0 });
   assert.strictEqual(fast.s().set.buffer, 0);
-  assert.deepStrictEqual(init(fast), [{ box: '192.168.0.1', profile: 'fast', bufferMs: 1000, quickStart: false }]);
+  assert.deepStrictEqual(init(fast), [{ box: '192.168.0.1', profile: 'fast', bufferMs: 1000 }]);
   // a buffer stored by this version wins over a profile left behind; a profile that is neither is no buffer
   assert.strictEqual(start({ profile: 1, buffer: 0 }).s().set.buffer, 0);
   assert.strictEqual(start({ profile: 0, buffer: 2 }).s().set.buffer, 2);

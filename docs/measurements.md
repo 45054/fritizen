@@ -166,7 +166,10 @@ same multiplex against 2.5 s from another, ProSieben 2.5 against 2.7 s.
 
 ### 3.10 Bytes without content ahead of the first picture
 
-A test page ([RUN.md](../dev/e3/RUN.md#start-filling)), 87 tunes of 8 s, buffer 1000 ms, six per
+Tried, in 1.2 and 1.3 behind an experimental setting, and taken out again for its short holds. The
+service's option and the test page are gone from the sources; the last commit with them is 79f8ab3.
+
+The first run: 87 tunes of 8 s, buffer 1000 ms, six per
 channel without filling and three with each filling. The service put the bytes ahead of the first
 picture: `null`: TS null packets, `es`: zero bytes inside the video stream, 1, 2 or 4 MiB. All
 played, without a retry. Median `zapMs`, in brackets that of `prepareMs`:
@@ -187,7 +190,7 @@ played, without a retry. Median `zapMs`, in brackets that of `prepareMs`:
   starts with less in hand. This run kept their number only; when
   they come is the second run's question.
 
-**The second run: when the holds come.** The setting as it is (`es2`, 2 MiB) against none, three
+**The second run: when the holds come.** The setting as it was (`es2`, 2 MiB) against none, three
 channels, 36 tunes of 20 s, buffer 1000 ms, six tunes per row. All played, without a retry, without
 RTP loss. Median `zapMs`; the holds as number / ms in all six tunes, by seconds of playing:
 
@@ -207,10 +210,33 @@ RTP loss. Median `zapMs`; the holds as number / ms in all six tunes, by seconds 
   8.4 s. 94 % of the time held lies in the first 5 s, 0.21 s per tune (0.02 s without filling).
 - **Very short ones go on,** up to 16 ms and mostly below 5 ms: on Lilo.TV in every tune up to its
   end, on ProSieben ever fewer. One tune of Lilo.TV without filling had them as well (19).
-- Nobody rated picture and sound in this run: whether either kind disturbs is open.
+- Nobody rated picture and sound in this run. On Sat.1 a viewer later heard the drop-outs
+  ([§4.3](#43-holds-on-other-channels)).
+- **With the filling less of the programme is in hand when the clock starts.** From the service's
+  first data to the running clock 2.0–3.5 s passed on Lilo.TV and ProSieben without filling, and none
+  of the 12 tunes had a hold of 10 ms or longer; with it mostly 1.2–1.6 s, and all 12 had one.
+  *Inferred:* that is the cause. Against it: two tunes of Lilo.TV with 2.1 and 2.6 s had them too.
+  Whether a wait before `play()` helps is the third run's question.
 
-The service keeps the 2 MiB (`fill: 'es2'`), behind the setting "Schneller umschalten
-(experimentell)", off by default.
+**The third run: a wait before `play()`.** The filling with `play()` 0, 500 or 1000 ms after AVPlay
+is prepared, against none; four channels, 64 tunes of 20 s, buffer 1000 ms, four tunes per field. All
+played, without a retry, without RTP loss. Median `zapMs`, and in brackets the tunes with a hold of
+20 ms or longer and the time of those holds:
+
+| channel | none | 2 MiB | 2 MiB, 500 ms | 2 MiB, 1000 ms |
+|---|---|---|---|---|
+| Lilo.TV | 4172 (0) | 2042 (4, 800 ms) | 2561 (1, 345 ms) | 2727 (1, 303 ms) |
+| ProSieben | 2861 (0) | 1950 (4, 1149 ms) | 2317 (3, 307 ms) | 2562 (0) |
+| Das Erste HD | 3285 (0) | 2557 (2, 480 ms) | 2681 (2, 207 ms) | 2676 (1, 131 ms) |
+| Sat.1 | 3294 (0) | 1906 (4, 1418 ms) | 2298 (3, 802 ms) | 2753 (0) |
+
+- **The wait helps, but not in every tune:** 14 of 16 tunes had such a hold with the filling alone, 9
+  with 500 ms, 2 with 1000 ms, none of 16 without filling (no hold of any length there).
+- **What is left of the gain** with 1000 ms: 1.4 s on Lilo.TV, 0.6 s on Das Erste HD, 0.5 s on Sat.1,
+  0.3 s on ProSieben.
+- **By the rule set before the run** (no more tunes with such a hold than without filling, and still
+  0.5 s faster on Lilo.TV and Sat.1) no wait passes. A longer one would leave less than 0.5 s on Sat.1.
+- **So it was taken out,** the setting "Schneller umschalten (experimentell)" with it.
 
 ## 4. Buffer, holds and the audio/video skew
 
@@ -258,8 +284,10 @@ buffer size. Skew by channel, on the TV or on recordings (`service/test/timing.t
 - **Sat.1 right after it, about a minute** (MPEG-2, 4 Mbit/s, the same settings, `zapMs` 2368):
   44 holds, 237 ms in all, 5 ms in the mean, without a delivery pause, RTP loss or continuity
   error. Sat.1 is on the multiplex of ProSieben (442 MHz), which had 43 holds in 10 minutes
-  without filling (above). Not known: how it goes on after the first minute, and the share of
-  "Schneller umschalten".
+  without filling (above). Not known: how it goes on after the first minute.
+- **Sat.1 without and with "Schneller umschalten"** (buffer 1000 ms, one tune each, about a minute,
+  sound on, no delivery pause, no loss): off no hold, `zapMs` 4507; on 29 holds, 362 ms in all,
+  `zapMs` 2982, and the viewer heard several drop-outs.
 
 ### 4.4 What follows
 

@@ -5,8 +5,8 @@
 Built by `tools/tv-e3.sh` from commit `@COMMIT@` at `@BUILT@` (UTC) into `@OUT@`. The build fills in
 the words between `@`: read the copy in the output folder.
 
-Six packages drive the playback engine and the relay service alone, without the app's
-interface: round A, where a viewer rates sound and picture, and five unattended ones. They are for
+Five packages drive the playback engine and the relay service alone, without the app's
+interface: round A, where a viewer rates sound and picture, and four unattended ones. They are for
 checking another TV, another box or a changed engine. Figures from the test TV are in
 [measurements.md](../../docs/measurements.md).
 
@@ -24,7 +24,6 @@ answering, or internet or phone in the house fail, stop the run at once: OK or B
 | tune gap | `gap` | `fritizen-e3-gap.wgt` | 900 | `summary-u.js` | 2 min | 20, half of them 2 s apart | fast channel changes |
 | round C | `round-c` | `fritizen-e3-c.wgt` | 4200 | `summary-u.js` | 50 min | 6 | the app disappears once for about 10 s, then Das Erste HD for long stretches and ProSieben |
 | 100 changes | `zap` | `fritizen-e3-zap.wgt` | 1800 | `summary-u.js` | 9 min | 100, one about every 5 s | changes across the channel list, radio included |
-| start filling | `fill` | `fritizen-e3-fill.wgt` | 2400 | `summary-u.js` | 15 min | 36, one about every 24 s | Lilo.TV, ProSieben and Das Erste HD in turn |
 
 Each package has the app's id `Fritizen01.Fritizen` and **replaces** the installed app: one run at a
 time, and the app back at the end. Rounds B, C and `zap` have the service probe
@@ -40,7 +39,6 @@ unchanged and adds figures of processor and memory.
 | tune gap | Das Erste HD, ProSieben, QVC HD, Lilo.TV; ZDF HD and wedotv Movies HD as substitutes | goes on with the others; needs two multiplexes |
 | round C | Das Erste HD, ProSieben | ProSieben is replaced by Das Erste HD; without Das Erste HD the run ends |
 | 100 changes | one channel of every multiplex in the list | needs two multiplexes |
-| start filling | Lilo.TV, ProSieben, Das Erste HD | goes on with the others; needs two |
 
 To use others, change the names in the page's script (`tv-run.js` is round A's).
 
@@ -92,7 +90,7 @@ folder) with the same command, and empty the TV's staging folder
 - **Stop rule** (unattended pages). An RTSP request without an answer for 3 s, a `BOX_UNREACHABLE`
   the box caused, or a channel list that does not come ends the run: no further tune, one stop, a
   wait with nothing sent, one status request to the service, the report. `finishReason` is `box`
-  (rounds B and C, start filling) or `stop rule` (tune gap, zap).
+  (rounds B and C) or `stop rule` (tune gap, zap).
   - Tune gap and zap also stop when two SETUPs came closer than their gap, or when a change's SETUP
     does not show within 5 s.
   - After the failure only one thing can still reach the box: when the unanswered request was a
@@ -100,8 +98,7 @@ folder) with the same command, and empty the TV's staging folder
     its 60 s timeout.
 - **A silent service is not a silent box** (round C and zap): the page waits up to 30 s for the
   service and goes on (`serviceWaits`); if it does not come back the run ends with `finishReason`
-  `service`. The start-filling page does the same.
-  In round B and on the tune-gap page it ends the run like a silent box.
+  `service`. In round B and on the tune-gap page it ends the run like a silent box.
 
 ## If the box stops answering
 
@@ -130,7 +127,6 @@ The pages' lines are German.
 | `Teil a (…) beginnt`, `Teil a fertig` | a part; `(übersprungen: …)` gives the reason it was skipped |
 | `r1-pass fertig: playing … ms, Antworten …` | a case of round A; `(keine Taste)` after an answer: the question timed out |
 | `Serie 1 fertig: 10 von 10 liefen, …` | a series of the tune gap |
-| `5/36 ProSieben es2: playing, prepare … ms, zap … ms, Aussetzer 0` | a tune of the start-filling run; `Versuche 2`: AVPlay ran only on the retry |
 | `10 Wechsel: … liefen, Fehler {…}, …` | every 10 changes of zap |
 | `gestoppt (same channel again)` | the stop before the same channel is tuned with another setting |
 | `Dienst: antwortet wieder nach … ms` | the page waited for the service; normal at the start, a finding later |
@@ -305,32 +301,3 @@ and end, and a line per change; `--part z` everything.
   `NO_DATA` or `BOX_UNREACHABLE` with "within 16 s" is a tune that never finished. `NO_DATA` with "no
   PMT with the requested PIDs" on an entry "Service NNNNN" is a placeholder in the box's list
   ([known-issues.md](../../docs/known-issues.md)).
-
-## Start filling
-
-The setting "Schneller umschalten (experimentell)": the service puts 2 MiB of zero bytes into the video
-stream ahead of the first picture (`fill: "es2"` of [POST /tune](../../docs/service-interface.md#post-tune)),
-and AVPlay is prepared sooner. The box notices nothing of it. A first run compared six fillings and
-kept this one ([measurements.md §3.10](../../docs/measurements.md#310-bytes-without-content-ahead-of-the-first-picture));
-it brought more short holds. This run asks when they come, and whether they end.
-
-Three rounds. In each, every channel is tuned twice with the filling and twice without, taking turns,
-and plays for 20 s. The run ends after 32 minutes at the latest.
-
-`node summary-u.js results/fill.json` prints the median (min-max) of `prepareMs` and `zapMs` per
-channel, with (`es2`) and without (`off`); `against off` is the distance of the two medians, `per 5 s`
-the number of holds in the first 5 s of playing, the second, the third and the rest. Tunes AVPlay ran
-only on a retry are left out and counted under `retried`. `--part r1` prints round 1. Every tune in
-the report has its holds as `holdsAt`, `[ms after the clock ran, length in ms]`: all up to 40, of
-more the first 20 and the last 20.
-
-| `per 5 s` with `es2` | means |
-|---|---|
-| falls to that of `off` | the holds belong to the start; the setting could become the default if nobody minds them |
-| stays above it | AVPlay goes on with too little in hand: a larger "Puffer" is worth a try |
-
-Look at the lengths in `holdsAt` as well: the number counts a hold of 1 ms like one of 250 ms, and in
-the run of 2026-12-29 it stayed high on Lilo.TV with holds far shorter than a picture.
-
-`NOT FILLED AS ASKED` lists tunes the service did not fill (video whose keyframe was not found):
-leave them out.

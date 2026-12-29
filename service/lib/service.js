@@ -20,7 +20,6 @@ const { errText, clamp, mono, LogRing } = require('./util.js');
 const httpapi = require('./httpapi.js');
 const { findBoxes } = require('./find.js');
 const { PSI_MODES, LATM_MODES, TEXT_MODES } = require('./pipeline.js');
-const { FILL_MODES } = require('./fill.js');
 
 const VERSION = '1.3.0';
 const DEFAULT_PORT = 8791;
@@ -74,7 +73,6 @@ const DEFAULTS = {
                                  // the app's engine asks for 'adts' with every tune: AVPlay plays LATM only rewrapped
   text: 'pass',                  // default for teletext and DVB subtitles per tune (POST /tune text): 'pass' | 'drop';
                                  // leaving them out gained nothing on the TV (docs/measurements.md, section 6.4)
-  fill: 'off',                   // default for bytes without content ahead of the first picture per tune (POST /tune fill, fill.js)
   tablesIdleMs: 15000,           // AV tunes: stop copying the tables stream that long after its last reader; 0: never
   tickMs: 5000,
   checkMs: 500,
@@ -377,7 +375,7 @@ class Service {
 
   // ---------------------------------------------------------------- tuning
 
-  // req: { url, mode: 'av' | 'tables', force, psi, latm, text, fill, reuse: 'only' }. cb(result).
+  // req: { url, mode: 'av' | 'tables', force, psi, latm, text, reuse: 'only' }. cb(result).
   // reuse 'only': answer with the open session if it is this tune, else 409
   // NOT_OPEN; never a request to the box (the engine's retry after a player
   // failure). While the box address changes, the request waits and is checked
@@ -390,24 +388,22 @@ class Service {
     const psi = req.psi === undefined || req.psi === null ? this.opt.psi : req.psi;
     const latm = req.latm === undefined || req.latm === null ? this.opt.latm : req.latm;
     const text = req.text === undefined || req.text === null ? this.opt.text : req.text;
-    const fill = req.fill === undefined || req.fill === null ? this.opt.fill : req.fill;
     if (PSI_MODES.indexOf(psi) < 0) { cb(fail(400, 'BAD_REQUEST', 'psi must be one of ' + PSI_MODES.join(', '))); return; }
     if (LATM_MODES.indexOf(latm) < 0) { cb(fail(400, 'BAD_REQUEST', 'latm must be one of ' + LATM_MODES.join(', '))); return; }
     if (TEXT_MODES.indexOf(text) < 0) { cb(fail(400, 'BAD_REQUEST', 'text must be one of ' + TEXT_MODES.join(', '))); return; }
-    if (FILL_MODES.indexOf(fill) < 0) { cb(fail(400, 'BAD_REQUEST', 'fill must be one of ' + FILL_MODES.join(', '))); return; }
     const s = this.session;
     const same = !this.want && s && s.state === 'open' && s.tune.target.url === t.url && s.tune.mode === t.mode &&
-      s.tune.psi === psi && s.tune.latm === latm && s.tune.text === text && s.tune.fill === fill && this.phase !== 'error' && !s.failed;
+      s.tune.psi === psi && s.tune.latm === latm && s.tune.text === text && this.phase !== 'error' && !s.failed;
     if (same && (!req.force || req.reuse === 'only')) {
       cb(result(true, { tuneId: s.tune.id, reused: true, mode: t.mode, url: t.url, phase: this.phase, psi: psi, latm: latm,
-        text: text, textDropped: textDropped(s.tune, s), fill: fill }));
+        text: text, textDropped: textDropped(s.tune, s) }));
       return;
     }
     if (req.reuse === 'only') {
       cb(fail(409, 'NOT_OPEN', 'this tune is not open (reuse only: nothing sent to the box)', { phase: this.phase }));
       return;
     }
-    const tune = { id: ++this.tuneSeq, target: t, mode: t.mode, psi: psi, latm: latm, text: text, fill: fill, requestAt: Date.now(), monoAt: mono(), t: {}, waiters: [cb] };
+    const tune = { id: ++this.tuneSeq, target: t, mode: t.mode, psi: psi, latm: latm, text: text, requestAt: Date.now(), monoAt: mono(), t: {}, waiters: [cb] };
     this._supersede('tune ' + tune.id);
     this.want = { kind: 'tune', tune: tune };
     this.current = tune;
@@ -546,8 +542,7 @@ class Service {
       if (pp === 'playing' && s.pipeline.facts()) this._sessionFacts(s, s.pipeline.facts());
       this._answer(tune.waiters, result(true, {
         tuneId: tune.id, mode: tune.mode, url: tune.target.url, sessionId: s.sessionId, streamId: s.streamId,
-        phase: this.phase, timing: tune.t, psi: tune.psi, latm: tune.latm, text: tune.text, textDropped: textDropped(tune, s),
-        fill: tune.fill
+        phase: this.phase, timing: tune.t, psi: tune.psi, latm: tune.latm, text: tune.text, textDropped: textDropped(tune, s)
       }));
     }
     this._step();
@@ -803,7 +798,6 @@ class Service {
       timing: p ? p.timing(!!interval) : null,
       latm: p ? p.latmInfo() : null,
       text: p ? p.textInfo() : null,
-      filled: s.av ? s.av.filled : 0,
       radio: p ? p.radioInfo() : null,
       tablesPaused: s.tables ? s.tables.paused : false,
       rtp: {
@@ -863,7 +857,7 @@ class Service {
       state: this.stateObject(),
       tune: t ? {
         id: t.id, url: t.target.url, mode: t.mode, mux: t.target.mux, timing: t.t, psi: t.psi, latm: t.latm,
-        text: t.text, textDropped: textDropped(t, s && s.tune === t ? s : null), fill: t.fill,
+        text: t.text, textDropped: textDropped(t, s && s.tune === t ? s : null),
         session: s && s.tune === t ? s.summary() : null
       } : null,
       facts: this.facts,
@@ -881,7 +875,7 @@ class Service {
         rtspTimeoutMs: this.opt.rtspTimeoutMs, noDataMs: this.opt.noDataMs, emptyMs: this.opt.emptyMs,
         psiTimeoutMs: this.opt.psiTimeoutMs, keyframeTimeoutMs: this.opt.keyframeTimeoutMs, stallTeardownMs: this.opt.stallTeardownMs,
         readerWaitMs: this.opt.readerWaitMs, readerGoneMs: this.opt.readerGoneMs, pageSilentMs: this.opt.pageSilentMs,
-        idleExitMs: this.opt.idleExitMs, rcvbuf: this.opt.rcvbuf, psi: this.opt.psi, latm: this.opt.latm, text: this.opt.text, fill: this.opt.fill,
+        idleExitMs: this.opt.idleExitMs, rcvbuf: this.opt.rcvbuf, psi: this.opt.psi, latm: this.opt.latm, text: this.opt.text,
         tablesIdleMs: this.opt.tablesIdleMs
       },
       internalErrors: this.internalErrors,

@@ -304,7 +304,7 @@ test('integration: scenario loss raises the packet-loss toast once', () => {
 
 test('integration: the setting "Puffer" reaches the engine with init', () => {
   const t = setup();
-  assert.deepStrictEqual(t.of('init'), [{ box: '', profile: 'fast', bufferMs: 1000, quickStart: false }]);
+  assert.deepStrictEqual(t.of('init'), [{ box: '', profile: 'fast', bufferMs: 1000 }]);
   t.boot();
   t.clock.advance(1100);                       // a stats message
   assert.deepStrictEqual([t.engine.mock.snapshot().profile, t.s().stats.bufferMs], ['fast', 1000]);
@@ -315,10 +315,10 @@ test('integration: the setting "Puffer" reaches the engine with init', () => {
     t.clock.advance(1100);
   };
   change('buffer');
-  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 2000, quickStart: false });
+  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 2000 });
   assert.deepStrictEqual([t.engine.mock.snapshot().profile, t.s().stats.bufferMs], ['stable', 2000]);
   change('buffer');
-  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, quickStart: false });
+  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 3000 });
   assert.strictEqual(t.s().stats.bufferMs, 3000);
   assert.strictEqual(t.of('init').length, 3);
   // none of it interrupts the channel
@@ -327,7 +327,7 @@ test('integration: the setting "Puffer" reaches the engine with init', () => {
   t.done();
   // a stored choice is there from the first init on; the tune gap 1.2 stored is not passed on
   const u = setup({ buffer: 2, gap: 2 });
-  assert.deepStrictEqual(u.of('init'), [{ box: '', profile: 'stable', bufferMs: 3000, quickStart: false }]);
+  assert.deepStrictEqual(u.of('init'), [{ box: '', profile: 'stable', bufferMs: 3000 }]);
   u.boot();
   u.clock.advance(1100);
   assert.strictEqual(u.s().stats.bufferMs, 3000);

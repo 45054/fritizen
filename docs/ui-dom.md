@@ -81,7 +81,7 @@ Z-order = DOM order (later is on top): `#video`, `#ov-subs`, `#ov-radio`, `#ov-p
 | Technical information | `#ov-diag` | left 96, top 54, width 800 | 21 rows, off by default; 5 more once teletext was opened |
 | Channel list, favourites editor | `#ov-list` | left 96, top 54, bottom 54, width 700 | 11 rows × 76 |
 | Guide | `#ov-epg` | left/right 96, top/bottom 54 | 11 channel rows × 76, 8 programme rows × 66 |
-| Settings | `#ov-settings` | right 96, top 54, width 820 | 12 rows × 60, height by content (970) |
+| Settings | `#ov-settings` | right 96, top 54, width 820 | 10 rows × 64, height by content (890) |
 | Menu | `#ov-menu` | right 96, top 54, width 620 | head and 11 rows × 64 |
 | Number picker | `#ov-pick` | right 96, top 54, width 620 | 3 digits, focus box pitch 84 |
 | Address entry | `#ov-addr` | right 96, top 54, width 960 | 12 digits in 4 groups, focus box pitch 64, 28 more per group |
@@ -237,8 +237,8 @@ keys act; the other column shows a quiet mark.
 ### Settings `#ov-settings`
 A row has the name at the left and the value at the right; the chevrons around the value show
 only on the selected row. The channel menu has the same rows.
-- Static title; `#set-rows` container with `#set-focus.focus-bar` (height 60,
-  pitch **60**) and `.set-row` [12] (`#set-row-0` … `-11`): `.set-label` text, `.set-val` text;
+- Static title; `#set-rows` container with `#set-focus.focus-bar` (height 64,
+  pitch **64**, as in the menu) and `.set-row` [10] (`#set-row-0` … `-9`): `.set-label` text, `.set-val` text;
   `#set-desc` text (what the selected row does; min-height for three lines, so the panel does
   not change its height between rows).
 - Rows with one value have `is-go`: OK opens something. "FRITZ!Box-Adresse" the address entry,
@@ -449,7 +449,7 @@ no buttons (the reset is going on). Content: `FTV.selectors.resetView`: the ques
 | `#epg-chan-rows` | 76 | 11 |
 | `#epg-progs` | 66 | 8 |
 | `#chan-rows` | 72 | 5 |
-| `#set-rows` | 60 | 12 |
+| `#set-rows` | 64 | 10 |
 | `#menu-rows` | 64 | 11 |
 
 The same numbers are tokens (`--row-list`, `--row-gc`, `--row-gp`, `--row-opt`, `--row-set`,
