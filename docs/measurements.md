@@ -251,7 +251,15 @@ buffer size. Skew by channel, on the TV or on recordings (`service/test/timing.t
   technical page, read by hand; "Schneller umschalten" not noted, the sound muted at both
   readings): 14 holds, 324 ms in all, every one in the first 20 minutes. No RTP loss, no
   continuity error. 3 delivery pauses after 20 minutes, 48 at the end, the longest 180 ms: the
-  45 later ones passed without a hold. A buffer of 1000 ms is not measured on this channel.
+  45 later ones passed without a hold.
+- **The same channel with a buffer of 1000 ms, about 2 h 13 min** (1.3.0, read by hand;
+  "Schneller umschalten" not noted, `zapMs` 1695): no hold at all. No RTP loss, no continuity
+  error; 14 delivery pauses, all in the first 34 minutes, the longest 183 ms.
+- **Sat.1 right after it, about a minute** (MPEG-2, 4 Mbit/s, the same settings, `zapMs` 2368):
+  44 holds, 237 ms in all, 5 ms in the mean, without a delivery pause, RTP loss or continuity
+  error. Sat.1 is on the multiplex of ProSieben (442 MHz), which had 43 holds in 10 minutes
+  without filling (above). Not known: how it goes on after the first minute, and the share of
+  "Schneller umschalten".
 
 ### 4.4 What follows
 

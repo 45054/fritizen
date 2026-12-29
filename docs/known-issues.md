@@ -57,7 +57,8 @@ use.
   ([measurements.md §3.3](measurements.md#33-a-hold-right-after-the-start)). Later in a tune
   on QVC HD, ProSieben and ZDF HD in some tunes and not in others; not in 30 minutes of Das
   Erste HD. On RTL Television 28 in 2 h 13 min, 0.8 s in all, 23 of them in the first 18 minutes;
-  in a second run of 2.5 hours 14, 0.3 s in all, none after the first 20 minutes
+  in a second run of 2.5 hours 14, 0.3 s in all, none after the first 20 minutes; with a buffer
+  of 1 s none in 2 h 13 min. On Sat.1 44 in about the first minute, 0.24 s in all
   ([§4.3](measurements.md#43-holds-on-other-channels)).
 - **Cause:** unknown. Holds also come without a delivery pause and with nothing unusual in the
   stream, and the buffer size does not decide them
