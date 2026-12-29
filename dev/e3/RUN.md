@@ -329,5 +329,8 @@ more the first 20 and the last 20.
 | falls to that of `off` | the holds belong to the start; the setting could become the default if nobody minds them |
 | stays above it | AVPlay goes on with too little in hand: a larger "Puffer" is worth a try |
 
+Look at the lengths in `holdsAt` as well: the number counts a hold of 1 ms like one of 250 ms, and in
+the run of 2026-12-29 it stayed high on Lilo.TV with holds far shorter than a picture.
+
 `NOT FILLED AS ASKED` lists tunes the service did not fill (video whose keyframe was not found):
 leave them out.
