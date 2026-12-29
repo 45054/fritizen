@@ -535,11 +535,11 @@ test('settings: values and description follow the row and the toggled settings',
   t.press('blue');
   const d = t.doc;
   const part = (i, sel) => d.getElementById('set-row-' + i).querySelector(sel).textContent;
-  const all = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const all = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   assert.deepStrictEqual(all.map((i) => part(i, '.set-label')),
-    ['FRITZ!Box-Adresse', 'Senderliste', 'Reihenfolge', 'Radiosender', 'Senderlogos', 'Pfeiltasten ▲▼', 'Puffer', 'Umschaltpause', 'Schneller umschalten (experimentell)', 'Technische Infos', 'Zurücksetzen', 'Über Fritizen']);
+    ['FRITZ!Box-Adresse', 'Senderliste', 'Reihenfolge', 'Radiosender', 'Senderlogos', 'Pfeiltasten ▲▼', 'Puffer', 'Schneller umschalten (experimentell)', 'Technische Infos', 'Zurücksetzen', 'Über Fritizen']);
   assert.deepStrictEqual(all.map((i) => part(i, '.set-val')),
-    ['192.168.178.1', 'Jeder Sender einmal', 'Wie die FRITZ!Box', 'Anzeigen', 'Aus', 'Umschalten', '1 Sekunde', '2 Sekunden', 'Aus', 'Aus', 'Auslieferungszustand', 'Version 1.2.0']);
+    ['192.168.178.1', 'Jeder Sender einmal', 'Wie die FRITZ!Box', 'Anzeigen', 'Aus', 'Umschalten', '1 Sekunde', 'Aus', 'Aus', 'Auslieferungszustand', 'Version 1.2.0']);
   assert.strictEqual(t.text('set-desc'), t.store.setRows()[0].desc);
   // a step: the bar, two rows and the description
   t.mark();
@@ -559,11 +559,11 @@ test('settings: values and description follow the row and the toggled settings',
   t.done();
 });
 
-test('settings: "Puffer" and "Umschaltpause" have three values each and go to the engine', () => {
+test('settings: "Puffer" has three values and goes to the engine', () => {
   const t = setup();
   const val = (i) => t.doc.getElementById('set-row-' + i).querySelector('.set-val').textContent;
-  const BUF = 6, GAP = 7;       // the rows "Puffer" and "Umschaltpause"
-  assert.deepStrictEqual(t.sent('init'), [{ box: '', profile: 'fast', bufferMs: 1000, minTuneGapMs: 2000, quickStart: false }]);
+  const BUF = 6;                // the row "Puffer"
+  assert.deepStrictEqual(t.sent('init'), [{ box: '', profile: 'fast', bufferMs: 1000, quickStart: false }]);
   t.press('blue', 'down', 'down', 'down', 'down', 'down', 'down');
   assert.strictEqual(t.s().setRow, 6);
   assert.strictEqual(t.doc.getElementById('set-focus').style.transform, 'translateY(360px)');
@@ -573,16 +573,9 @@ test('settings: "Puffer" and "Umschaltpause" have three values each and go to th
   assert.deepStrictEqual(buffer, ['1 Sekunde', '2 Sekunden', '3 Sekunden', '1 Sekunde']);
   t.press('left');
   assert.strictEqual(val(BUF), '3 Sekunden');
-  assert.deepStrictEqual(t.sent('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 2000, quickStart: false });
-  t.press('down');
-  assert.match(t.text('set-desc'), /^Mindestabstand zwischen zwei Senderwechseln/);
-  const gap = [val(GAP)];
-  for (let i = 0; i < 3; i++) { t.press('right'); gap.push(val(GAP)); }
-  assert.deepStrictEqual(gap, ['2 Sekunden', '3 Sekunden', '4 Sekunden', '2 Sekunden']);
+  assert.deepStrictEqual(t.sent('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, quickStart: false });
   t.press('ok');                                 // OK changes a value like ►
-  assert.strictEqual(val(GAP), '3 Sekunden');
-  assert.deepStrictEqual(t.sent('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 3000, quickStart: false });
-  assert.strictEqual(val(BUF), '3 Sekunden');
+  assert.strictEqual(val(BUF), '1 Sekunde');
   t.done();
 });
 

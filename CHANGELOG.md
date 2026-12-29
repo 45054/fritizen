@@ -8,6 +8,13 @@ Unless its section says otherwise, a version is checked on one TV (Samsung The F
 FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
 
+## [Unreleased]
+
+- The setting "Umschaltpause" is gone: the pause between two channel changes that protects the
+  FRITZ!Box is always 2 s, the value it had by default. A longer pause set before no longer applies.
+- The message about lost data suggests a LAN cable or better Wi-Fi. It used to suggest a larger
+  buffer, which cannot bring lost data back.
+
 ## [1.2.0] - 2026-12-29
 
 An experimental setting for faster channel changes.

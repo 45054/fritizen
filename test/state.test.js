@@ -7,8 +7,8 @@ const ttx = require('../js/teletext/ttx.js');
 const { btt, ait } = require('./teletext.enc.js');
 
 // What `init` carries besides the box address with the settings as delivered: the 1 s buffer
-// ("Puffer") and the 2 s tune gap ("Umschaltpause").
-const INIT_DEFAULT = { profile: 'fast', bufferMs: 1000, minTuneGapMs: 2000, quickStart: false };
+// ("Puffer"). The tune gap is the engine's own and no part of init.
+const INIT_DEFAULT = { profile: 'fast', bufferMs: 1000, quickStart: false };
 const initFor = (box) => Object.assign({ box }, INIT_DEFAULT);
 
 // The menu (Back in the plain picture): go to the row `key` and press OK. The rows that switch
@@ -51,7 +51,7 @@ function openTtx(t) {
 test('start sends init and loadChannels, then tunes the first channel', () => {
   const t = setup({ channels: false });
   assert.deepStrictEqual(t.engine.sent, [
-    { type: 'init', payload: { box: '', profile: 'fast', bufferMs: 1000, minTuneGapMs: 2000, quickStart: false } },
+    { type: 'init', payload: { box: '', profile: 'fast', bufferMs: 1000, quickStart: false } },
     { type: 'loadChannels', payload: { separate: false, radio: true } }
   ]);
   assert.strictEqual(t.s().tuned, null);
@@ -86,14 +86,15 @@ test('settings and favourites are restored from storage', () => {
   assert.strictEqual(t.s().set.radio, true);
   assert.deepStrictEqual(t.s().favs, { h3: true });
   assert.strictEqual(t.s().zapTab, 'hd');
-  assert.deepStrictEqual([t.s().set.buffer, t.s().set.gap], [2, 1]);
-  assert.deepStrictEqual(t.engine.of('init'), [{ box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 3000, quickStart: false }]);
+  assert.strictEqual(t.s().set.buffer, 2);
+  assert.ok(!('gap' in t.s().set), 'the setting "Umschaltpause" of 1.2 and before is dropped');
+  assert.deepStrictEqual(t.engine.of('init'), [{ box: '', profile: 'stable', bufferMs: 3000, quickStart: false }]);
   assert.deepStrictEqual(t.engine.of('loadChannels'), [{ separate: true, radio: true }]);
 });
 
-test('settings as delivered: the known keys only, 1 s buffer and 2 s tune gap; the version is 1.0', () => {
+test('settings as delivered: the known keys only, 1 s buffer; the version is 1.0', () => {
   const t = setup({ channels: false });
-  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, gap: 0, quick: false, diag: false });
+  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, quick: false, diag: false });
   assert.strictEqual(createStore.VERSION, 'Fritizen 1.2.0');
 });
 
@@ -133,8 +134,8 @@ test('firstFrame fills zap, tracks, epg, signal and stats are stored, rtpLoss be
   assert.deepStrictEqual(t.s().zap, { ms: 0, same: false, method: '–' });
 });
 
-test('packet loss hint is shown once per tune; it suggests a larger buffer unless the largest is set', () => {
-  const HINT = 'Datenverluste im Netz erkannt – ein größerer Puffer in den Einstellungen kann helfen';
+test('packet loss hint is shown once per tune; it names the network, not the buffer, whatever the buffer is', () => {
+  const HINT = 'Datenverluste im Netz erkannt – ein LAN-Kabel oder besseres WLAN kann helfen';
   const t = setup();
   t.engine.emit('stats', { kbps: 1, rtpLoss: 19, ccErrors: 0 });   // below the threshold
   assert.strictEqual(t.s().toast, '');
@@ -147,13 +148,12 @@ test('packet loss hint is shown once per tune; it suggests a larger buffer unles
   t.press('chup');                                                  // a new tune: once again
   t.engine.emit('stats', { kbps: 1, rtpLoss: 20, ccErrors: 0 });
   assert.strictEqual(t.s().toast, HINT);
-  // the text by the setting "Puffer": 1 s and 2 s can still grow, 3 s cannot
   const text = (buffer) => {
     const u = setup({ deps: { settings: { buffer } } });
     u.engine.emit('stats', { kbps: 1, rtpLoss: 37, ccErrors: 0 });
     return u.s().toast;
   };
-  assert.deepStrictEqual([text(0), text(1), text(2)], [HINT, HINT, 'Datenverluste im Netz erkannt']);
+  assert.deepStrictEqual([text(0), text(1), text(2)], [HINT, HINT, HINT]);
 });
 
 test('channels reload keeps the tuned channel; unknown tuned channel retunes the first', () => {
@@ -1546,14 +1546,13 @@ test('settings: rows wrap, values cycle with left/right/OK', () => {
   const t = setup();
   t.press('blue');
   t.press('up');
-  assert.strictEqual(t.s().setRow, 11);
+  assert.strictEqual(t.s().setRow, 10);
   t.press('down');
   assert.strictEqual(t.s().setRow, 0);
   const rows = t.store.setRows();
-  assert.deepStrictEqual(rows.map((r) => r.key), ['addr', 'separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer', 'gap', 'quick', 'diag', 'reset', 'about']);
-  assert.deepStrictEqual(rows.slice(6, 9).map((r) => [r.label, r.values]), [
+  assert.deepStrictEqual(rows.map((r) => r.key), ['addr', 'separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer', 'quick', 'diag', 'reset', 'about']);
+  assert.deepStrictEqual(rows.slice(6, 8).map((r) => [r.label, r.values]), [
     ['Puffer', ['1 Sekunde', '2 Sekunden', '3 Sekunden']],
-    ['Umschaltpause', ['2 Sekunden', '3 Sekunden', '4 Sekunden']],
     ['Schneller umschalten (experimentell)', ['An', 'Aus']]
   ]);
   t.press('down', 'down', 'down', 'down', 'down');     // arrowZap
@@ -1565,11 +1564,11 @@ test('settings: rows wrap, values cycle with left/right/OK', () => {
   assert.strictEqual(t.s().set.arrowZap, true);
   t.press('ok');
   assert.strictEqual(t.s().set.arrowZap, false);
-  t.press('down', 'down', 'down', 'down', 'ok');       // past buffer, gap and quick to diag (off by default)
+  t.press('down', 'down', 'down', 'ok');       // past buffer and quick to diag (off by default)
   assert.strictEqual(t.store.setRows()[t.s().setRow].key, 'diag');
   assert.strictEqual(t.s().set.diag, true);
   assert.deepStrictEqual(t.engine.sent.filter((m) => m.type === 'loadChannels' || m.type === 'init'), []);
-  assert.deepStrictEqual(t.storage.m['ftv.settings'], { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: false, buffer: 0, gap: 0, quick: false, diag: true });
+  assert.deepStrictEqual(t.storage.m['ftv.settings'], { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: false, buffer: 0, quick: false, diag: true });
 });
 
 test('settings: the last row opens the page "Über Fritizen"; OK or Back lead back to it', () => {
@@ -1587,7 +1586,7 @@ test('settings: the last row opens the page "Über Fritizen"; OK or Back lead ba
       assert.strictEqual(t.s().overlay, 'about');
       t.press(close);
       assert.strictEqual(t.s().overlay, 'settings');
-      assert.strictEqual(t.s().setRow, 11, 'back on the row it was opened from');
+      assert.strictEqual(t.s().setRow, 10, 'back on the row it was opened from');
     }
   }
   assert.strictEqual(t.storage.m['ftv.settings'].arrowZap, true);
@@ -1603,7 +1602,7 @@ test('settings: the last row opens the page "Über Fritizen"; OK or Back lead ba
 test('settings: "Schneller umschalten" is off by default, goes to the engine with init and is stored', () => {
   const t = setup();
   t.engine.clear();
-  t.press('blue', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down');
+  t.press('blue', 'down', 'down', 'down', 'down', 'down', 'down', 'down');
   assert.strictEqual(t.store.setRows()[t.s().setRow].key, 'quick');
   assert.deepStrictEqual([t.s().set.quick, t.store.setIdx('quick')], [false, 1]);
   t.press('right');
@@ -1614,43 +1613,29 @@ test('settings: "Schneller umschalten" is off by default, goes to the engine wit
   assert.deepStrictEqual(t.engine.of('tune'), [], 'the running channel goes on');
 });
 
-test('settings: buffer and tune gap cycle through three values and send init with them', () => {
+test('settings: the buffer cycles through three values and sends init with each', () => {
   const t = setup();
   t.store.setBox('192.168.0.1');
   t.engine.clear();
   const row = () => t.store.setRows()[t.s().setRow].key;
   const last = () => { const all = t.engine.of('init'); return [all.length, all[all.length - 1]]; };
-  const init = (profile, bufferMs, minTuneGapMs) => ({ box: '192.168.0.1', profile, bufferMs, minTuneGapMs, quickStart: false });
+  const init = (profile, bufferMs) => ({ box: '192.168.0.1', profile, bufferMs, quickStart: false });
   t.press('blue', 'down', 'down', 'down', 'down', 'down', 'down');
   assert.deepStrictEqual([row(), t.store.setIdx('buffer')], ['buffer', 0]);
   t.press('right');
   assert.deepStrictEqual([t.s().set.buffer, t.store.setIdx('buffer')], [1, 1]);
-  assert.deepStrictEqual(last(), [1, init('stable', 2000, 2000)]);
+  assert.deepStrictEqual(last(), [1, init('stable', 2000)]);
   t.press('ok');
   assert.strictEqual(t.s().set.buffer, 2);
-  assert.deepStrictEqual(last(), [2, init('stable', 3000, 2000)]);
+  assert.deepStrictEqual(last(), [2, init('stable', 3000)]);
   t.press('right');                            // wraps
   assert.strictEqual(t.s().set.buffer, 0);
-  assert.deepStrictEqual(last(), [3, init('fast', 1000, 2000)]);
+  assert.deepStrictEqual(last(), [3, init('fast', 1000)]);
   t.press('left');
   assert.strictEqual(t.s().set.buffer, 2);
-  assert.deepStrictEqual(last(), [4, init('stable', 3000, 2000)]);
-  t.press('down');
-  assert.deepStrictEqual([row(), t.store.setIdx('gap')], ['gap', 0]);
-  t.press('right');
-  assert.deepStrictEqual([t.s().set.gap, t.store.setIdx('gap')], [1, 1]);
-  assert.deepStrictEqual(last(), [5, init('stable', 3000, 3000)]);
-  t.press('ok');
-  assert.strictEqual(t.s().set.gap, 2);
-  assert.deepStrictEqual(last(), [6, init('stable', 3000, 4000)]);
-  t.press('right');                            // wraps
-  assert.strictEqual(t.s().set.gap, 0);
-  assert.deepStrictEqual(last(), [7, init('stable', 3000, 2000)]);
-  t.press('left', 'up', 'right');              // gap 4 s; buffer back to 1 s: the profile follows the buffer only
-  assert.deepStrictEqual([t.s().set.buffer, t.s().set.gap], [0, 2]);
-  assert.deepStrictEqual(last(), [9, init('fast', 1000, 4000)]);
-  assert.deepStrictEqual([t.storage.m['ftv.settings'].buffer, t.storage.m['ftv.settings'].gap], [0, 2]);
-  // neither reloads the channel list nor tunes
+  assert.deepStrictEqual(last(), [4, init('stable', 3000)]);
+  assert.strictEqual(t.storage.m['ftv.settings'].buffer, 2);
+  // it neither reloads the channel list nor tunes
   assert.deepStrictEqual(t.engine.sent.filter((m) => m.type !== 'init'), []);
 });
 
