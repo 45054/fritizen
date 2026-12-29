@@ -907,6 +907,7 @@ them). No list entry's service is marked scrambled and no PMT has a CA descripto
 | Node relay | 4 hours of Das Erste HD | 3098 within 20 s, at the moment of the TV's highest load; otherwise 0 | 239 over 100 ms |
 | Node relay | 8 hours of Das Erste HD | 96 in the first 6.2 hours, 305 in the 1.7 hours after | 707 over 100 ms |
 | Node relay | 2 h 13 min of RTL Television (5.5 Mbit/s) | 0 | 52 of 100 ms or more, the longest 676 ms |
+| Node relay | about 2.5 hours of RTL Television, a second run | 0 | 48 of 100 ms or more, the longest 180 ms |
 | Node relay | 15 tunes of 1.3 to 3.6 minutes (Das Erste HD, ProSieben) | 27–301 in each, mostly in bursts of 50–290 within 10–20 s | 27–71 of 100 ms or more per tune |
 
 - **A pause is a delay, not a loss.** In the nine loss-free runs the next sequence number

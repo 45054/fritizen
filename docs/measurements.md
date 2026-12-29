@@ -246,8 +246,12 @@ buffer size. Skew by channel, on the TV or on recordings (`service/test/timing.t
   | 2 h 13 min | 52 | 28 |
 
   After the first 18 minutes 43 pauses came but 5 holds: at least 38 pauses passed without one.
-  Not known: when in the first 18 minutes the 23 came, how long each hold was, and whether a
-  buffer of 1000 ms would have done as well.
+  Not known: when in the first 18 minutes the 23 came and how long each hold was.
+- **The same channel again over about 2 h 30 min** (1.3.0, the buffer again 2000 ms by the
+  technical page, read by hand; "Schneller umschalten" not noted, the sound muted at both
+  readings): 14 holds, 324 ms in all, every one in the first 20 minutes. No RTP loss, no
+  continuity error. 3 delivery pauses after 20 minutes, 48 at the end, the longest 180 ms: the
+  45 later ones passed without a hold. A buffer of 1000 ms is not measured on this channel.
 
 ### 4.4 What follows
 
