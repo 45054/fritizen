@@ -2,39 +2,43 @@
 // E3 start-filling run on the TV (dev only; the page of the package tools/tv-e3.sh fill builds,
 // never part of the app). The setting "Schneller umschalten": what the filling ahead of the first
 // picture (POST /tune fill, service/lib/fill.js) saves, and when AVPlay holds. Unattended:
-//   Lilo.TV, ProSieben and Das Erste HD in turn, so every tune is a channel change; three rounds,
-//   in each every channel twice with the filling and twice without, taking turns. 36 tunes, each
+//   Lilo.TV, ProSieben, Das Erste HD and Sat.1 in turn, so every tune is a channel change; four
+//   rounds, in each every channel once per variant, the order turning: without the filling, with it,
+//   and with it and play() 500 or 1000 ms after AVPlay is prepared (playDelayMs). 64 tunes, each
 //   played for 20 s: prepareMs, zapMs, every hold with its time, retries, what the service filled in.
 // Everything else as the app has it (the engine's defaults, buffer 1000 ms). The result is the
-// table per channel and filling (R.summary): the median of prepareMs against that without,
-// and the holds by 5 s of playing.
+// table per channel and variant (R.summary): the median of zapMs against that without,
+// the holds by 5 s of playing, and those of LONG_MS or longer.
 // Box rules, the stop rule, the end by OK or Back, the resume after Home (with the round not
 // done): as round B (dev/e3/round-b.js), on dev/e3/common.js.
-// window.FTV_E3 = { report, timeScale (the 20 s; the tune gap stays), rounds (3), fills (the
-// fillings of a round) }. ES2017, classic script.
+// window.FTV_E3 = { report, timeScale (the 20 s; the tune gap stays), rounds (4), variants
+// (the ids of VARIANTS in a round) }. ES2017, classic script.
 (function () {
   'use strict';
   var U = window.FTV_E3U;
   var C0 = window.FTV_E3 || {};
   var ROUNDS = [];
-  for (var n = 1; n <= (C0.rounds || 3); n++) ROUNDS.push('r' + n);
-  var run = U.run({ kind: 'fritizen-e3-fill', name: 'Startfüllung', storeKey: 'ftv.e3.fill', limitMs: 32 * 60000, parts: ROUNDS });
+  for (var n = 1; n <= (C0.rounds || 4); n++) ROUNDS.push('r' + n);
+  var run = U.run({ kind: 'fritizen-e3-fill', name: 'Startfüllung', storeKey: 'ftv.e3.fill2', limitMs: 32 * 60000, parts: ROUNDS });
   var R = run.R, T = run.T, brief = U.brief, errText = U.errText;
   var GAP_MS = 4500;                 // between two tunes, never scaled
   var TUNE_WAIT_MS = 25000;
   var WATCH_MS = T(20000), BIN_MS = T(5000);
   var BOX_WAIT_MS = T(60000);
-  var FILLS = C0.fills || ['off', 'es2', 'off', 'es2'];
-  R.rules = { tuneGapMs: GAP_MS, tuneWaitMs: TUNE_WAIT_MS, watchMs: WATCH_MS, boxWaitMs: BOX_WAIT_MS, noAnswerMs: 3000, fills: FILLS };
+  var LONG_MS = 20;                  // a field of 50 Hz video
+  var VARIANTS = [
+    { id: 'off', fill: 'off', delay: 0 }, { id: 'es2', fill: 'es2', delay: 0 },
+    { id: 'es2+500', fill: 'es2', delay: 500 }, { id: 'es2+1000', fill: 'es2', delay: 1000 }
+  ].filter(function (v) { return !C0.variants || C0.variants.indexOf(v.id) >= 0; });
+  R.rules = { tuneGapMs: GAP_MS, tuneWaitMs: TUNE_WAIT_MS, watchMs: WATCH_MS, boxWaitMs: BOX_WAIT_MS, noAnswerMs: 3000, variants: VARIANTS, longMs: LONG_MS };
   var channels = [], defaults = null, sent = 0, total = 0;
 
-  // the tunes of round r (0, 1, ...): [channel, filling]
+  // the tunes of round r (0, 1, ...): [channel, variant]
   function planOf(r) {
     var out = [];
-    FILLS.forEach(function (f, s) {
+    VARIANTS.forEach(function (f, s) {
       channels.forEach(function (ch, c) {
-        var fill = FILLS[(s + c + r) % FILLS.length];
-        out.push([ch, fill]);
+        out.push([ch, VARIANTS[(s + c + r) % VARIANTS.length]]);
       });
     });
     return out;
@@ -65,16 +69,18 @@
     ['mark', 'firstFrame', 'engine', 'player', 'tracks', 'avTracks', 'facts', 'phases', 'options', 'label', 'requestedAtMs'].forEach(function (k) { delete rec[k]; });
   }
 
-  async function one(P, ch, fill) {
+  async function one(P, ch, v) {
     var stopWatch = null;
     try {
       var rec = await run.tune(ch, {
-        gapMs: GAP_MS, waitMs: 0, label: ch.name + ' ' + fill, beforeSend: function () { return run.noPending(3000); },
-        options: { bufferMs: defaults.bufferMs, svcTune: Object.assign({}, defaults.svcTune, { fill: fill }), minTuneGapMs: 4000, retryPrepare: defaults.retryPrepare }
+        gapMs: GAP_MS, waitMs: 0, label: ch.name + ' ' + v.id, beforeSend: function () { return run.noPending(3000); },
+        options: { bufferMs: defaults.bufferMs, svcTune: Object.assign({}, defaults.svcTune, { fill: v.fill }), minTuneGapMs: 4000, retryPrepare: defaults.retryPrepare, playDelayMs: v.delay }
       });
       rec.n = ++sent;
       rec.round = P.id;
-      rec.fill = fill;
+      rec.variant = v.id;
+      rec.fill = v.fill;
+      rec.playDelayMs = v.delay;
       openRec = rec;
       P.tunes.push(rec);
       showRunning(true);
@@ -87,7 +93,7 @@
       }
       take(rec);
       run.save();
-      run.progress(sent + '/' + total + ' ' + ch.name + ' ' + fill + ': ' + rec.result + (rec.error ? ' ' + rec.error.code : '') + ', prepare ' + rec.prepareMs + ' ms, zap ' + rec.zapMs +
+      run.progress(sent + '/' + total + ' ' + ch.name + ' ' + v.id + ': ' + rec.result + (rec.error ? ' ' + rec.error.code : '') + ', prepare ' + rec.prepareMs + ' ms, zap ' + rec.zapMs +
         ' ms, Aussetzer ' + rec.holds + (rec.retries ? ', Versuche ' + (rec.retries + 1) : ''));
     } finally { if (stopWatch) stopWatch(); }
   }
@@ -104,24 +110,30 @@
     var all = [];
     ROUNDS.forEach(function (id) { if (R.parts[id]) all = all.concat(R.parts[id].tunes || []); });
     var rows = [];
-    var order = ['off', 'es2'];
     (R.channels || []).forEach(function (ch) {
       var base = null;
-      order.forEach(function (fill) {
-        var ts = all.filter(function (t) { return t.channel.id === ch.id && t.fill === fill; });
+      VARIANTS.forEach(function (v) {
+        var ts = all.filter(function (t) { return t.channel.id === ch.id && t.variant === v.id; });
         if (!ts.length) return;
         // a tune AVPlay ran only on the retry says nothing about the filling's prepare
         var clean = ts.filter(function (t) { return t.result === 'playing' && !t.retries; });
         var row = {
-          channel: ch.name, fill: fill, tunes: ts.length, playing: ts.filter(function (t) { return t.result === 'playing'; }).length,
+          channel: ch.name, variant: v.id, fill: v.fill, tunes: ts.length, playing: ts.filter(function (t) { return t.result === 'playing'; }).length,
           retried: ts.filter(function (t) { return t.retries; }).length, errors: ts.filter(function (t) { return t.error; }).map(function (t) { return t.error.code; }),
           prepareMs: dist(clean.map(function (t) { return t.prepareMs; })), zapMs: dist(clean.map(function (t) { return t.zapMs; })),
           holds: clean.reduce(function (a, t) { return a + (t.holds || 0); }, 0), holdMs: clean.reduce(function (a, t) { return a + (t.holdMs || 0); }, 0), againstOffMs: null,
+          long: 0, longMs: 0, longTunes: 0,   // the holds of LONG_MS or longer, their time, the tunes with one
           holdsBy: [0, 0, 0, 0]        // in the first 5 s of playing, the second, ...
         };
+        clean.forEach(function (t) {
+          var l = (t.holdsAt || []).filter(function (h) { return h[1] >= LONG_MS; });
+          row.long += l.length;
+          row.longMs += l.reduce(function (a, h) { return a + h[1]; }, 0);
+          if (l.length) row.longTunes += 1;
+        });
         clean.forEach(function (t) { (t.holdsAt || []).forEach(function (h) { row.holdsBy[Math.max(0, Math.min(3, Math.floor(h[0] / BIN_MS)))] += 1; }); });
-        if (fill === 'off') base = row.prepareMs;
-        else if (base && row.prepareMs) row.againstOffMs = row.prepareMs.median - base.median;
+        if (v.id === 'off') base = row.zapMs;
+        else if (base && row.zapMs) row.againstOffMs = row.zapMs.median - base.median;
         rows.push(row);
       });
     });
@@ -185,7 +197,7 @@
     run.setPhase('running');
     var ok = await run.loadList();
     if (!ok) { run.end('box', 'channel list fetch failed: ' + JSON.stringify(R.list)); run.check(); }
-    channels = [run.byName(/^lilo\.?\s*tv$/i, 'tv'), run.byName(/^prosieben$/i, 'tv'), run.byName(/^das erste hd$/i, 'tv')].filter(Boolean);
+    channels = [run.byName(/^lilo\.?\s*tv$/i, 'tv'), run.byName(/^prosieben$/i, 'tv'), run.byName(/^das erste hd$/i, 'tv'), run.byName(/^sat\.?\s*1$/i, 'tv')].filter(Boolean);
     R.channels = channels.map(brief);
     run.progress('Sender: ' + channels.map(function (c) { return c.name + ' (' + c.mux + ')'; }).join(', '), R.channels);
     if (channels.length < 2) { R.error = 'fewer than two of the channels are in the list'; run.end('failure', R.error); run.check(); }

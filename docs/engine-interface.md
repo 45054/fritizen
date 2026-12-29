@@ -684,6 +684,7 @@ in a worker. What it does beyond the notes above:
   | `svcTune` | `{ psi: 'pat', latm: 'adts', text: null, fill: null }` | Options of every `POST /tune` ([service-interface.md](service-interface.md#post-tune)): `psi` `box` \| `pat` \| `patpmt`, `latm` `pass` \| `adts` \| `adts2`, `text` `pass` \| `drop` (teletext and subtitle PIDs left out of the player's stream), `fill` `off` \| `es2` (2 MiB without content ahead of the first picture, set by `init.quickStart`, [measurements.md §3.10](measurements.md#310-bytes-without-content-ahead-of-the-first-picture)); `null` = the service's default (`box`, `pass`, `pass`, `off`). `psi: 'pat'`: AVPlay finds no programme behind the 32nd of a PAT; with a PAT that names the tuned programme alone such stations play ([measurements.md §5.4](measurements.md#54-radio-stations-that-do-not-play)). `latm: 'adts'`: radio sound (AAC-LATM) plays through AVPlay only rewrapped ([measurements.md §5.1](measurements.md#51-radio-sound-latm-passed-on-or-rewrapped-as-adts)); channels without LATM are not touched. Unknown values are left out (and logged once). `configure({ svcTune })` merges, `svcTune: null` resets all four to `null`. |
   | `minTuneGapMs` | 2000 | Least time between two tune requests to the service, to protect the box ([fritzbox.md §5](fritzbox.md#5-changing-channels-the-box-restart-and-the-2-second-rule); 2 s apart was run on the TV, [measurements.md §3.6](measurements.md#36-channel-changes-2-s-apart); nothing below has been tried). Values below 2000 count as 2000 (`FTV.ENGINE_LIMITS.minTuneGapMs`); `null` = the default. The interface has no setting for it. The service keeps a gap of its own (at least 1500 ms; 2000 ms on the TV). |
   | `retryPrepare` | 1 | Players opened again on the open session after a failed prepare (0–3). |
+  | `playDelayMs` | 0 | `play()` comes this long after AVPlay is prepared (0–3000 ms). The app does not wait; the start-filling run asks whether the short holds of `fill: 'es2'` go away with a wait ([RUN.md](../dev/e3/RUN.md#start-filling)). |
   | `earlyStart` | `true` | Launch the service when `js/engine.js` loads (above). Read from `FTV_ENGINE_CONFIG` only. |
   | `prepareTimeoutMs` | 7000 | AVPlay's `prepareAsync` without a callback for this long counts as a failed prepare. |
   | `runTimeoutMs` | 4000 | AVPlay's clock not moving this long after `play()` counts as a failed stage. |
@@ -722,7 +723,7 @@ in a worker. What it does beyond the notes above:
   `offline` events; default the page's window).
   `engine.real` holds diagnostics (`snapshot()`, `log()`, `current()`, `lastStats()` – the
   service's last `stats` event as it came –, `channels()`, `close()`, and the parts `config`,
-  `service`, `player`) and, for test pages, `configure(patch)` (`{ bufferMs, svcTune, minTuneGapMs, retryPrepare }`, each
+  `service`, `player`) and, for test pages, `configure(patch)` (`{ bufferMs, svcTune, minTuneGapMs, retryPrepare, playDelayMs }`, each
   optional, from the next tune on; returns `options()`) and `options()` (the values the next
   tune would use, after the clamps). They are not part of the message contract; the app's
   interface does not call them.

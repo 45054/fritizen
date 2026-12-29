@@ -124,6 +124,7 @@ function channels() {
   if (!have('ProSieben')) list.push(synthTv('ProSieben', 346, { width: 720, height: 576, interlaced: true, fps: 25, aspect: '16:9' }, 0x04));
   if (!have('QVC HD')) list.push(synthTv('QVC HD', 354, { width: 1920, height: 1080, interlaced: true, fps: 25, aspect: '16:9' }, 0x81));
   if (!have('Lilo.TV')) list.push(synthTv('Lilo.TV', 362, { width: 720, height: 576, interlaced: true, fps: 25, aspect: '16:9' }, 0x04));
+  list.push(synthTv('Sat.1', 378, { width: 720, height: 576, interlaced: true, fps: 25, aspect: '16:9' }, 0x04));
   list.push(synthTv('wedotv Movies HD', 370, { width: 1920, height: 1080, interlaced: false, fps: 25, aspect: '16:9' }, 0x0f));
   return { list, source: fx ? 'fixtures (' + fx + ') and synthetic' : 'synthetic' };
 }
@@ -763,15 +764,18 @@ function checksFill(run) {
   check('no page errors', (r.errors || []).length === 0, JSON.stringify(r.errors || []).slice(0, 500));
   check('the service started late, as on the TV, and the page waited for it', run.late.ok, run.late.info);
   if (run.name === 'fill') {
-    check('report arrived, the round done', r.ok && r.finished && r.finishReason === 'all parts' && tunes.length === 12, (r.finishReason || r.error || '') + ', ' + tunes.length + ' tunes, ' + Math.round((r.wallMs || 0) / 1000) + ' s');
-    const odd = tunes.filter((t) => t.result !== 'playing' || typeof t.prepareMs !== 'number' || typeof t.zapMs !== 'number' || typeof t.holds !== 'number' || t.holds !== 1 || !t.holdsAt || t.holdsAt.length !== 1 || !(t.holdsAt[0][0] > 250 && t.holdsAt[0][0] < 750) || !(t.holdsAt[0][1] > 50 && t.holdsAt[0][1] < 300) || t.svcFill !== t.fill ||
+    check('report arrived, the round done', r.ok && r.finished && r.finishReason === 'all parts' && tunes.length === 16, (r.finishReason || r.error || '') + ', ' + tunes.length + ' tunes, ' + Math.round((r.wallMs || 0) / 1000) + ' s');
+    const odd = tunes.filter((t) => t.result !== 'playing' || typeof t.prepareMs !== 'number' || typeof t.zapMs !== 'number' || typeof t.holds !== 'number' || t.holds !== 1 || !t.holdsAt || t.holdsAt.length !== 1 || !(t.holdsAt[0][0] > 250 && t.holdsAt[0][0] < 750) || !(t.holdsAt[0][1] > 50 && t.holdsAt[0][1] < 300) || t.svcFill !== t.fill || t.playDelayMs !== { off: 0, es2: 0, 'es2+500': 500, 'es2+1000': 1000 }[t.variant] ||
       (t.fill === 'off' ? t.filled !== 0 : !(t.filled >= Number(t.fill.slice(-1)) * 1048576)));
-    check('every tune played, with prepareMs, zapMs, its hold where it was, and filled as asked', tunes.length && odd.length === 0, odd.map((t) => t.n + ' ' + t.channel.name + ' ' + t.fill + ': ' + t.result + ', filled ' + t.filled + ', holds ' + JSON.stringify(t.holdsAt)).join('; '));
+    check('every tune played, with prepareMs, zapMs, its hold where it was, and filled as asked', tunes.length && odd.length === 0, odd.map((t) => t.n + ' ' + t.channel.name + ' ' + t.variant + ': ' + t.result + ', filled ' + t.filled + ', holds ' + JSON.stringify(t.holdsAt)).join('; '));
+    // the wait lies between prepared and play(), nowhere else
+    const wait = tunes.map((t) => (t.marks ? t.marks.running - t.marks.prepared - t.playToRunMs : NaN) - t.playDelayMs);
+    check('play() came as long after AVPlay was prepared as the variant says', wait.length && wait.every((w) => w >= -5 && w < 250), wait.join(' '));
     const s = r.summary || [];
-    const of = (c, f) => s.find((x) => x.channel === c && x.fill === f) || {};
+    const of = (c, f) => s.find((x) => x.channel === c && x.variant === f) || {};
     const names = (r.channels || []).map((c) => c.name);
     // this AVPlay waits for 1.5 MiB: the table has to show it
-    check('the table shows this AVPlay\'s threshold: 2 MiB take the wait away', names.length === 3 && names.every((c) => {
+    check('the table shows this AVPlay\'s threshold: 2 MiB take the wait away', names.length === 4 && names.every((c) => {
       const off = of(c, 'off'), es = of(c, 'es2');
       return off.prepareMs && es.prepareMs && es.prepareMs.median < 700 && es.againstOffMs < -500;
     }), names.map((c) => c + ' ' + ['off', 'es2'].map((f) => f + ' ' + (of(c, f).prepareMs ? of(c, f).prepareMs.median : '-')).join(', ')).join('; '));
@@ -783,7 +787,7 @@ function checksFill(run) {
     check('requests at the box after the failure: no SETUP, no PLAY, at most the service\'s one TEARDOWN retry', ad.first && ad.first.method === 'TEARDOWN' && !ad.by.SETUP && !ad.by.PLAY && ad.later.length <= 1, JSON.stringify(ad.list));
     // the fifth is the one whose TEARDOWN got no answer
     check('the four tunes before the failure and the one it cut are in the report with the table', tunes.length === 5 && tunes.slice(0, 4).every((t) => t.result === 'playing' && typeof t.prepareMs === 'number') && tunes[4].endedBy === 'box' && tunes.every((t) => !t.engine) && (r.summary || []).length >= 4,
-      tunes.map((t) => t.n + ' ' + t.fill + ' ' + (t.endedBy || t.result)).join(', ') + '; ' + (r.summary || []).length + ' rows');
+      tunes.map((t) => t.n + ' ' + t.variant + ' ' + (t.endedBy || t.result)).join(', ') + '; ' + (r.summary || []).length + ' rows');
   }
   boxChecks(run, check, 4500);
   check('OK on the last screen closes the app', !!run.exited, run.exited ? run.exited.say : 'no exit');

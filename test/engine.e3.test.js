@@ -73,6 +73,35 @@ test('E3 engine: stats carry delivery pauses, player holds, buffer and service f
   assert.ok(snap.nHolds >= 1 && snap.holdMs >= 1000, JSON.stringify({ nHolds: snap.nHolds, holdMs: snap.holdMs }));
 }));
 
+test('E3 engine: playDelayMs holds play() back after prepare, 0 by default; a change meanwhile drops it', { skip }, () => withEngine({}, async (e) => {
+  await e.boot();
+  const hd = e.channel('Test HD'), sd = e.channel('Test SD');
+  const wait = () => { const m = e.engine.real.current().marks; return m.running - m.prepared - e.last('firstFrame').playToRunMs; };
+  assert.strictEqual(e.engine.real.options().playDelayMs, 0);
+  e.engine.send('tune', { channelId: hd.id });
+  await e.playing('Test HD');
+  assert.ok(wait() < 100, 'waited ' + wait());
+  assert.strictEqual(e.engine.real.configure({ playDelayMs: 9999 }).playDelayMs, 3000);
+  assert.strictEqual(e.engine.real.configure({ playDelayMs: -1 }).playDelayMs, 0);
+  e.engine.real.configure({ playDelayMs: 600 });
+  e.setMark();
+  e.engine.send('tune', { channelId: sd.id });
+  await e.playing('Test SD');
+  assert.ok(wait() >= 590 && wait() < 900, 'waited ' + wait());
+  // another channel while play() waits: the first one never runs
+  e.engine.real.configure({ playDelayMs: 3000 });
+  e.engine.send('tune', { channelId: hd.id });
+  for (let i = 0; i < 100 && e.engine.real.current().marks.prepared === undefined; i++) await env.sleep(50);
+  assert.ok(e.engine.real.current().marks.prepared !== undefined, 'prepared');
+  e.engine.real.configure({ playDelayMs: 0 });
+  e.setMark();
+  e.engine.send('tune', { channelId: sd.id });
+  await e.playing('Test SD');
+  await env.sleep(1500);
+  assert.deepStrictEqual(e.since().filter((m) => m.type === 'firstFrame').map((m) => m.payload.channelId), [sd.id]);
+  assert.deepStrictEqual(errorOf(e), []);
+}));
+
 test('E3 engine: bufferMs reaches setBufferingParam (per profile, a number, the clamp, 1.5 s)', { skip }, () => withEngine({ engine: { config: { bufferMs: 2000 } } }, async (e) => {
   await e.boot();
   const hd = e.channel('Test HD'), sd = e.channel('Test SD');

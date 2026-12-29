@@ -24,7 +24,7 @@ answering, or internet or phone in the house fail, stop the run at once: OK or B
 | tune gap | `gap` | `fritizen-e3-gap.wgt` | 900 | `summary-u.js` | 2 min | 20, half of them 2 s apart | fast channel changes |
 | round C | `round-c` | `fritizen-e3-c.wgt` | 4200 | `summary-u.js` | 50 min | 6 | the app disappears once for about 10 s, then Das Erste HD for long stretches and ProSieben |
 | 100 changes | `zap` | `fritizen-e3-zap.wgt` | 1800 | `summary-u.js` | 9 min | 100, one about every 5 s | changes across the channel list, radio included |
-| start filling | `fill` | `fritizen-e3-fill.wgt` | 2400 | `summary-u.js` | 15 min | 36, one about every 24 s | Lilo.TV, ProSieben and Das Erste HD in turn |
+| start filling | `fill` | `fritizen-e3-fill.wgt` | 2400 | `summary-u.js` | 27 min | 64, one about every 24 s | Lilo.TV, ProSieben, Das Erste HD and Sat.1 in turn |
 
 Each package has the app's id `Fritizen01.Fritizen` and **replaces** the installed app: one run at a
 time, and the app back at the end. Rounds B, C and `zap` have the service probe
@@ -40,7 +40,7 @@ unchanged and adds figures of processor and memory.
 | tune gap | Das Erste HD, ProSieben, QVC HD, Lilo.TV; ZDF HD and wedotv Movies HD as substitutes | goes on with the others; needs two multiplexes |
 | round C | Das Erste HD, ProSieben | ProSieben is replaced by Das Erste HD; without Das Erste HD the run ends |
 | 100 changes | one channel of every multiplex in the list | needs two multiplexes |
-| start filling | Lilo.TV, ProSieben, Das Erste HD | goes on with the others; needs two |
+| start filling | Lilo.TV, ProSieben, Das Erste HD, Sat.1 | goes on with the others; needs two |
 
 To use others, change the names in the page's script (`tv-run.js` is round A's).
 
@@ -312,22 +312,34 @@ The setting "Schneller umschalten (experimentell)": the service puts 2 MiB of ze
 stream ahead of the first picture (`fill: "es2"` of [POST /tune](../../docs/service-interface.md#post-tune)),
 and AVPlay is prepared sooner. The box notices nothing of it. A first run compared six fillings and
 kept this one ([measurements.md §3.10](../../docs/measurements.md#310-bytes-without-content-ahead-of-the-first-picture));
-it brought more short holds. This run asks when they come, and whether they end.
+it brought more short holds. A second run showed that the longer ones come in the first 3 s, and on Sat.1
+they were heard. This run asks whether they go away when `play()` waits after AVPlay is prepared, so
+that more of the programme has come in, and what is left of the gain.
 
-Three rounds. In each, every channel is tuned twice with the filling and twice without, taking turns,
-and plays for 20 s. The run ends after 32 minutes at the latest.
+| variant | filling | `play()` after prepared |
+|---|---|---|
+| `off` | none | at once |
+| `es2` | 2 MiB | at once (the setting as it is) |
+| `es2+500` | 2 MiB | after 500 ms |
+| `es2+1000` | 2 MiB | after 1000 ms |
+
+Four rounds. In each, every channel is tuned once per variant, taking turns, and plays for 20 s. The run
+ends after 32 minutes at the latest. Leave the sound on, and note what you hear after a change.
 
 `node summary-u.js results/fill.json` prints the median (min-max) of `prepareMs` and `zapMs` per
-channel, with (`es2`) and without (`off`); `against off` is the distance of the two medians, `per 5 s`
-the number of holds in the first 5 s of playing, the second, the third and the rest. Tunes AVPlay ran
+channel and variant; `against off` is the distance of the median `zapMs` to that of `off`, `20 ms+ (tunes)`
+the holds of 20 ms (a field of 50 Hz video) or longer with their time and the number of tunes that had
+one, `per 5 s` the number of holds in the first 5 s of playing, the second, the third and the rest. Tunes AVPlay ran
 only on a retry are left out and counted under `retried`. `--part r1` prints round 1. Every tune in
 the report has its holds as `holdsAt`, `[ms after the clock ran, length in ms]`: all up to 40, of
 more the first 20 and the last 20.
 
-| `per 5 s` with `es2` | means |
+Decided before the run, by `20 ms+` and `against off`, for the shorter wait that passes:
+
+| a variant with a wait | means |
 |---|---|
-| falls to that of `off` | the holds belong to the start; the setting could become the default if nobody minds them |
-| stays above it | AVPlay goes on with too little in hand: a larger "Puffer" is worth a try |
+| no more tunes with a hold of 20 ms or longer than `off`, and still 0.5 s or more faster on Lilo.TV and Sat.1 | the setting gets this wait and can become the default |
+| holds stay, or the gain is gone | the filling and its setting go |
 
 Look at the lengths in `holdsAt` as well: the number counts a hold of 1 ms like one of 250 ms, and in
 the run of 2026-12-29 it stayed high on Lilo.TV with holds far shorter than a picture.

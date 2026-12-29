@@ -199,19 +199,26 @@ function zap(r) {
 }
 
 function fill(r) {
+  // of zapMs, worked out here: the reports from before the variants have that of prepareMs
+  const against = (x) => {
+    const o = (r.summary || []).find((y) => y.channel === x.channel && y.fill === 'off');
+    if (x.fill === 'off' || !o || !o.zapMs || !x.zapMs) return '-';
+    const v = x.zapMs.median - o.zapMs.median;
+    return (v > 0 ? '+' : '') + v;
+  };
   const out = [head(r)];
   const d = (x) => (x ? x.median + ' (' + x.min + '-' + x.max + ')' : '-');
   out.push('channels: ' + (r.channels || []).map((c) => c.name + ' (' + c.mux + ')').join(', ') + '; engine defaults ' + JSON.stringify(r.defaults || null));
-  out.push('  ' + pad('channel', 14) + pad('filling', 9) + pad('playing', 9) + pad('prepareMs', 19) + pad('against off', 13) + pad('zapMs', 19) + pad('holds/ms', 11) + pad('per 5 s', 13) + 'retried, errors');
+  out.push('  ' + pad('channel', 14) + pad('variant', 10) + pad('playing', 9) + pad('prepareMs', 19) + pad('zapMs', 19) + pad('against off', 13) + pad('holds/ms', 11) + pad('20 ms+ (tunes)', 16) + pad('per 5 s', 13) + 'retried, errors');
   let last = null;
   for (const x of r.summary || []) {
-    out.push('  ' + pad(x.channel === last ? '' : x.channel, 14) + pad(x.fill, 9) + pad(x.playing + '/' + x.tunes, 9) + pad(d(x.prepareMs), 19) +
-      pad(x.againstOffMs === null ? '-' : (x.againstOffMs > 0 ? '+' : '') + x.againstOffMs, 13) + pad(d(x.zapMs), 19) + pad(x.holds + '/' + x.holdMs, 11) + pad(x.holdsBy ? x.holdsBy.join(' ') : '-', 13) + x.retried + ' ' + JSON.stringify(x.errors));
+    out.push('  ' + pad(x.channel === last ? '' : x.channel, 14) + pad(x.variant || x.fill, 10) + pad(x.playing + '/' + x.tunes, 9) + pad(d(x.prepareMs), 19) + pad(d(x.zapMs), 19) +
+      pad(against(x), 13) + pad(x.holds + '/' + x.holdMs, 11) + pad(x.long === undefined ? '-' : x.long + '/' + x.longMs + ' (' + x.longTunes + ')', 16) + pad(x.holdsBy ? x.holdsBy.join(' ') : '-', 13) + x.retried + ' ' + JSON.stringify(x.errors));
     last = x.channel;
   }
   // what the service filled in must be what was asked for
   const odd = [].concat(...Object.keys(r.parts || {}).map((k) => r.parts[k].tunes || [])).filter((t) => t.result === 'playing' && !t.endedBy && (t.svcFill !== t.fill || (t.fill === 'off' ? t.filled !== 0 : !(t.filled >= Number(t.fill.slice(-1)) * 1048576))));
-  if (odd.length) out.push('NOT FILLED AS ASKED: ' + odd.map((t) => t.n + ' ' + t.channel.name + ' ' + t.fill + ': ' + t.svcFill + ', ' + t.filled + ' bytes').join('; ').slice(0, 600));
+  if (odd.length) out.push('NOT FILLED AS ASKED: ' + odd.map((t) => t.n + ' ' + t.channel.name + ' ' + (t.variant || t.fill) + ': ' + t.svcFill + ', ' + t.filled + ' bytes').join('; ').slice(0, 600));
   if (r.box) out.push('box stopped answering: ' + JSON.stringify(r.box).slice(0, 500));
   return out;
 }
