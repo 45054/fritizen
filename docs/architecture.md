@@ -229,7 +229,7 @@ the settings, whose first row is the box address.
 
 | where | name | what | after a reset |
 |---|---|---|---|
-| `localStorage` | `ftv.settings` | the ten settings, the box address (typed or found) among them | removed |
+| `localStorage` | `ftv.settings` | the nine settings, the box address (typed or found) among them | removed |
 | | `ftv.favs` | the favourites | removed |
 | | `ftv.last` | the last tuned channel | removed |
 | | `ftv.tab` | the list ▲ ▼ go through | removed |
