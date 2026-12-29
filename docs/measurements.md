@@ -184,8 +184,30 @@ played, without a retry. Median `zapMs`, in brackets that of `prepareMs`:
   spread. With 1 MiB the clock often started late (up to 1.2 s after `play()`), 4 MiB took longer.
 - **The price is short holds:** with 2 MiB in 7 of 9 tunes, 0.25 s per tune in the mean, mostly
   many of about 30 ms; without filling in 4 of 18 (TV channels), 0.03 s. *Inferred:* the player
-  starts with less in hand. Whether they end after the first seconds is not known: this run kept
-  their number only.
+  starts with less in hand. This run kept their number only; when
+  they come is the second run's question.
+
+**The second run: when the holds come.** The setting as it is (`es2`, 2 MiB) against none, three
+channels, 36 tunes of 20 s, buffer 1000 ms, six tunes per row. All played, without a retry, without
+RTP loss. Median `zapMs`; the holds as number / ms in all six tunes, by seconds of playing:
+
+| channel | filling | zapMs | 0–5 s | 5–10 s | 10–15 s | 15–20 s |
+|---|---|---|---|---|---|---|
+| Lilo.TV | none | 3763 | 6 / 7 | 3 / 2 | 4 / 0 | 6 / 9 |
+| | 2 MiB | 2101 | 38 / 1222 | 25 / 59 | 30 / 41 | 28 / 43 |
+| ProSieben | none | 2816 | 2 / 3 | 2 / 4 | 0 | 0 |
+| | 2 MiB | 2053 | 28 / 1715 | 11 / 61 | 6 / 20 | 2 / 1 |
+| Das Erste HD | none | 2483 | 5 / 372 | 0 | 0 | 0 |
+| | 2 MiB | 1928 | 7 / 836 | 2 / 2 | 0 | 0 |
+
+- **The change is 0.6–1.7 s shorter.** `prepareMs` falls by more (0.8–1.9 s), but the clock then
+  starts later after `play()`: 0.36 s in the median instead of 0.09 s.
+- **The holds that last belong to the start.** 32 holds with the filling took 20 ms (a field of 50 Hz
+  video) or longer, the longest 265 ms; 31 of them came in the first 3.2 s, one of 41 ms after
+  8.4 s. 94 % of the time held lies in the first 5 s, 0.21 s per tune (0.02 s without filling).
+- **Very short ones go on,** up to 16 ms and mostly below 5 ms: on Lilo.TV in every tune up to its
+  end, on ProSieben ever fewer. One tune of Lilo.TV without filling had them as well (19).
+- Nobody rated picture and sound in this run: whether either kind disturbs is open.
 
 The service keeps the 2 MiB (`fill: 'es2'`), behind the setting "Schneller umschalten
 (experimentell)", off by default.

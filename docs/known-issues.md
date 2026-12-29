@@ -41,9 +41,9 @@ use.
   Most of the time is AVPlay's own preparation, which grows as the bit rate falls; the box and
   the service take 0.15–1.04 s of it.
 - **What you can do:** the setting "Schneller umschalten (experimentell)", off by default, brings
-  the picture sooner: 2.0 instead of 4.1 s on Lilo.TV, 1.8 instead of 2.7 s on ProSieben, little on
-  Das Erste HD, nothing on radio. The price is more short holds (issue 3) in the first seconds,
-  perhaps longer: only the first 8 s were measured
+  the picture sooner: 2.1 instead of 3.8 s on Lilo.TV, 2.1 instead of 2.8 s on ProSieben, 1.9
+  instead of 2.5 s on Das Erste HD, nothing on radio. The price is more short holds (issue 3) in
+  the first 3 s, 0.2 s per change in the mean; later ones are almost all shorter than a picture
   ([measurements.md §3.10](measurements.md#310-bytes-without-content-ahead-of-the-first-picture)).
   The setting "Puffer" above 1 s makes changes slower.
 

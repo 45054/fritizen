@@ -85,8 +85,9 @@ Ideas, in no order. None is promised.
   Erste HD, 650 kbit/s on a radio station of 145 kbit/s. Leaving out the text PIDs in the
   service brought nothing ([measurements.md §6.4](measurements.md#64-leaving-out-the-teletext-and-subtitle-pids-text-drop)).
 - **A faster channel change** (issue 2): decide about "Schneller umschalten (experimentell)" after
-  some weeks of use: on for everyone without a setting, or out again. Open: when its holds end
-  ([dev/e3/RUN.md](../dev/e3/RUN.md#start-filling) records the times now), and whether they disturb.
+  some weeks of use: on for everyone without a setting, or out again. Its holds of 20 ms and more end
+  about 3 s after the start ([measurements.md §3.10](measurements.md#310-bytes-without-content-ahead-of-the-first-picture)).
+  Open: whether they disturb a viewer.
   Radio needs another way. The WASM Player would be faster
   for the 27 progressive H.264 channels only
   ([samsung-tizen.md §4](samsung-tizen.md#4-wasm-player-tizentvwasmelementarymediastreamsource)).

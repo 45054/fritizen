@@ -8,7 +8,9 @@ Unless its section says otherwise, a version is checked on one TV (Samsung The F
 FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-29
+
+One setting less, and a hint that names the right cause.
 
 - The setting "Umschaltpause" is gone: the pause between two channel changes that protects the
   FRITZ!Box is always 2 s, the value it had by default. A longer pause set before no longer applies.
