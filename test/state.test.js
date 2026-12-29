@@ -8,7 +8,7 @@ const { btt, ait } = require('./teletext.enc.js');
 
 // What `init` carries besides the box address with the settings as delivered: the 1 s buffer
 // ("Puffer"). The tune gap is the engine's own and no part of init.
-const INIT_DEFAULT = { profile: 'fast', bufferMs: 1000, quickStart: false };
+const INIT_DEFAULT = { profile: 'fast', bufferMs: 1000 };
 const initFor = (box) => Object.assign({ box }, INIT_DEFAULT);
 
 // The menu (Back in the plain picture): go to the row `key` and press OK. The rows that switch
@@ -51,7 +51,7 @@ function openTtx(t) {
 test('start sends init and loadChannels, then tunes the first channel', () => {
   const t = setup({ channels: false });
   assert.deepStrictEqual(t.engine.sent, [
-    { type: 'init', payload: { box: '', profile: 'fast', bufferMs: 1000, quickStart: false } },
+    { type: 'init', payload: { box: '', profile: 'fast', bufferMs: 1000 } },
     { type: 'loadChannels', payload: { separate: false, radio: true } }
   ]);
   assert.strictEqual(t.s().tuned, null);
@@ -88,13 +88,13 @@ test('settings and favourites are restored from storage', () => {
   assert.strictEqual(t.s().zapTab, 'hd');
   assert.strictEqual(t.s().set.buffer, 2);
   assert.ok(!('gap' in t.s().set), 'the setting "Umschaltpause" of 1.2 and before is dropped');
-  assert.deepStrictEqual(t.engine.of('init'), [{ box: '', profile: 'stable', bufferMs: 3000, quickStart: false }]);
+  assert.deepStrictEqual(t.engine.of('init'), [{ box: '', profile: 'stable', bufferMs: 3000 }]);
   assert.deepStrictEqual(t.engine.of('loadChannels'), [{ separate: true, radio: true }]);
 });
 
 test('settings as delivered: the known keys only, 1 s buffer; the version is 1.0', () => {
   const t = setup({ channels: false });
-  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, quick: false, diag: false });
+  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false });
   assert.strictEqual(createStore.VERSION, 'Fritizen 1.3.0');
 });
 
@@ -1546,14 +1546,13 @@ test('settings: rows wrap, values cycle with left/right/OK', () => {
   const t = setup();
   t.press('blue');
   t.press('up');
-  assert.strictEqual(t.s().setRow, 10);
+  assert.strictEqual(t.s().setRow, 9);
   t.press('down');
   assert.strictEqual(t.s().setRow, 0);
   const rows = t.store.setRows();
-  assert.deepStrictEqual(rows.map((r) => r.key), ['addr', 'separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer', 'quick', 'diag', 'reset', 'about']);
-  assert.deepStrictEqual(rows.slice(6, 8).map((r) => [r.label, r.values]), [
-    ['Puffer', ['1 Sekunde', '2 Sekunden', '3 Sekunden']],
-    ['Schneller umschalten (experimentell)', ['An', 'Aus']]
+  assert.deepStrictEqual(rows.map((r) => r.key), ['addr', 'separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer', 'diag', 'reset', 'about']);
+  assert.deepStrictEqual(rows.slice(6, 7).map((r) => [r.label, r.values]), [
+    ['Puffer', ['1 Sekunde', '2 Sekunden', '3 Sekunden']]
   ]);
   t.press('down', 'down', 'down', 'down', 'down');     // arrowZap
   assert.strictEqual(t.store.setIdx('arrowZap'), 0);
@@ -1564,11 +1563,11 @@ test('settings: rows wrap, values cycle with left/right/OK', () => {
   assert.strictEqual(t.s().set.arrowZap, true);
   t.press('ok');
   assert.strictEqual(t.s().set.arrowZap, false);
-  t.press('down', 'down', 'down', 'ok');       // past buffer and quick to diag (off by default)
+  t.press('down', 'down', 'ok');       // past buffer to diag (off by default)
   assert.strictEqual(t.store.setRows()[t.s().setRow].key, 'diag');
   assert.strictEqual(t.s().set.diag, true);
   assert.deepStrictEqual(t.engine.sent.filter((m) => m.type === 'loadChannels' || m.type === 'init'), []);
-  assert.deepStrictEqual(t.storage.m['ftv.settings'], { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: false, buffer: 0, quick: false, diag: true });
+  assert.deepStrictEqual(t.storage.m['ftv.settings'], { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: false, buffer: 0, diag: true });
 });
 
 test('settings: the last row opens the page "Über Fritizen"; OK or Back lead back to it', () => {
@@ -1586,7 +1585,7 @@ test('settings: the last row opens the page "Über Fritizen"; OK or Back lead ba
       assert.strictEqual(t.s().overlay, 'about');
       t.press(close);
       assert.strictEqual(t.s().overlay, 'settings');
-      assert.strictEqual(t.s().setRow, 10, 'back on the row it was opened from');
+      assert.strictEqual(t.s().setRow, 9, 'back on the row it was opened from');
     }
   }
   assert.strictEqual(t.storage.m['ftv.settings'].arrowZap, true);
@@ -1599,27 +1598,13 @@ test('settings: the last row opens the page "Über Fritizen"; OK or Back lead ba
   assert.strictEqual(t.store.screen(), 'error');
 });
 
-test('settings: "Schneller umschalten" is off by default, goes to the engine with init and is stored', () => {
-  const t = setup();
-  t.engine.clear();
-  t.press('blue', 'down', 'down', 'down', 'down', 'down', 'down', 'down');
-  assert.strictEqual(t.store.setRows()[t.s().setRow].key, 'quick');
-  assert.deepStrictEqual([t.s().set.quick, t.store.setIdx('quick')], [false, 1]);
-  t.press('right');
-  assert.deepStrictEqual([t.s().set.quick, t.store.setIdx('quick'), t.storage.m['ftv.settings'].quick], [true, 0, true]);
-  t.press('ok');
-  assert.strictEqual(t.s().set.quick, false);
-  assert.deepStrictEqual(t.engine.of('init').map((p) => p.quickStart), [true, false]);
-  assert.deepStrictEqual(t.engine.of('tune'), [], 'the running channel goes on');
-});
-
 test('settings: the buffer cycles through three values and sends init with each', () => {
   const t = setup();
   t.store.setBox('192.168.0.1');
   t.engine.clear();
   const row = () => t.store.setRows()[t.s().setRow].key;
   const last = () => { const all = t.engine.of('init'); return [all.length, all[all.length - 1]]; };
-  const init = (profile, bufferMs) => ({ box: '192.168.0.1', profile, bufferMs, quickStart: false });
+  const init = (profile, bufferMs) => ({ box: '192.168.0.1', profile, bufferMs });
   t.press('blue', 'down', 'down', 'down', 'down', 'down', 'down');
   assert.deepStrictEqual([row(), t.store.setIdx('buffer')], ['buffer', 0]);
   t.press('right');

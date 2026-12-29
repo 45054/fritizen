@@ -15,21 +15,15 @@
 // at the latest mark, so it is at most one GOP behind live; older data is not
 // kept (AVPlay plays from the oldest byte it is given: docs/samsung-tizen.md §3).
 //
-// With the tune option fill (fill.js) a reader that starts at a mark gets bytes
-// without content between those copies and the stream.
-//
 // With the start policy 'live' (teletext, subtitles) a reader starts with what
 // comes after it connected, nothing is kept behind the readers, and the stream
 // is paused (nothing copied, nothing held) whenever it has none.
 'use strict';
 
-const { fillPes } = require('./fill.js');
-
 const BLOCK = 256 * 1024;
 
 class StreamOut {
-  // opts: { name, flushMs, maxBytes, startPolicy: 'mark' | 'all' | 'live', maxBacklog, log, onReaderGone,
-  //   fill: bytes without content ahead of the first picture (fill.js), 0: none }
+  // opts: { name, flushMs, maxBytes, startPolicy: 'mark' | 'all' | 'live', maxBacklog, log, onReaderGone }
   constructor(opts) {
     this.name = opts.name;
     this.flushMs = opts.flushMs || 40;
@@ -38,8 +32,6 @@ class StreamOut {
     this.maxBacklog = opts.maxBacklog || 16 * 1024 * 1024;
     this.log = opts.log || function () {};
     this.onFirstByte = opts.onFirstByte || null;
-    this.fill = opts.fill || 0;
-    this.filled = 0;         // bytes of filling the newest reader got
     this.blocks = [];        // { buf, start (absolute offset of buf[0]), used }
     this.pos = 0;            // absolute bytes written
     this.flushed = 0;        // absolute bytes handed to readers
@@ -81,11 +73,10 @@ class StreamOut {
 
   // A reader may start at offset (absolute, at a TS packet boundary written
   // already or in this RTP packet); prefix: PAT/PMT packet copies; pts: of the
-  // keyframe there (ms), if known; head: a copy of the packet there, for the
-  // filling inside the video stream.
-  mark(offset, prefix, pts, head) {
+  // keyframe there (ms), if known.
+  mark(offset, prefix, pts) {
     if (this.closed) return;
-    const m = { offset: offset, prefix: prefix || [], at: Date.now(), pts: typeof pts === 'number' ? pts : null, head: head || null };
+    const m = { offset: offset, prefix: prefix || [], at: Date.now(), pts: typeof pts === 'number' ? pts : null };
     this.marks.push(m);
     if (this.marks.length > 8) this.marks.shift();
     for (let i = 0; i < this.readers.length; i++) {
@@ -146,13 +137,6 @@ class StreamOut {
     r.markAt = m.at;
     this.readerPts = m.pts === undefined ? null : m.pts;
     for (let i = 0; i < m.prefix.length; i++) this._out(r, m.prefix[i]);
-    const f = this.fill && m.head ? fillPes(m.head, this.fill) : null;
-    this.filled = f ? f.added : 0;
-    if (f) {
-      for (let i = 0; i < f.buffers.length; i++) this._out(r, f.buffers[i]);
-      r.from += m.head.length;      // the start packet: they hold it
-      r.sent = r.from;
-    }
     if (this.flushed > r.from) this._send(r, r.from, this.flushed);
     if (!this.timer && this.pos > this.flushed) this._arm();
   }

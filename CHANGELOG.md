@@ -11,6 +11,9 @@ FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 ## [Unreleased]
 
 - The setting "Puffer" says that a change holds from the next channel change on.
+- The experimental setting "Schneller umschalten" is gone: with it the picture and sound often stopped
+  briefly right after a channel change, and waiting before the start did not cure that everywhere.
+  Whoever had it on gets the usual channel change, 3–4 s on the test TV.
 
 ## [1.3.0] - 2026-12-29
 

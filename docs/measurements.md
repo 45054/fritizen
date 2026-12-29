@@ -166,7 +166,10 @@ same multiplex against 2.5 s from another, ProSieben 2.5 against 2.7 s.
 
 ### 3.10 Bytes without content ahead of the first picture
 
-A test page ([RUN.md](../dev/e3/RUN.md#start-filling)), 87 tunes of 8 s, buffer 1000 ms, six per
+Tried, in 1.2 and 1.3 behind an experimental setting, and taken out again for its short holds. The
+service's option and the test page are gone from the sources; the last commit with them is 79f8ab3.
+
+The first run: 87 tunes of 8 s, buffer 1000 ms, six per
 channel without filling and three with each filling. The service put the bytes ahead of the first
 picture: `null`: TS null packets, `es`: zero bytes inside the video stream, 1, 2 or 4 MiB. All
 played, without a retry. Median `zapMs`, in brackets that of `prepareMs`:
@@ -187,7 +190,7 @@ played, without a retry. Median `zapMs`, in brackets that of `prepareMs`:
   starts with less in hand. This run kept their number only; when
   they come is the second run's question.
 
-**The second run: when the holds come.** The setting as it is (`es2`, 2 MiB) against none, three
+**The second run: when the holds come.** The setting as it was (`es2`, 2 MiB) against none, three
 channels, 36 tunes of 20 s, buffer 1000 ms, six tunes per row. All played, without a retry, without
 RTP loss. Median `zapMs`; the holds as number / ms in all six tunes, by seconds of playing:
 
@@ -233,9 +236,7 @@ played, without a retry, without RTP loss. Median `zapMs`, and in brackets the t
   0.3 s on ProSieben.
 - **By the rule set before the run** (no more tunes with such a hold than without filling, and still
   0.5 s faster on Lilo.TV and Sat.1) no wait passes. A longer one would leave less than 0.5 s on Sat.1.
-
-The service keeps the 2 MiB (`fill: 'es2'`), behind the setting "Schneller umschalten
-(experimentell)", off by default.
+- **So it was taken out,** the setting "Schneller umschalten (experimentell)" with it.
 
 ## 4. Buffer, holds and the audio/video skew
 

@@ -3,8 +3,7 @@
 // gets a generation, and callbacks of an older generation are dropped. Classic script, ES2017.
 //
 //   var p = FTV.createAvPlayer({ avplay, doc, env, now, log });
-//   p.start(url, { bufferMs, display, prepareTimeoutMs, runTimeoutMs, playDelayMs }, onEvent) -> generation
-//       playDelayMs: play() comes this long after AVPlay is prepared (default 0: at once)
+//   p.start(url, { bufferMs, display, prepareTimeoutMs, runTimeoutMs }, onEvent) -> generation
 //       onEvent(kind, data): 'prepared' { prepareMs, tracks }
 //                            'running'  { playAt, runAt, by, prepareMs }   first running picture
 //                            'buffering' { on: true|false }
@@ -250,11 +249,6 @@
         var tracks = null;
         try { tracks = a.getTotalTrackInfo(); } catch (e) { rec.errors.push('getTotalTrackInfo: ' + errText(e)); }
         emit('prepared', { prepareMs: rec.prepareMs, tracks: tracks });
-        if (!live()) return;
-        if (o.playDelayMs > 0) rec.timer = setT(play, o.playDelayMs);
-        else play();
-      }
-      function play() {
         if (!live()) return;
         rec.playAt = now();
         rec.stage = 'play';

@@ -158,7 +158,6 @@ Engine (`js/engine.js`, `DEFAULTS`; [engine-interface.md](engine-interface.md#re
 | `bufferMs` | `{ fast: 1000, stable: 2000 }` | AVPlay's buffer per profile, kept within 1000–10000 ms |
 | `svcTune` | `{ psi: 'pat', latm: 'adts', text: null }` | tune options sent to the service; `null` = the service's default (`box`, `pass`, `pass`). The player gets a PAT with the tuned programme alone and radio sound as ADTS |
 | `retryPrepare` | 1 | players opened again on the open session after a failed prepare (0–3) |
-| `playDelayMs` | 0 | `play()` this long after AVPlay is prepared (0–3000 ms); for the start-filling run, the app does not wait |
 | `prepareTimeoutMs`, `runTimeoutMs` | 7000, 4000 | limits of AVPlay's two stages |
 | `tuneLimitMs` | 16000 | a tune that has not played this long after its `POST /tune` ends with an error |
 | `tuneTimeoutMs`, `serviceLostFailMs` | 15000, 15000 | no answer to one `POST /tune`; a service away this long |
@@ -182,9 +181,8 @@ after 15 minutes idle (`service/main.js`).
 Interface settings (`js/state.js`, stored in `ftv.settings`), defaults: "Senderliste"
 "Jeder Sender einmal", "Reihenfolge" "Wie die FRITZ!Box", "Radiosender" "Anzeigen",
 "Senderlogos" "Aus", "Pfeiltasten ▲▼" "Umschalten", "Puffer"
-"1 Sekunde" (also 2 and 3 s), "Schneller
-umschalten (experimentell)" off, "Technische Infos" off, box address empty (the engine then uses 192.168.178.1).
-"Puffer" and "Schneller umschalten" go to the engine with `init`.
+"1 Sekunde" (also 2 and 3 s), "Technische Infos" off, box address empty (the engine then uses 192.168.178.1).
+"Puffer" goes to the engine with `init`.
 
 "Reihenfolge" "Sendernummern des Kabelnetzes" orders and numbers the lists as the cable
 operator does ([engine-interface.md](engine-interface.md#data-types)). The order is made when

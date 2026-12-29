@@ -55,21 +55,15 @@
     // Options of POST /tune sent with every tune (docs/service-interface.md): psi 'box' | 'pat' |
     // 'patpmt', latm 'pass' | 'adts' | 'adts2', text 'pass' | 'drop' (teletext and subtitle PIDs
     // left out of the player's stream, which AVPlay does not draw; no gain on the TV, so the
-    // service's default 'pass'); null = the service's default (box, pass, pass, off). psi 'pat': the
+    // service's default 'pass'); null = the service's default (box, pass, pass). psi 'pat': the
     // player gets a PAT that names the tuned programme alone. AVPlay finds no programme behind
     // the 32nd of a PAT, and a multiplex of radio stations has 46 (docs/measurements.md §5.4).
     // latm 'adts': radio sound (AAC-LATM) plays through AVPlay only rewrapped ('pass' gives no
     // sound on the TV, 'adts' and 'adts2' play); channels without LATM are not touched.
-    // fill 'off' | 'es2' (2 MiB without content ahead of the first picture: AVPlay prepares sooner,
-    // with more short holds, docs/measurements.md §3.10) is the setting "Schneller umschalten"
-    // (init.quickStart).
-    svcTune: { psi: 'pat', latm: 'adts', text: null, fill: null },
+    svcTune: { psi: 'pat', latm: 'adts', text: null },
     // Retries after AVPlay failed to open or prepare (or never ran): the player is opened again
     // on the open session, asked for with POST /tune reuse 'only' (never a box request).
     retryPrepare: 1,
-    // play() this long after AVPlay is prepared (0-3000 ms). 0 in the app; the start-filling run
-    // (dev/e3/fill.js) asks whether the filling's short holds go away with a wait.
-    playDelayMs: 0,
     // Automatisch (format 0): 'avplay' = PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO (AVPlay follows the
     // stream's DAR/PAR); 'rect' = FULL_SCREEN inside a rect computed from the service's DAR.
     autoDisplay: 'avplay',
@@ -157,8 +151,7 @@
   var PTS_WRAP_MS = 8589934592 / 90;     // the time stamps of a stream start again after 2^33 ticks (26.5 h)
   var BUFFER_MIN_MS = 1000, BUFFER_MAX_MS = 10000;
   var PSI_MODES = ['box', 'pat', 'patpmt'], LATM_MODES = ['pass', 'adts', 'adts2'], TEXT_MODES = ['pass', 'drop'];
-  var FILL_MODES = ['off', 'es2'];
-  FTV.ENGINE_LIMITS = { minTuneGapMs: MIN_TUNE_GAP_MS, bufferMinMs: BUFFER_MIN_MS, bufferMaxMs: BUFFER_MAX_MS, psi: PSI_MODES, latm: LATM_MODES, text: TEXT_MODES, fill: FILL_MODES };
+  FTV.ENGINE_LIMITS = { minTuneGapMs: MIN_TUNE_GAP_MS, bufferMinMs: BUFFER_MIN_MS, bufferMaxMs: BUFFER_MAX_MS, psi: PSI_MODES, latm: LATM_MODES, text: TEXT_MODES };
 
   var CODES = { TUNERS_BUSY: 1, BOX_UNREACHABLE: 1, NO_DATA: 1, SCRAMBLED: 1, UNSUPPORTED_FORMAT: 1, NETWORK_DOWN: 1 };
   function isCode(code) { return Object.prototype.hasOwnProperty.call(CODES, String(code)); }
@@ -824,17 +817,12 @@
       return isFinite(v) && v > 0 ? Math.min(3, Math.floor(v)) : 0;
     }
 
-    function playDelay() {
-      var v = Number(cfg.playDelayMs);
-      return isFinite(v) && v > 0 ? Math.min(3000, Math.round(v)) : 0;
-    }
-
     // the POST /tune options of the next tune: only known values; unset = the service's default
     var badOptionLogged = {};
     function svcTuneOpts() {
       var o = cfg.svcTune || {};
       var out = {};
-      [['psi', PSI_MODES], ['latm', LATM_MODES], ['text', TEXT_MODES], ['fill', FILL_MODES]].forEach(function (p) {
+      [['psi', PSI_MODES], ['latm', LATM_MODES], ['text', TEXT_MODES]].forEach(function (p) {
         var v = o[p[0]];
         if (v === undefined || v === null) return;
         if (p[1].indexOf(v) >= 0) { out[p[0]] = v; return; }
@@ -844,19 +832,18 @@
     }
 
     function options() {
-      return { bufferMs: bufferWanted(), svcTune: svcTuneOpts(), minTuneGapMs: tuneGapMs(), retryPrepare: prepareRetries(), playDelayMs: playDelay() };
+      return { bufferMs: bufferWanted(), svcTune: svcTuneOpts(), minTuneGapMs: tuneGapMs(), retryPrepare: prepareRetries() };
     }
 
-    // patch: { bufferMs, svcTune, minTuneGapMs, retryPrepare, playDelayMs }, each optional; from the next tune on
+    // patch: { bufferMs, svcTune, minTuneGapMs, retryPrepare }, each optional; from the next tune on
     function configure(patch) {
       var p = patch || {};
       if (p.bufferMs !== undefined) cfg.bufferMs = p.bufferMs;
-      if (p.svcTune !== undefined) cfg.svcTune = p.svcTune === null ? { psi: null, latm: null, text: null, fill: null } : merge(cfg.svcTune, p.svcTune);
+      if (p.svcTune !== undefined) cfg.svcTune = p.svcTune === null ? { psi: null, latm: null, text: null } : merge(cfg.svcTune, p.svcTune);
       if (p.minTuneGapMs !== undefined) cfg.minTuneGapMs = p.minTuneGapMs;
       if (p.retryPrepare !== undefined) cfg.retryPrepare = p.retryPrepare;
-      if (p.playDelayMs !== undefined) cfg.playDelayMs = p.playDelayMs;
       var o = options();
-      log('options: buffer ' + o.bufferMs + ' ms, svcTune ' + JSON.stringify(o.svcTune) + ', tune gap ' + o.minTuneGapMs + ' ms, retries ' + o.retryPrepare + ', play delay ' + o.playDelayMs + ' ms');
+      log('options: buffer ' + o.bufferMs + ' ms, svcTune ' + JSON.stringify(o.svcTune) + ', tune gap ' + o.minTuneGapMs + ' ms, retries ' + o.retryPrepare);
       return o;
     }
 
@@ -871,7 +858,7 @@
         phasesSent: {}, stalls: [], holds: 0, marks: {}, display: null, audioWanted: null, audioSel: null, error: null,
         lostService: false, waitService: false, scrambled: false, stopping: false, oldClosed: null, firstFrame: null,
         // the options this tune runs with (configure() changes the next tune, not this one)
-        svcOpts: svcTuneOpts(), svcAnswer: null, bufferMs: bufferWanted(), playDelayMs: playDelay(), buffer: null,
+        svcOpts: svcTuneOpts(), svcAnswer: null, bufferMs: bufferWanted(), buffer: null,
         prepRetries: 0, retryLog: []
       };
     }
@@ -1005,7 +992,7 @@
         t.tuneId = j.tuneId;
         t.timing = j.timing || null;
         t.reused = !!j.reused;
-        t.svcAnswer = { psi: j.psi === undefined ? null : j.psi, latm: j.latm === undefined ? null : j.latm, text: j.text === undefined ? null : j.text, textDropped: j.textDropped === undefined ? null : j.textDropped, fill: j.fill === undefined ? null : j.fill, reused: !!j.reused };
+        t.svcAnswer = { psi: j.psi === undefined ? null : j.psi, latm: j.latm === undefined ? null : j.latm, text: j.text === undefined ? null : j.text, textDropped: j.textDropped === undefined ? null : j.textDropped, reused: !!j.reused };
         var known = E.svcTunes[j.tuneId];
         if (known && known.facts) t.facts = known.facts;
         forwardPhase(t, known && known.phase ? known.phase : (j.phase || 'waitPsi'));
@@ -1086,7 +1073,7 @@
       player.setDisplay(d);   // not open: stored for the next open
       t.display = { method: d.method, rect: d.rect, roi: d.roi, why: d.why, results: null };
       if (t.marks.open === undefined) t.marks.open = now() - t.t0;
-      t.playerGen = player.start(url, { bufferMs: t.bufferMs, playDelayMs: t.playDelayMs, prepareTimeoutMs: cfg.prepareTimeoutMs, runTimeoutMs: cfg.runTimeoutMs },
+      t.playerGen = player.start(url, { bufferMs: t.bufferMs, prepareTimeoutMs: cfg.prepareTimeoutMs, runTimeoutMs: cfg.runTimeoutMs },
         function (kind, data) { onPlayer(t, kind, data); });
       var snap = player.snapshot();
       if (snap && snap.buffer) t.buffer = snap.buffer;
@@ -1815,7 +1802,6 @@
       // the same options as the tune it replaces
       n.svcOpts = t.svcOpts;
       n.bufferMs = t.bufferMs;
-      n.playDelayMs = t.playDelayMs;
       E.cur = n;
       remember(n);
       endText('service back');
@@ -1998,8 +1984,6 @@
           E.profile = payload.profile === 'stable' ? 'stable' : 'fast';
           // the setting "Puffer" (the limits of bufferWanted() apply); from the next tune on
           if (typeof payload.bufferMs === 'number' && isFinite(payload.bufferMs)) cfg.bufferMs = payload.bufferMs;
-          // the setting "Schneller umschalten"
-          if (typeof payload.quickStart === 'boolean') cfg.svcTune = merge(cfg.svcTune, { fill: payload.quickStart ? 'es2' : null });
           if (!svc.isReady()) svc.start();
           workerStart().catch(function () {});
           return;
@@ -2061,7 +2045,7 @@
         svcPhase: t.svcPhase, firstFrame: t.firstFrame, retries: t.retries, restarts: t.restarts, stalls: t.stalls.slice(),
         holds: t.holds, heldMs: t.heldMs || 0, display: t.display, audioSel: t.audioSel, oldClosed: t.oldClosed, stopped: t.stopped || null,
         stopReason: t.stopReason || null, playerError: t.playerError || null, playerClose: t.playerClose || null,
-        svcOpts: t.svcOpts, svcAnswer: t.svcAnswer, bufferMs: t.bufferMs, playDelayMs: t.playDelayMs, buffer: t.buffer,
+        svcOpts: t.svcOpts, svcAnswer: t.svcAnswer, bufferMs: t.bufferMs, buffer: t.buffer,
         prepRetries: t.prepRetries, retryLog: t.retryLog.slice(), restartOf: t.restartOf === undefined ? null : t.restartOf,
         limitArmedAt: t.limitArmedAt === undefined ? null : t.limitArmedAt, expired: t.expired || null,
         tracks: t.tracks ? { audio: t.tracks.audio, video: t.tracks.video, diag: t.tracks.diag } : null,
