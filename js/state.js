@@ -68,7 +68,7 @@
   var PERMANENT_ERRORS = { SCRAMBLED: true, UNSUPPORTED_FORMAT: true };
   // errors about the channel list when they name no channel
   var LIST_ERRORS = { NO_CHANNEL_LIST: true, DVBC_UNAVAILABLE: true, BOX_UNREACHABLE: true };
-  var APP_VERSION = 'Fritizen 1.3.0';
+  var APP_VERSION = 'Fritizen 1.4.0';
 
   // ---- pure helpers ----------------------------------------------------------------------
   function pad2(n) { return (n < 10 ? '0' : '') + n; }

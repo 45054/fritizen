@@ -8,7 +8,9 @@ Unless its section says otherwise, a version is checked on one TV (Samsung The F
 FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
 
-## [Unreleased]
+## [1.4.0] - 2026-12-29
+
+The experimental faster channel change is gone, because it made the picture and sound stop.
 
 - The setting "Puffer" says that a change holds from the next channel change on.
 - The experimental setting "Schneller umschalten" is gone: with it the picture and sound often stopped
