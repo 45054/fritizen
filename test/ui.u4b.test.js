@@ -539,7 +539,7 @@ test('settings: values and description follow the row and the toggled settings',
   assert.deepStrictEqual(all.map((i) => part(i, '.set-label')),
     ['FRITZ!Box-Adresse', 'Senderliste', 'Reihenfolge', 'Radiosender', 'Senderlogos', 'Pfeiltasten ▲▼', 'Puffer', 'Schneller umschalten (experimentell)', 'Technische Infos', 'Zurücksetzen', 'Über Fritizen']);
   assert.deepStrictEqual(all.map((i) => part(i, '.set-val')),
-    ['192.168.178.1', 'Jeder Sender einmal', 'Wie die FRITZ!Box', 'Anzeigen', 'Aus', 'Umschalten', '1 Sekunde', 'Aus', 'Aus', 'Auslieferungszustand', 'Version 1.2.0']);
+    ['192.168.178.1', 'Jeder Sender einmal', 'Wie die FRITZ!Box', 'Anzeigen', 'Aus', 'Umschalten', '1 Sekunde', 'Aus', 'Aus', 'Auslieferungszustand', 'Version 1.3.0']);
   assert.strictEqual(t.text('set-desc'), t.store.setRows()[0].desc);
   // a step: the bar, two rows and the description
   t.mark();
