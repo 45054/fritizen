@@ -287,24 +287,24 @@ test('integration: scenario loss raises the packet-loss toast once', () => {
   assert.strictEqual(t.s().toast, '');
   t.engine.mock.scenario('loss');
   t.clock.advance(1100);
-  assert.strictEqual(t.s().toast, 'Datenverluste im Netz erkannt – ein größerer Puffer in den Einstellungen kann helfen');
+  assert.strictEqual(t.s().toast, 'Datenverluste im Netz erkannt – ein LAN-Kabel oder besseres WLAN kann helfen');
   assert.ok(t.s().loss >= 20);
   t.clock.advance(10000);
   assert.strictEqual(t.s().toast, '');
   t.done();
-  // with the largest buffer there is nothing left to suggest
+  // the same with the largest buffer
   const u = setup({ buffer: 2 });
   u.boot();
   u.clock.advance(20000);
   u.engine.mock.scenario('loss');
   u.clock.advance(1100);
-  assert.strictEqual(u.s().toast, 'Datenverluste im Netz erkannt');
+  assert.strictEqual(u.s().toast, 'Datenverluste im Netz erkannt – ein LAN-Kabel oder besseres WLAN kann helfen');
   u.done();
 });
 
-test('integration: the settings "Puffer" and "Umschaltpause" reach the engine with init', () => {
+test('integration: the setting "Puffer" reaches the engine with init', () => {
   const t = setup();
-  assert.deepStrictEqual(t.of('init'), [{ box: '', profile: 'fast', bufferMs: 1000, minTuneGapMs: 2000, quickStart: false }]);
+  assert.deepStrictEqual(t.of('init'), [{ box: '', profile: 'fast', bufferMs: 1000, quickStart: false }]);
   t.boot();
   t.clock.advance(1100);                       // a stats message
   assert.deepStrictEqual([t.engine.mock.snapshot().profile, t.s().stats.bufferMs], ['fast', 1000]);
@@ -315,21 +315,19 @@ test('integration: the settings "Puffer" and "Umschaltpause" reach the engine wi
     t.clock.advance(1100);
   };
   change('buffer');
-  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 2000, minTuneGapMs: 2000, quickStart: false });
+  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 2000, quickStart: false });
   assert.deepStrictEqual([t.engine.mock.snapshot().profile, t.s().stats.bufferMs], ['stable', 2000]);
   change('buffer');
-  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 2000, quickStart: false });
+  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, quickStart: false });
   assert.strictEqual(t.s().stats.bufferMs, 3000);
-  change('gap');
-  assert.deepStrictEqual(t.of('init').pop(), { box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 3000, quickStart: false });
-  assert.strictEqual(t.of('init').length, 4);
+  assert.strictEqual(t.of('init').length, 3);
   // none of it interrupts the channel
   assert.strictEqual(t.s().phase, 'playing');
   assert.deepStrictEqual(t.phases, []);
   t.done();
-  // a stored choice is there from the first init on
+  // a stored choice is there from the first init on; the tune gap 1.2 stored is not passed on
   const u = setup({ buffer: 2, gap: 2 });
-  assert.deepStrictEqual(u.of('init'), [{ box: '', profile: 'stable', bufferMs: 3000, minTuneGapMs: 4000, quickStart: false }]);
+  assert.deepStrictEqual(u.of('init'), [{ box: '', profile: 'stable', bufferMs: 3000, quickStart: false }]);
   u.boot();
   u.clock.advance(1100);
   assert.strictEqual(u.s().stats.bufferMs, 3000);

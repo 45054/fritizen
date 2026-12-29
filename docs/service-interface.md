@@ -706,7 +706,7 @@ next one only. About 0.5 to 3 KB/s per stream.
   (`Transport: RTP/AVP;unicast;client_port=<even>-<even+1>`), then
   `PLAY rtsp://<box>:554/stream=<id>`.
 - **At least 1.5 s between two tunes** (`minTuneGapMs`, never less; `main.js` on the TV sets
-  2 s, the smallest gap the app's setting "Umschaltpause" offers). This is the tune gap. It
+  2 s, as the app's engine does). This is the tune gap. It
   counts from the last SETUP or PLAY sent to the box, also across a restart of the service (the time is kept
   in the session file) and across a change of the box address. A tune that comes earlier
   waits. If more come while one waits, the last one wins and the others get
@@ -771,8 +771,7 @@ itself is not kept in the file.
    error.
 5. **Channel change.** Close the player, then `POST /tune` again. The service ends the old
    reader's response itself. The service keeps the tune gap by itself: send every tune the
-   user asks for, and the last one wins. (The app's engine also keeps a gap of its own, 2 s
-   or the setting "Umschaltpause", [engine-interface.md](engine-interface.md#real-engine).)
+   user asks for, and the last one wins. (The app's engine also keeps a gap of its own, 2 s, [engine-interface.md](engine-interface.md#real-engine).)
 6. **Keep the session.** Send `GET /ping` every 3 s while the app is visible. It is also the
    liveness check below.
 7. **Teletext**, while its screen is open or subtitles are on (one reader for both): `GET /text.ts?tune=<tuneId>`, from the moment the
@@ -861,7 +860,7 @@ tune the current channel again. The tune gap holds across the restart.
 | `connectTimeoutMs` | 3000 | RTSP TCP connect |
 | `rtspTimeoutMs` | 3000 | response timeout, at least 2000 |
 | `keepaliveMs` | 25000 | OPTIONS interval, 1000–30000 |
-| `minTuneGapMs` | 1500 (main.js: 2000) | at least 1500; on the TV the smallest gap the page's setting offers |
+| `minTuneGapMs` | 1500 (main.js: 2000) | at least 1500; on the TV the same as the engine's |
 | `retuneByPlay` | false | channel change by PLAY on the open session |
 | `noDataMs` | 3000 | no RTP |
 | `emptyMs` | 1500 | only empty RTP packets |

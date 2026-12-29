@@ -181,9 +181,9 @@ after 15 minutes idle (`service/main.js`).
 Interface settings (`js/state.js`, stored in `ftv.settings`), defaults: "Senderliste"
 "Jeder Sender einmal", "Reihenfolge" "Wie die FRITZ!Box", "Radiosender" "Anzeigen",
 "Senderlogos" "Aus", "Pfeiltasten ▲▼" "Umschalten", "Puffer"
-"1 Sekunde" (also 2 and 3 s), "Umschaltpause" "2 Sekunden" (also 3 and 4 s), "Schneller
+"1 Sekunde" (also 2 and 3 s), "Schneller
 umschalten (experimentell)" off, "Technische Infos" off, box address empty (the engine then uses 192.168.178.1).
-"Puffer", "Umschaltpause" and "Schneller umschalten" go to the engine with `init`.
+"Puffer" and "Schneller umschalten" go to the engine with `init`.
 
 "Reihenfolge" "Sendernummern des Kabelnetzes" orders and numbers the lists as the cable
 operator does ([engine-interface.md](engine-interface.md#data-types)). The order is made when
@@ -229,7 +229,7 @@ the settings, whose first row is the box address.
 
 | where | name | what | after a reset |
 |---|---|---|---|
-| `localStorage` | `ftv.settings` | the ten settings, the box address (typed or found) among them | removed |
+| `localStorage` | `ftv.settings` | the nine settings, the box address (typed or found) among them | removed |
 | | `ftv.favs` | the favourites | removed |
 | | `ftv.last` | the last tuned channel | removed |
 | | `ftv.tab` | the list ▲ ▼ go through | removed |
@@ -334,7 +334,7 @@ What each decision rules in or out, and why. The numbers are stable.
 |---|---|---|
 | D8 | The TV is on Wi-Fi, and no other hardware is needed. Loss statistics are always collected; the buffer is 1 s whatever the connection, and after 20 lost packets in one tune the app suggests a larger one once. | Wi-Fi is the normal case for a TV. The buffer size did not decide the short holds of the picture ([measurements.md §4](measurements.md#4-buffer-holds-and-the-audiovideo-skew)). |
 | D11 | Every channel takes the relay in the app with AVPlay (section 1); there is no second route for some of them. | It plays every stream type of the box at a moderate load, about a quarter of the TV's processor at most on average. The slower channel change is its price. |
-| D12 | At least 2 s between two channel changes; the setting "Umschaltpause" offers 2, 3 and 4 s. Nothing shorter, and no re-tune by PLAY on the open session, without the agreement of whoever owns the box. | A box restarted once after two such re-tunes 0.19 s apart; whether they caused it is not proven. 20 changes 2 s apart went well ([fritzbox.md §5](fritzbox.md#5-changing-channels-the-box-restart-and-the-2-second-rule)). |
+| D12 | 2 s between two channel changes, fixed: no setting. Nothing shorter, and no re-tune by PLAY on the open session, without the agreement of whoever owns the box. | A box restarted once after two such re-tunes 0.19 s apart; whether they caused it is not proven. 20 changes 2 s apart went well ([fritzbox.md §5](fritzbox.md#5-changing-channels-the-box-restart-and-the-2-second-rule)). |
 | D13 | The player gets a PAT with the tuned programme alone (`psi: 'pat'`), on every channel and not only where a multiplex has more than 32 programmes. | AVPlay finds no programme behind the 32nd ([measurements.md §5.4](measurements.md#54-radio-stations-that-do-not-play)). One way for all channels is tested by every use of the app and needs no limit that was seen on one TV only. |
 
 **Channels and programme data**

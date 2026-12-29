@@ -1986,10 +1986,8 @@
         case 'init':
           E.box = typeof payload.box === 'string' ? payload.box.trim() : '';
           E.profile = payload.profile === 'stable' ? 'stable' : 'fast';
-          // the settings "Puffer" and "Umschaltpause" (the limits of bufferWanted() and
-          // tuneGapMs() apply); from the next tune on
+          // the setting "Puffer" (the limits of bufferWanted() apply); from the next tune on
           if (typeof payload.bufferMs === 'number' && isFinite(payload.bufferMs)) cfg.bufferMs = payload.bufferMs;
-          if (typeof payload.minTuneGapMs === 'number' && isFinite(payload.minTuneGapMs)) cfg.minTuneGapMs = payload.minTuneGapMs;
           // the setting "Schneller umschalten"
           if (typeof payload.quickStart === 'boolean') cfg.svcTune = merge(cfg.svcTune, { fill: payload.quickStart ? 'es2' : null });
           if (!svc.isReady()) svc.start();

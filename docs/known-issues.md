@@ -60,8 +60,9 @@ use.
 - **Cause:** unknown. Holds also come without a delivery pause and with nothing unusual in the
   stream, and the buffer size does not decide them
   ([§4.4](measurements.md#44-what-follows)).
-- **What Fritizen does:** after 20 lost packets in one tune it suggests a larger buffer once
-  ("Datenverluste im Netz erkannt – ein größerer Puffer in den Einstellungen kann helfen").
+- **What Fritizen does:** after 20 lost packets in one tune it names the network as the cause, once
+  ("Datenverluste im Netz erkannt – ein LAN-Kabel oder besseres WLAN kann helfen"). A larger
+  buffer cannot bring lost packets back.
   Against the holds a larger "Puffer" is no known cure. "Schneller umschalten" adds holds.
 - **Unchecked:** the buffer sizes on QVC HD while the Wi-Fi has delivery pauses; whether such
   pauses line up with the holds on ProSieben.
@@ -175,7 +176,7 @@ use.
   your own. Favourites follow the channel list.
 - **Functions:** no grid guide, no preview in the TV's Smart Hub, no sleep timer, no delay
   between picture and sound. Ideas for later: [PLAN.md §3](PLAN.md#3-later).
-- **"Umschaltpause"** offers 2, 3 and 4 s. A pause below 2 s between two channel changes is not
+- **The pause between two channel changes** is 2 s and cannot be set. A shorter one is not
   offered, to protect the box
   ([fritzbox.md §5](fritzbox.md#5-changing-channels-the-box-restart-and-the-2-second-rule)).
 

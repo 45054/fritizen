@@ -490,6 +490,8 @@ test('E3 engine: tune gap: 2000 ms by default, more allowed, anything lower rais
   assert.strictEqual(e.engine.real.configure({ minTuneGapMs: 1500 }).minTuneGapMs, 2000);
   assert.strictEqual(e.engine.real.configure({ minTuneGapMs: 0 }).minTuneGapMs, 2000);
   assert.strictEqual(e.engine.real.configure({ minTuneGapMs: null }).minTuneGapMs, 2000);
+  e.engine.send('init', { box: '', profile: 'fast', minTuneGapMs: 4000 });
+  assert.strictEqual(e.engine.real.options().minTuneGapMs, 2000, 'the interface does not set it');
   e.engine.real.configure({ minTuneGapMs: 500 });
   await e.boot();
   e.engine.send('tune', { channelId: e.channel('Test HD').id });

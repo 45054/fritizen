@@ -113,7 +113,6 @@ const FUNCTIONS = [
   { id: 'set.logos', name: 'Einstellung Senderlogos', test: (c) => c.a.set.logos !== c.b.set.logos },
   { id: 'set.arrowZap', name: 'Einstellung Pfeiltasten', test: (c) => c.a.set.arrowZap !== c.b.set.arrowZap },
   { id: 'set.buffer', name: 'Einstellung Puffer', test: (c) => c.a.set.buffer !== c.b.set.buffer },
-  { id: 'set.gap', name: 'Einstellung Umschaltpause', test: (c) => c.a.set.gap !== c.b.set.gap },
   { id: 'set.quick', name: 'Einstellung Schneller umschalten', test: (c) => c.a.set.quick !== c.b.set.quick },
   { id: 'set.close', name: 'Einstellungen schließen', test: (c) => closed(c, 'settings') },
   // address entry (from its settings row)
@@ -283,7 +282,7 @@ function signature(s) {
   else if (sc === 'ttx') parts.push(s.ttx.page, s.ttx.page === '100' ? s.ttx.focus : s.ttx.bar.focus, s.ttx.bar.sub, s.ttx.status);
   else if (sc === 'ttxtoc') parts.push(s.ttx.page, s.ttx.toc.block, s.ttx.toc.group);
   else if (sc === 'ttxnum') parts.push(s.ttx.entry.pos, s.ttx.entry.digits.charAt(0));
-  else if (sc === 'settings') parts.push(s.setRow, s.set.buffer, s.set.gap, s.set.diag);
+  else if (sc === 'settings') parts.push(s.setRow, s.set.buffer, s.set.diag);
   // coarse: the walk needs one digit step and one position step, not every address
   else if (sc === 'addr') parts.push(s.addr.pos > 0, s.addr.digits.charAt(0));
   else if (sc === 'help') parts.push(s.helpPage);

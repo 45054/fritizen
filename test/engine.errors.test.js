@@ -223,10 +223,10 @@ test('E3 errors: NETWORK_DOWN: box "Wird automatisch fortgesetzt", gone with "Ve
   });
 });
 
-test('E3 errors: packet loss: no box, one toast that suggests a larger buffer', { skip }, () => withApp({ last: 'Test HD', world: { box: { drop: (n) => n % 40 === 7 } } }, async (t) => {
+test('E3 errors: packet loss: no box, one toast that names the network', { skip }, () => withApp({ last: 'Test HD', world: { box: { drop: (n) => n % 40 === 7 } } }, async (t) => {
   await t.until(() => t.s().phase === 'playing', 15000, 'playing');
   await t.until(() => /Datenverluste/.test(t.s().toast), 15000, 'loss toast');
-  assert.strictEqual(t.s().toast, 'Datenverluste im Netz erkannt – ein größerer Puffer in den Einstellungen kann helfen');
+  assert.strictEqual(t.s().toast, 'Datenverluste im Netz erkannt – ein LAN-Kabel oder besseres WLAN kann helfen');
   assert.ok(t.on('ov-toast'));
   assert.strictEqual(t.text('toast-text'), t.s().toast);
   assert.ok(!TECHNICAL.test(t.s().toast));
