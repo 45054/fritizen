@@ -582,7 +582,7 @@
       { key: 'radio', label: 'Radiosender', values: ['Anzeigen', 'Ausblenden'], desc: 'Zeigt die Radiosender der FRITZ!Box als eigene Liste.' },
       { key: 'logos', label: 'Senderlogos', values: ['Aus', 'Von FRITZ! (AVM)', 'Picons'], desc: logosText(state) },
       { key: 'arrowZap', label: 'Pfeiltasten ▲▼', values: ['Umschalten', 'Durchblättern'], desc: 'Durchblättern zeigt im Fernsehbild erst, was auf den anderen Sendern läuft. OK schaltet dann um.' },
-      { key: 'buffer', label: 'Puffer', values: ['1 Sekunde', '2 Sekunden', '3 Sekunden'], desc: 'Ein größerer Puffer überbrückt kurze Lücken im WLAN. Dafür dauert das Umschalten entsprechend länger.' },
+      { key: 'buffer', label: 'Puffer', values: ['1 Sekunde', '2 Sekunden', '3 Sekunden'], desc: 'Ein größerer Puffer überbrückt kurze Lücken im WLAN. Dafür dauert das Umschalten entsprechend länger. Eine Änderung gilt ab dem nächsten Umschalten.' },
       { key: 'quick', label: 'Schneller umschalten (experimentell)', values: ['An', 'Aus'], desc: 'Das Bild kommt nach dem Umschalten früher, vor allem bei SD-Sendern. Dafür kann die Wiedergabe öfter kurz stocken. Bei Radiosendern ändert sich nichts.' },
       { key: 'diag', label: 'Technische Infos', values: ['An', 'Aus'], desc: 'Blendet links eine Seite mit Sender-, Empfangs- und Systemwerten ein, zum Beispiel für die Fehlersuche.' },
       { key: 'reset', label: 'Zurücksetzen', values: ['Auslieferungszustand'], desc: 'Löscht Einstellungen, FRITZ!Box-Adresse, Favoriten, Programmdaten und Senderlogos. Fritizen startet dann wie beim ersten Mal. OK fragt vorher nach.' },
