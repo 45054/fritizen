@@ -87,7 +87,8 @@ Ideas, in no order. None is promised.
 - **A faster channel change** (issue 2): decide about "Schneller umschalten (experimentell)" after
   some weeks of use: on for everyone without a setting, or out again. Its holds of 20 ms and more end
   about 3 s after the start ([measurements.md §3.10](measurements.md#310-bytes-without-content-ahead-of-the-first-picture)).
-  Open: whether they disturb a viewer.
+  On Sat.1 a viewer heard them, so it does not become the default as it is. Next: the start-filling run
+  with a wait before `play()` ([RUN.md](../dev/e3/RUN.md#start-filling)); it decides.
   Radio needs another way. The WASM Player would be faster
   for the 27 progressive H.264 channels only
   ([samsung-tizen.md §4](samsung-tizen.md#4-wasm-player-tizentvwasmelementarymediastreamsource)).

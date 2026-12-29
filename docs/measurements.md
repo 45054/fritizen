@@ -207,7 +207,14 @@ RTP loss. Median `zapMs`; the holds as number / ms in all six tunes, by seconds 
   8.4 s. 94 % of the time held lies in the first 5 s, 0.21 s per tune (0.02 s without filling).
 - **Very short ones go on,** up to 16 ms and mostly below 5 ms: on Lilo.TV in every tune up to its
   end, on ProSieben ever fewer. One tune of Lilo.TV without filling had them as well (19).
-- Nobody rated picture and sound in this run: whether either kind disturbs is open.
+- Nobody rated picture and sound in this run. On Sat.1 a viewer later heard the drop-outs
+  ([§4.3](#43-holds-on-other-channels)).
+- **With the filling less of the programme is in hand when the clock starts.** From the service's
+  first data to the running clock 2.0–3.5 s passed on Lilo.TV and ProSieben without filling, and none
+  of the 12 tunes had a hold of 10 ms or longer; with it mostly 1.2–1.6 s, and all 12 had one.
+  *Inferred:* that is the cause. Against it: two tunes of Lilo.TV with 2.1 and 2.6 s had them too.
+  Whether a wait before `play()` helps is the next run's question
+  ([RUN.md](../dev/e3/RUN.md#start-filling)).
 
 The service keeps the 2 MiB (`fill: 'es2'`), behind the setting "Schneller umschalten
 (experimentell)", off by default.
@@ -258,8 +265,10 @@ buffer size. Skew by channel, on the TV or on recordings (`service/test/timing.t
 - **Sat.1 right after it, about a minute** (MPEG-2, 4 Mbit/s, the same settings, `zapMs` 2368):
   44 holds, 237 ms in all, 5 ms in the mean, without a delivery pause, RTP loss or continuity
   error. Sat.1 is on the multiplex of ProSieben (442 MHz), which had 43 holds in 10 minutes
-  without filling (above). Not known: how it goes on after the first minute, and the share of
-  "Schneller umschalten".
+  without filling (above). Not known: how it goes on after the first minute.
+- **Sat.1 without and with "Schneller umschalten"** (buffer 1000 ms, one tune each, about a minute,
+  sound on, no delivery pause, no loss): off no hold, `zapMs` 4507; on 29 holds, 362 ms in all,
+  `zapMs` 2982, and the viewer heard several drop-outs.
 
 ### 4.4 What follows
 
