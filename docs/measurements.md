@@ -213,8 +213,26 @@ RTP loss. Median `zapMs`; the holds as number / ms in all six tunes, by seconds 
   first data to the running clock 2.0–3.5 s passed on Lilo.TV and ProSieben without filling, and none
   of the 12 tunes had a hold of 10 ms or longer; with it mostly 1.2–1.6 s, and all 12 had one.
   *Inferred:* that is the cause. Against it: two tunes of Lilo.TV with 2.1 and 2.6 s had them too.
-  Whether a wait before `play()` helps is the next run's question
-  ([RUN.md](../dev/e3/RUN.md#start-filling)).
+  Whether a wait before `play()` helps is the third run's question.
+
+**The third run: a wait before `play()`.** The filling with `play()` 0, 500 or 1000 ms after AVPlay
+is prepared, against none; four channels, 64 tunes of 20 s, buffer 1000 ms, four tunes per field. All
+played, without a retry, without RTP loss. Median `zapMs`, and in brackets the tunes with a hold of
+20 ms or longer and the time of those holds:
+
+| channel | none | 2 MiB | 2 MiB, 500 ms | 2 MiB, 1000 ms |
+|---|---|---|---|---|
+| Lilo.TV | 4172 (0) | 2042 (4, 800 ms) | 2561 (1, 345 ms) | 2727 (1, 303 ms) |
+| ProSieben | 2861 (0) | 1950 (4, 1149 ms) | 2317 (3, 307 ms) | 2562 (0) |
+| Das Erste HD | 3285 (0) | 2557 (2, 480 ms) | 2681 (2, 207 ms) | 2676 (1, 131 ms) |
+| Sat.1 | 3294 (0) | 1906 (4, 1418 ms) | 2298 (3, 802 ms) | 2753 (0) |
+
+- **The wait helps, but not in every tune:** 14 of 16 tunes had such a hold with the filling alone, 9
+  with 500 ms, 2 with 1000 ms, none of 16 without filling (no hold of any length there).
+- **What is left of the gain** with 1000 ms: 1.4 s on Lilo.TV, 0.6 s on Das Erste HD, 0.5 s on Sat.1,
+  0.3 s on ProSieben.
+- **By the rule set before the run** (no more tunes with such a hold than without filling, and still
+  0.5 s faster on Lilo.TV and Sat.1) no wait passes. A longer one would leave less than 0.5 s on Sat.1.
 
 The service keeps the 2 MiB (`fill: 'es2'`), behind the setting "Schneller umschalten
 (experimentell)", off by default.
