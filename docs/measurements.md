@@ -234,6 +234,20 @@ buffer size. Skew by channel, on the TV or on recordings (`service/test/timing.t
 - **The app, six channels in turn over 4 hours:** 42 holds in 4 of the 24 tunes of 10 minutes:
   QVC HD 9 (278 ms) and 19 (408 ms), ZDF HD 2 (43 ms) and 10 (89 ms); none in the other 20.
 - No RTP loss in any of them; delivery pauses of up to 151 ms.
+- **The app, one tune of RTL Television over 2 h 13 min** (1.3.0, MPEG-2, 5.5 Mbit/s, buffer
+  2000 ms, "Schneller umschalten" on; read off the technical page by hand): 28 holds, 809 ms in
+  all, so 29 ms in the mean. No RTP loss, 3 continuity errors, 52 delivery pauses, the longest
+  676 ms. The sound was muted at the last reading; nobody rated the sound.
+
+  | after | pauses | holds |
+  |---|---|---|
+  | 18 min | 9 | 23 |
+  | 1 h 15 min | 32 | 27 |
+  | 2 h 13 min | 52 | 28 |
+
+  After the first 18 minutes 43 pauses came but 5 holds: at least 38 pauses passed without one.
+  Not known: when in the first 18 minutes the 23 came, how long each hold was, and whether a
+  buffer of 1000 ms would have done as well.
 
 ### 4.4 What follows
 
