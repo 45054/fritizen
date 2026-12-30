@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Desktop dry runs of the unattended E3 packages, without TV and box: round B
 // (dev/e3/round-b.html + round-b.js), the tune-gap run (dev/e3/gap.html + gap.js), round C
-// (dev/e3/round-c.html + round-c.js) and the zap run (dev/e3/zap.html + zap.js), all on
-// dev/e3/common.js.
+// (dev/e3/round-c.html + round-c.js), the zap run (dev/e3/zap.html + zap.js) and the "Mitlesen"
+// run (dev/e3/readalong.html + readalong.js), all on dev/e3/common.js.
 //   - the relay service on a fake box (test/engine.env.js) with the recordings of fixtures/
 //     (Das Erste HD, ProSieben, QVC HD, Lilo.TV, Bayern 1; synthetic stand-ins with --synth or
 //     without fixtures) and a synthetic "wedotv Movies HD";
@@ -40,15 +40,22 @@
 //                      request without an answer is a SETUP
 //   zap-stop-teardown  the box stops answering (and sending RTP) 1 s after PLAY #14: the first
 //                      request without an answer is the next change's TEARDOWN
+//   readalong          the "Mitlesen" run to its end, its questions answered by keys. Das Erste HD
+//                      has teletext subtitles without time stamps, ZDF HD DVB subtitles 2 s
+//                      ahead of their time, ProSieben none
+//   readalong-object   the viewer says the picture is not in the frame: the page tries the player's element
+//   readalong-user     Back during a question ends the run
+//   readalong-box      the box stops answering while a channel plays: one stop, nothing more to the box
 //   groups: b (round-b, round-b-box, round-b-resume), g (gap, gap-stop-setup, gap-stop-teardown, gap-hidden),
-//   c (round-c), z (zap, zap-stop-setup, zap-stop-teardown), all (all four), default all; groups
+//   c (round-c), z (zap, zap-stop-setup, zap-stop-teardown), m (the four of readalong), all (all five), default all; groups
 //   and runs can be mixed (--run b,g or --run c,gap-hidden)
 // Checks per run: the report, what it holds, the box side from the fake box's own log (methods,
 // SETUP gaps, PLAY after SETUP, what came after the box stopped answering, sessions left).
 //
-// usage: node dev/e3/desktop-u.js [--run all|b|g|c|z|<runs>] [--scale 0.06] [--synth] [--json] [--shots]
+// usage: node dev/e3/desktop-u.js [--run all|b|g|c|z|m|<runs>] [--scale 0.06] [--synth] [--json] [--shots]
 //                                 [--package-b build/tv/e3/fritizen-e3-b.wgt] [--package-gap build/tv/e3/fritizen-e3-gap.wgt]
 //                                 [--package-c build/tv/e3/fritizen-e3-c.wgt] [--package-zap build/tv/e3/fritizen-e3-zap.wgt]
+//                                 [--package-readalong build/tv/e3/fritizen-e3-readalong.wgt]
 //   --package-*: run the built package instead of the sources (its files as they are; only the
 //   receiver URL and the probe address in its index.html are pointed at this process, the fakes
 //   are added). --late-ms (default 2000): the service is not running until the page asks for it
@@ -63,6 +70,8 @@ const path = require('node:path');
 const childProcess = require('node:child_process');
 const env = require('../../test/engine.env.js');
 const synth = require('../../service/test/lib/synth.js');
+const enc = require('../../test/teletext.enc.js');
+const dvb = require('../../test/dvbsub.enc.js');
 const { shooter, synthTv } = require('./desktop.js');
 const summary = require('./summary-u.js');
 
@@ -75,7 +84,7 @@ const SCALE = Number(opt('--scale', '0.06'));
 const TIMEOUT = Number(process.env.RUN_TIMEOUT_MS || 600000);
 const OUT = path.join(env.ROOT, 'build', 'e3-desktop');
 const SHOTS = args.includes('--shots');
-const PACKAGES = { b: opt('--package-b', null), gap: opt('--package-gap', null), c: opt('--package-c', null), zap: opt('--package-zap', null) };
+const PACKAGES = { b: opt('--package-b', null), gap: opt('--package-gap', null), c: opt('--package-c', null), zap: opt('--package-zap', null), readalong: opt('--package-readalong', null) };
 const LATE = Number(opt('--late-ms', '2000'));
 const unpacked = {};
 function unpack(kind) {
@@ -99,10 +108,14 @@ const RUNS = {
   'round-c-svc-gone': { kind: 'c', page: 'round-c', svc: { keepaliveMs: 3000 }, svcGoneIn: 'k' },
   zap: { kind: 'zap', page: 'zap', stuckAfterPrepares: [10, 28] },
   'zap-stop-setup': { kind: 'zap', page: 'zap', box: 'after-teardown' },
-  'zap-stop-teardown': { kind: 'zap', page: 'zap', box: 'while-playing' }
+  'zap-stop-teardown': { kind: 'zap', page: 'zap', box: 'while-playing' },
+  readalong: { kind: 'readalong', page: 'readalong', answers: { place: 1, switch: 1, 'place-opened': 1, opened: 1, full: 1, sync: 1 } },
+  'readalong-object': { kind: 'readalong', page: 'readalong', answers: { place: 3, 'place-object': 1, switch: 5 }, backAt: 'place-opened' },
+  'readalong-user': { kind: 'readalong', page: 'readalong', answers: {}, backAt: 'place' },
+  'readalong-box': { kind: 'readalong', page: 'readalong', answers: {}, box: 'first-playing' }
 };
-const GROUPS = { b: ['round-b', 'round-b-box', 'round-b-resume'], g: ['gap', 'gap-stop-setup', 'gap-stop-teardown', 'gap-hidden'], c: ['round-c', 'round-c-svc-gone'], z: ['zap', 'zap-stop-setup', 'zap-stop-teardown'] };
-GROUPS.all = GROUPS.b.concat(GROUPS.g, GROUPS.c, GROUPS.z);
+const GROUPS = { b: ['round-b', 'round-b-box', 'round-b-resume'], g: ['gap', 'gap-stop-setup', 'gap-stop-teardown', 'gap-hidden'], c: ['round-c', 'round-c-svc-gone'], z: ['zap', 'zap-stop-setup', 'zap-stop-teardown'], m: ['readalong', 'readalong-object', 'readalong-user', 'readalong-box'] };
+GROUPS.all = GROUPS.b.concat(GROUPS.g, GROUPS.c, GROUPS.z, GROUPS.m);
 
 function channels() {
   const fx = SYNTH ? null : env.fixturesDir();
@@ -119,6 +132,52 @@ function channels() {
   if (!have('Lilo.TV')) list.push(synthTv('Lilo.TV', 362, { width: 720, height: 576, interlaced: true, fps: 25, aspect: '16:9' }, 0x04));
   list.push(synthTv('wedotv Movies HD', 370, { width: 1920, height: 1080, interlaced: false, fps: 25, aspect: '16:9' }, 0x0f));
   return { list, source: fx ? 'fixtures (' + fx + ') and synthetic' : 'synthetic' };
+}
+
+// Das Erste HD with a teletext service: the stand-in's teletext packets of synth.js are taken out
+// and the pages put in, evenly, before the picture's packets
+function teletextChannel(freq) {
+  const PID = 0x104, box = (s) => '\x07\x0B\x0B' + s + '\x0A\x0A';
+  const c = synth.channel({ video: 'h264', v: { width: 1280, height: 720, interlaced: false, fps: 50, aspect: '16:9' }, seconds: 4, teletext: true, audio: [{ pid: 0x102, type: 0x04, lang: 'deu', audioType: 0 }] });
+  const lines = [], text = (n) => { const r = {}; for (let y = 1; y < 24; y++) r[y] = 'Seite ' + n + ' Zeile ' + y + ' mit etwas Text'; return r; };
+  for (let n = 0; n < 60; n++) {
+    lines.push(...enc.page(String(100 + (n % 6) * 100 + Math.floor(n / 6)), text(n), { serial: true }));
+    if (n % 6 === 0) lines.push(...enc.page('150', { 22: box('Satz ' + n / 6) }, { serial: true, subtitle: true, erase: true }));
+  }
+  lines.push(enc.header('1FF', { serial: true }));
+  while (enc.ts(lines, 7, PID).length / 188 % 16) lines.push(enc.header('1FF', { serial: true }));
+  // the counter goes on where the file starts again
+  const own = Buffer.from(enc.ts(lines, 7, PID)), n = own.length / 188;
+  for (let i = 0; i < n; i++) own[i * 188 + 3] = (own[i * 188 + 3] & 0xf0) | (i & 15);
+  const rest = [];
+  for (let o = 0; o < c.data.length; o += 188) if ((((c.data[o + 1] & 0x1f) << 8) | c.data[o + 2]) !== PID) rest.push(c.data.subarray(o, o + 188));
+  const out = [];
+  let k = 0;
+  rest.forEach((p, i) => { out.push(p); while (k < n && k / n <= i / rest.length) { out.push(own.subarray(k * 188, k * 188 + 188)); k += 1; } });
+  while (k < n) { out.push(own.subarray(k * 188, k * 188 + 188)); k += 1; }
+  const data = Buffer.concat(out);
+  return { name: 'Das Erste HD', freq, kind: 'tv', pids: [0, 16, 17, 18, 20, 0x100, 0x101, 0x102, PID], source: { data, bps: Math.round(data.length * 8 / c.durationS) } };
+}
+
+// ZDF HD with DVB subtitles: from the third second on one every 2 s for 1.4 s, 2 s ahead of its time
+function dvbChannel(freq) {
+  const PID = 0x106, seconds = 60;
+  const c = synth.channel({ video: 'h264', v: { width: 1280, height: 720, interlaced: false, fps: 50, aspect: '16:9' }, seconds, subtitles: true, audio: [{ pid: 0x102, type: 0x04, lang: 'deu', audioType: 0 }] });
+  const parts = [];
+  let frame = -1, sent = -1;
+  for (let o = 0; o < c.data.length; o += 188) {
+    const p = c.data.subarray(o, o + 188), pid = ((p[1] & 0x1f) << 8) | p[2];
+    if (pid === 0x101 && (p[1] & 0x40)) frame += 1;
+    if (pid !== PID) parts.push(p);
+    const n = Math.floor(frame / 10);        // steps of 200 ms
+    if (n <= sent) continue;
+    sent = n;
+    const due = n + 10;
+    if (due < 15 || (due % 10 !== 0 && due % 10 !== 7)) continue;
+    parts.push(dvb.ts(dvb.pes(due % 10 ? dvb.empty() : dvb.plain(300 + due, 40, 400, 600), 90000 + due * 18000), PID));
+  }
+  const data = Buffer.concat(parts);
+  return { name: 'ZDF HD', freq, kind: 'tv', pids: [0, 16, 17, 18, 20, 0x100, 0x101, 0x102, PID], source: { data, bps: c.bps } };
 }
 
 function commit() {
@@ -264,7 +323,7 @@ function fakeOpts(spec) {
 // the desktop's hands: reload once in a part, OK in a part (round-b-resume), OK on the last screen
 function robot(spec) {
   return '<script>(function () {\n' +
-    'var spec = ' + JSON.stringify({ reloadIn: spec.reloadIn || null, okIn: spec.okIn || null, hideIn: spec.hideIn || null, stuckAfterPrepares: spec.stuckAfterPrepares || null }) + ', since = {}, okSent = false, stuckDone = {};\n' +
+    'var spec = ' + JSON.stringify({ answers: spec.answers || null, backAt: spec.backAt || null, reloadIn: spec.reloadIn || null, okIn: spec.okIn || null, hideIn: spec.hideIn || null, stuckAfterPrepares: spec.stuckAfterPrepares || null }) + ', since = {}, asked = null, okSent = false, stuckDone = {};\n' +
     'function vis(hidden) {\n' +
     '  Object.defineProperty(document, "hidden", { configurable: true, get: function () { return hidden; } });\n' +
     '  Object.defineProperty(document, "visibilityState", { configurable: true, get: function () { return hidden ? "hidden" : "visible"; } });\n' +
@@ -280,6 +339,11 @@ function robot(spec) {
     '  }\n' +
     '  if (spec.hideIn && s.name === "running" && s.part === spec.hideIn && age > 3000 && sessionStorage.getItem("ftv.e3u.hidden") !== "1") {\n' +
     '    sessionStorage.setItem("ftv.e3u.hidden", "1"); sessionStorage.setItem("ftv.e3u.hiddenAt", String(Date.now())); vis(true); setTimeout(function () { vis(false); }, 2000); return;\n' +
+    '  }\n' +
+    // a question (dev/e3/readalong.js): the n-th answer by ▼ and OK, once more OK (must do nothing), or Back
+    '  if (s.name === "ask" && s.q && age > 900 && asked !== s.at) {\n' +
+    '    if (s.q === spec.backAt) { asked = s.at; key(10009); }\n' +
+    '    else if (spec.answers && spec.answers[s.q]) { asked = s.at; for (var i = 0; i < spec.answers[s.q]; i++) key(40); key(13); setTimeout(function () { key(13); }, 100); }\n' +
     '  }\n' +
     '  if (spec.okIn && !okSent && s.name === "running" && s.part === spec.okIn && age > 2000) { okSent = true; key(13); }\n' +
     // the TV's "no running picture within 4000 ms after play()": the prepare after the n-th one
@@ -331,6 +395,7 @@ function arm(world, spec, state) {
     const where = spec.kind === 'gap' ? ' (series 2, change 4)' : ' (change 14)';
     if (spec.box === 'after-teardown' && method === 'TEARDOWN' && n.TEARDOWN === 13) die('after TEARDOWN #13' + where);
     if (spec.box === 'while-playing' && method === 'PLAY' && n.PLAY === 14) setTimeout(() => die('1 s after PLAY #14' + where), 1000);
+    if (spec.box === 'first-playing' && method === 'PLAY' && n.PLAY === 1) setTimeout(() => die('2.5 s after the first PLAY'), 2500);
     if (spec.box === 'tv-playing' && method === 'PLAY' && n.PLAY === 6) setTimeout(() => die('2.5 s after PLAY #6 (part a, Das Erste HD, variant i, retryPrepare 0, third time)'), 2500);
   };
 }
@@ -338,6 +403,11 @@ function arm(world, spec, state) {
 async function runOne(name) {
   const spec = RUNS[name];
   const ch = channels();
+  if (spec.kind === 'readalong') {
+    const i = ch.list.findIndex((c) => c.name === 'Das Erste HD');
+    ch.list[i] = teletextChannel(ch.list[i].freq);
+    ch.list.push(dvbChannel(450));
+  }
   // the service as on the TV: it answers the page's key only (service/main.js)
   const world = await env.startWorld({ channels: ch.list, svc: Object.assign({ key: 'claim' }, spec.svc) });
   if (LATE > 0) await world.late(LATE);
@@ -363,7 +433,7 @@ async function runOne(name) {
         res.end(pageHtml(spec, world.serviceBase, 'http://' + req.headers.host + '/'));
         return true;
       }
-      const fp = spec.kind !== 'gap' ? fakeProbe(u) : null;
+      const fp = spec.kind !== 'gap' && spec.kind !== 'readalong' ? fakeProbe(u) : null;
       if (fp) { res.setHeader('Content-Type', 'application/json'); res.setHeader('Access-Control-Allow-Origin', '*'); res.end(JSON.stringify(fp)); return true; }
       if (u.pathname === '/progress' && req.method === 'POST') {
         body(req, (b) => {
@@ -745,6 +815,50 @@ function checksZap(run) {
   return checks;
 }
 
+function checksReadalong(run) {
+  const checks = [];
+  const check = (name, ok, info) => checks.push({ name, ok: !!ok, info: info === undefined ? '' : String(info) });
+  const r = run.report || {};
+  const p = (r.parts || {}).p || {}, v = (r.parts || {}).v || {};
+  const FULL = '0,0,1920,1080', SMALL = '56,150,1096,616';
+  const answers = (p.answers || []).map((a) => a.q + '=' + a.answer).join(' ');
+  const sw = p.switches || [];
+  check('no page errors', (r.errors || []).length === 0, JSON.stringify(r.errors || []).slice(0, 500));
+  check('the service started late, as on the TV, and the page waited for it', run.late.ok, run.late.info);
+  if (run.name !== 'readalong-box') {
+    check('every change of size was asked of AVPlay and taken', sw.length >= 5 && sw.every((s) => s.results && s.results.rect === 'ok' && String(s.rect) === (s.to === 'full' ? FULL : SMALL) && typeof s.clockBehindMs === 'number' && s.maxFrameMs > 0),
+      sw.map((s) => s.to + ' ' + (s.results ? s.results.rect : '-') + ' behind ' + s.clockBehindMs).join(', '));
+  }
+  if (run.name === 'readalong') {
+    check('report arrived, both parts done', r.ok && r.finished && r.finishReason === 'all parts' && p.ok && v.ok && JSON.stringify(r.done) === '["p","v"]', (r.finishReason || r.error || '') + ', ' + Math.round((r.wallMs || 0) / 1000) + ' s');
+    check('part p: each question once, answered by its keys', answers === 'place=fits switch=clean place-opened=fits opened=small full=yes', answers);
+    check('the second channel was opened small, before AVPlay prepared', (p.tunes || []).length === 2 && String(p.tunes[0].display.rect) === FULL && String(p.tunes[1].display.rect) === SMALL && p.tunes[1].display.results.rect === 'ok', JSON.stringify((p.tunes || []).map((t) => t.display && t.display.rect)));
+    check('part v runs with the full picture', (v.tunes || []).length === 3 && v.tunes.every((t) => t.result === 'playing' && String(t.display.rect) === FULL), JSON.stringify((v.tunes || []).map((t) => [t.channel.name, t.result])));
+    const by = (n, k) => (v.stretches || []).find((s) => s.channel.name === n && s.kind === k) || {};
+    const d = by('ZDF HD', 'dvb'), t = by('Das Erste HD', 'teletext');
+    // 2 s ahead in the stream; the player's buffer and start come on top
+    check('the DVB subtitles: measured by their time stamps, at least the 2 s the stream has them ahead', d.result === 'measured' && d.summary.aheadMs && d.summary.aheadMs.n >= 2 && d.summary.aheadMs.min >= 1800 && d.summary.aheadMs.max < 8000, JSON.stringify(d.summary));
+    check('the next one was there while one was shown', d.summary && d.summary.nextThere >= 1, d.summary ? d.summary.nextThere + ' of ' + d.summary.nextOf : '-');
+    check('the teletext subtitles without time stamps count as rough, not as measured', t.result === 'measured' && t.summary.aheadMs === null && t.summary.roughMs && t.summary.roughMs.n >= 2, JSON.stringify(t.summary));
+    check('the viewer was asked about both', d.answer && d.answer.answer === 'fits' && t.answer && t.answer.answer === 'fits', '');
+    check('a kind the channel does not have: said so, not measured', by('ProSieben', 'dvb').result === 'none offered' && by('ProSieben', 'teletext').result === 'none offered' && by('Das Erste HD', 'dvb').result === 'none offered', JSON.stringify((v.stretches || []).map((s) => [s.channel.name, s.kind, s.result])));
+  } else if (run.name === 'readalong-object') {
+    check('"not in the frame": tried again with the player\'s element moved, kept because it helped; "once more" shows the changes again', answers.indexOf('place=wrong place-object=fits switch=again switch=again switch=again') === 0 && sw.some((s) => s.object) && sw.length > 15, answers + ', ' + sw.length + ' changes');
+    check('Back at a later question ended the run, with the report', r.finished && r.finishReason === 'user', r.finishReason);
+  } else if (run.name === 'readalong-user') {
+    check('Back at the first question ended the run, with the report', r.finished && r.finishReason === 'user' && r.ended && r.ended.part === 'p' && JSON.stringify(r.done) === '[]', (r.finishReason || '') + ' ' + JSON.stringify(r.ended));
+  } else {
+    const ad = afterDeath(run);
+    check('the box stopped answering (' + (run.state.diedWhy || 'not died') + '): the run ended as the box\'s', r.finished && r.finishReason === 'box' && r.box && ad.first, (r.box ? r.box.reason : r.error) || '');
+    check('no SETUP and no PLAY at the box after it, at most the service\'s one TEARDOWN retry', !ad.by.SETUP && !ad.by.PLAY && (ad.by.TEARDOWN || 0) <= 1, JSON.stringify(ad.list));
+  }
+  check('OK on the last screen closes the app', !!run.exited, run.exited ? run.exited.say : 'no exit');
+  boxChecks(run, check, 4500);
+  const phase = run.svcStatus && run.svcStatus.state ? run.svcStatus.state.phase : null;
+  if (run.name !== 'readalong-box') check('no box session left open, service idle', run.open.length === 0 && phase === 'idle', 'box sessions ' + run.open.length + ', service phase ' + phase);
+  return checks;
+}
+
 async function main() {
   const names = [];
   for (const n of [].concat(...RUN.split(',').map((x) => GROUPS[x] || [x]))) {
@@ -755,7 +869,7 @@ async function main() {
   const out = [];
   for (const name of names) {
     const run = await runOne(name);
-    const checks = run.spec.kind === 'b' ? checksB(run) : run.spec.kind === 'c' ? checksC(run) : run.spec.kind === 'zap' ? checksZap(run) : checksGap(run);
+    const checks = run.spec.kind === 'b' ? checksB(run) : run.spec.kind === 'c' ? checksC(run) : run.spec.kind === 'zap' ? checksZap(run) : run.spec.kind === 'readalong' ? checksReadalong(run) : checksGap(run);
     checks.push({ name: 'the service took the page\'s key and answers nothing without it', ok: !!run.keyed, info: '' });
     allOk = allOk && checks.every((c) => c.ok);
     out.push({ run: name, source: run.source, wallMs: run.wallMs, checks, file: path.join(OUT, name + '.json') });
@@ -773,7 +887,7 @@ async function main() {
 }
 
 // dev/q1/desktop.js uses the same channels, the same answers of the service probe and the same box checks
-module.exports = { channels, fakeProbe, fakeMemory, boxChecks };
+module.exports = { channels, teletextChannel, fakeProbe, fakeMemory, boxChecks };
 
 if (require.main === module) {
   process.on('exit', () => { for (const k of Object.keys(unpacked)) { try { fs.rmSync(unpacked[k], { recursive: true, force: true }); } catch (e) { /* ignore */ } } });

@@ -22,7 +22,7 @@ const SERVICE = ['dev/e3/service-probe.js'];
 
 test('engine scripts and the TV drivers parse as ES2017 classic scripts', { skip }, () => {
   const acorn = require(acornPath);
-  for (const f of PAGE.concat(['dev/e3/tv-run.js', 'dev/e3/common.js', 'dev/e3/round-b.js', 'dev/e3/gap.js', 'dev/e3/round-c.js', 'dev/e3/zap.js'])) {
+  for (const f of PAGE.concat(['dev/e3/tv-run.js', 'dev/e3/common.js', 'dev/e3/round-b.js', 'dev/e3/gap.js', 'dev/e3/round-c.js', 'dev/e3/zap.js', 'dev/e3/readalong.js'])) {
     const src = fs.readFileSync(path.join(repo, f), 'utf8');
     assert.doesNotThrow(() => acorn.parse(src, { ecmaVersion: 2017, sourceType: 'script' }), f);
   }

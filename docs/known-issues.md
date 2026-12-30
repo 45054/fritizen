@@ -79,11 +79,17 @@ use.
   the tune is marked "noch kein Text"; that can be so for a whole programme (arte HD sends four
   pages, mostly empty). The choice holds until the next channel change; the same channel tuned
   again keeps it.
-- **Not checked on the TV: whether a subtitle comes with its picture.** AVPlay does not say
+- **Checked on the TV only roughly: whether a subtitle comes with its picture.** AVPlay does not say
   which moment of the stream it shows; the app reckons it from the start of the player's clock
   ([engine-interface.md](engine-interface.md#real-engine), "Subtitles"). If that assumption is
-  wrong, subtitles are early by up to about 1 s, differently from channel to channel. What to
+  wrong, subtitles are early by up to about 1 s, differently from channel to channel. A viewer found
+  them in time on Das Erste HD, ZDF HD and ProSieben
+  ([measurements.md §5.5](measurements.md#55-how-early-subtitles-arrive)), which excludes a gross error only. What to
   measure: [PLAN.md §2.1](PLAN.md#21-the-subtitles-timing).
+- **"Mitlesen" depends on both:** on a channel whose teletext page is found late it begins with the DVB subtitles and
+  changes over. DVB subtitles are pictures: their lines keep their breaks and are made smaller to fit the column, so
+  larger letters have an end there. The view was tried on the TV with teletext subtitles, not yet with DVB; the smaller picture
+  was measured ([measurements.md §5.3](measurements.md#53-picture)).
 - **Not known: the timing after a loss of data.** When data only comes late, the picture is
   behind by the player's hold, and the app adds that. When packets are lost for some seconds,
   the time stamps jump as well. If AVPlay then goes on with the new pictures at once, the app

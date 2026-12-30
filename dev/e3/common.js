@@ -629,8 +629,11 @@
         try { tizen.application.getCurrentApplication().exit(); } catch (e) { document.title = 'exit'; }
       });
     };
+    // run.onKey (a page that asks the viewer): function (keyCode) -> true: the key is the page's
+    run.onKey = null;
     document.addEventListener('keydown', function (e) {
       if (R.keys.length < 200) R.keys.push([run.rel(), e.keyCode, run.phase]);
+      if (run.onKey && !run.closing && !run.ended && run.onKey(e.keyCode)) { e.preventDefault(); return; }
       var k = KEY[e.keyCode];
       if (!k) return;
       e.preventDefault();

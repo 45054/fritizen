@@ -374,7 +374,7 @@ test('U8: no technical terms or project references in the interface texts', () =
   const playing = Object.assign({}, state, { cur: 'c', phase: 'playing', channels: { c: { id: 'c', name: 'C', kind: 'hd' } }, tracks: { channelId: 'c', teletext: true,
     audio: [{ label: 'Deutsch · MP2' }, { label: 'Deutsch · AC3' }], subs: [{ kind: 'dvb', lang: 'deu', label: 'DVB · Deutsch' }] } });
   const rows = FTV.selectors.chanRows(playing);
-  assert.strictEqual(rows.length, 5);
+  assert.strictEqual(rows.length, 6);
   rows.forEach((r) => assert.ok(!FORBIDDEN.test(r.label + ' ' + (r.key === 'subs' ? r.values.join(' ') : ''))));
   FTV.selectors.menuRows(state).forEach((r) => assert.ok(!FORBIDDEN.test(r.label + ' ' + r.value), r.key + ': ' + r.label));
 });

@@ -140,7 +140,7 @@ test('closed overlays are not filled and zapping writes nothing into them', () =
   t.done();
 });
 
-test('markup: a list row has number, badge, name, running programme and its bar; the channel menu has its title and five rows', () => {
+test('markup: a list row has number, badge, name, running programme and its bar; the channel menu has its title and six rows', () => {
   const rows = HTML.match(/<div class="list-row" id="list-row-\d+">.*<\/div>/g);
   assert.strictEqual(rows.length, 11);
   for (const r of rows) {
@@ -152,7 +152,7 @@ test('markup: a list row has number, badge, name, running programme and its bar;
   assert.strictEqual(HTML.match(/<div class="list-tab" id="epg-tab-\d"><\/div>/g).length, 4);
   assert.ok(!HTML.includes('epg-list-name'));
   assert.ok(HTML.includes('<div class="opt-title">Sendermenü</div>'));
-  assert.strictEqual(HTML.match(/<div class="opt-row" id="chan-row-\d"><span class="opt-label"><\/span>/g).length, 5);
+  assert.strictEqual(HTML.match(/<div class="opt-row" id="chan-row-\d"><span class="opt-label"><\/span>/g).length, 6);
   assert.ok(HTML.includes('<div id="list-empty-btn" class="btn is-sel">Favoriten auswählen</div>'));
   // the list's sub-header and the footers of list and guide are gone
   for (const gone of ['list-sub', 'list-foot', 'epg-foot', 'epg-d-hint']) assert.ok(!HTML.includes(gone), gone);
@@ -535,11 +535,11 @@ test('settings: values and description follow the row and the toggled settings',
   t.press('blue');
   const d = t.doc;
   const part = (i, sel) => d.getElementById('set-row-' + i).querySelector(sel).textContent;
-  const all = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const all = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   assert.deepStrictEqual(all.map((i) => part(i, '.set-label')),
-    ['FRITZ!Box-Adresse', 'Senderliste', 'Reihenfolge', 'Radiosender', 'Senderlogos', 'Pfeiltasten ▲▼', 'Puffer', 'Technische Infos', 'Zurücksetzen', 'Über Fritizen']);
+    ['FRITZ!Box-Adresse', 'Senderliste', 'Reihenfolge', 'Radiosender', 'Senderlogos', 'Pfeiltasten ▲▼', 'Puffer', 'Mitlesen', 'Technische Infos', 'Zurücksetzen', 'Über Fritizen']);
   assert.deepStrictEqual(all.map((i) => part(i, '.set-val')),
-    ['192.168.178.1', 'Jeder Sender einmal', 'Wie die FRITZ!Box', 'Anzeigen', 'Aus', 'Umschalten', '1 Sekunde', 'Aus', 'Auslieferungszustand', 'Version 1.4.0']);
+    ['192.168.178.1', 'Jeder Sender einmal', 'Wie die FRITZ!Box', 'Anzeigen', 'Aus', 'Umschalten', '1 Sekunde', 'Teletext zuerst', 'Aus', 'Auslieferungszustand', 'Version 1.4.0']);
   assert.strictEqual(t.text('set-desc'), t.store.setRows()[0].desc);
   // a step: the bar, two rows and the description
   t.mark();

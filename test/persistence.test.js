@@ -56,7 +56,6 @@ function menu(t, key, n) {
 // Favourite: the last row of the channel menu.
 function favourite(t, id) {
   t.store.zapTo(id);
-  menu(t, 'chan', 0);
   t.press('green', 'up');
   while (t.store.chanRows()[t.store.chanIndex()].key !== 'fav') t.press('down');
   t.press('ok');
@@ -97,7 +96,7 @@ test('restart: every setting of the settings page, the technical-page switch, fa
   for (const key of ['separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer']) setting(a, key);
   a.store.setBox('192.168.178.1');                     // the address row
   const set = a.s().set;
-  assert.deepStrictEqual(set, { box: '192.168.178.1', separate: true, netOrder: true, radio: false, logos: 1, arrowZap: false, buffer: 1, diag: true });
+  assert.deepStrictEqual(set, { box: '192.168.178.1', separate: true, netOrder: true, radio: false, logos: 1, arrowZap: false, buffer: 1, diag: true, readDvb: false, readAhead: true, readSize: 1 });
   assert.deepStrictEqual(stored(b, 'ftv.settings'), set);
   a.engine.emit('channels', fixture({ separate: true, radio: false }));
   a.store.zapTo('s2');
@@ -325,7 +324,7 @@ test('stored content that is broken or wrong never breaks the app: defaults are 
   put('ftv.last', 12345);
   put('ftv.tab', 'nonsense');
   const t = run(b);
-  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false });
+  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false, readDvb: false, readAhead: true, readSize: 1 });
   assert.deepStrictEqual(t.engine.of('init'), [{ box: '', profile: 'fast', bufferMs: 1000 }]);
   assert.deepStrictEqual(t.s().favs, {});
   assert.strictEqual(t.s().tuned, 'h1');
@@ -345,7 +344,7 @@ test('stored content that is partly valid keeps what is valid', () => {
   put('ftv.settings', { buffer: 2, gap: 5, radio: 'no', box: '192.168.0.7' });
   put('ftv.favs', [{ id: 'h2', name: 'HD Sender 2', mux: 'm/2', kind: 'hd' }, 42, { nope: 1 }, 'zz']);
   const t = run(b);
-  assert.deepStrictEqual(t.s().set, { box: '192.168.0.7', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 2, diag: false });
+  assert.deepStrictEqual(t.s().set, { box: '192.168.0.7', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 2, diag: false, readDvb: false, readAhead: true, readSize: 1 });
   assert.deepStrictEqual(Object.keys(t.s().favs).sort(), ['h2']);   // the bare id 'zz' has no name and is not in the list
 });
 
@@ -418,14 +417,14 @@ test('the settings written are exactly the known keys (nothing else leaks into s
   const b = fakeBackend();
   const t = run(b, { setup: { deps: { settings: { buffer: 1 } } } });
   setting(t, 'separate');
-  assert.deepStrictEqual(Object.keys(stored(b, 'ftv.settings')).sort(), ['arrowZap', 'box', 'buffer', 'diag', 'logos', 'netOrder', 'radio', 'separate']);
+  assert.deepStrictEqual(Object.keys(stored(b, 'ftv.settings')).sort(), ['arrowZap', 'box', 'buffer', 'diag', 'logos', 'netOrder', 'radio', 'readAhead', 'readDvb', 'readSize', 'separate']);
   // settings of 0.6 and 1.3 in storage: their keys `profile`, `epgStart` and `quick` are gone with the first write
   const old = fakeBackend();
   old.m.set('ftv.settings', JSON.stringify({ v: 1, d: { box: '', separate: false, radio: true, arrowZap: true, profile: 0, epgStart: true, quick: true, diag: false, unknown: 1 } }));
   const u = run(old);
-  assert.deepStrictEqual(u.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false });
+  assert.deepStrictEqual(u.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false, readDvb: false, readAhead: true, readSize: 1 });
   setting(u, 'radio');
-  assert.deepStrictEqual(stored(old, 'ftv.settings'), { box: '', separate: false, netOrder: false, radio: false, logos: 0, arrowZap: true, buffer: 0, diag: false });
+  assert.deepStrictEqual(stored(old, 'ftv.settings'), { box: '', separate: false, netOrder: false, radio: false, logos: 0, arrowZap: true, buffer: 0, diag: false, readDvb: false, readAhead: true, readSize: 1 });
 });
 
 test('settings of 0.6: the buffer profile "Stabil" becomes the 2 s buffer, "Schnell" the 1 s buffer', () => {
@@ -439,12 +438,12 @@ test('settings of 0.6: the buffer profile "Stabil" becomes the 2 s buffer, "Schn
   };
   const init = (t) => t.engine.of('init');
   const stable = start({ profile: 1 });
-  assert.deepStrictEqual(stable.s().set, { box: '192.168.0.1', separate: false, netOrder: false, radio: true, logos: 1, arrowZap: true, buffer: 1, diag: false });
+  assert.deepStrictEqual(stable.s().set, { box: '192.168.0.1', separate: false, netOrder: false, radio: true, logos: 1, arrowZap: true, buffer: 1, diag: false, readDvb: false, readAhead: true, readSize: 1 });
   assert.deepStrictEqual(init(stable), [{ box: '192.168.0.1', profile: 'stable', bufferMs: 2000 }]);
   // the start alone writes nothing; the next change writes the new keys, and the buffer stays
   assert.strictEqual(stored(stable.b, 'ftv.settings').profile, 1);
   setting(stable, 'radio');
-  assert.deepStrictEqual(stored(stable.b, 'ftv.settings'), { box: '192.168.0.1', separate: false, netOrder: false, radio: false, logos: 1, arrowZap: true, buffer: 1, diag: false });
+  assert.deepStrictEqual(stored(stable.b, 'ftv.settings'), { box: '192.168.0.1', separate: false, netOrder: false, radio: false, logos: 1, arrowZap: true, buffer: 1, diag: false, readDvb: false, readAhead: true, readSize: 1 });
   const again = run(stable.b, { withList: false });
   assert.strictEqual(again.s().set.buffer, 1);
   assert.deepStrictEqual(init(again), [{ box: '192.168.0.1', profile: 'stable', bufferMs: 2000 }]);

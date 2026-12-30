@@ -330,6 +330,12 @@ values, so there is no way to crop: on this TV the picture format "Zoom" shows a
 A viewer saw QVC HD and Lilo.TV with the right proportions under `AUTO_ASPECT_RATIO` and a 4:3
 programme stretched under `FULL_SCREEN`.
 
+**The picture can be made smaller.** `setDisplayRect(56, 150, 1096, 616)` while Das Erste HD played
+and back to the full screen, three times (build 2eabbad, `dev/e3/readalong.js`): each call was taken
+and returned after 2–8 ms, the player did not hold and its clock did not fall behind, and the page's longest
+frame was 46–49 ms on the way to the small picture and 18–20 ms on the way back. The viewer saw a
+clean change and the picture exactly in its frame. ZDF HD opened with the small rectangle came up small at once.
+
 ### 5.4 Radio stations that do not play
 
 With the box's own PAT, AVPlay plays the first 32 programmes of a PAT and fails on those behind
@@ -351,6 +357,30 @@ Nine stations of the one multiplex whose PAT names 46 programmes, one tune of 8 
   alike in codec, frames per PES, PCR rate and the order of the streams in their PMTs.
 - A viewer's look at the app with `pat` on every channel found nothing wrong. The other
   multiplexes of the test network name 17 programmes or fewer.
+
+### 5.5 How early subtitles arrive
+
+From the moment a subtitle is complete in the page to its time on the screen, by the time stamps;
+buffer 1 s, 12 to 18 subtitles each, one programme per channel (build 2eabbad,
+`dev/e3/readalong.js`, 30 December 2026):
+
+| channel | kind | shortest | median | longest | next one there when one appears |
+|---|---|---|---|---|---|
+| Das Erste HD | DVB | 0.93 s | 0.99 s | 1.08 s | 0 of 17 |
+| Das Erste HD | teletext | 1.03 s | 1.06 s | 1.12 s | 0 of 13 |
+| ZDF HD | DVB | 2.33 s | 2.36 s | 2.44 s | 1 of 11 |
+| ZDF HD | teletext | 1.74 s | 1.80 s | 1.82 s | 0 of 12 |
+| ProSieben | teletext | 1.46 s | 1.50 s | 1.54 s | 0 of 11 |
+
+- The lead hardly varies on a channel, so a preview can show the next subtitle for 1 to 2.4 s
+  before it is spoken, and never more than that one. Right after a subtitle appears there is
+  mostly nothing to preview.
+- The set that clears a DVB subtitle arrived 2.3–4.6 s (Das Erste HD) and 4.5–7.3 s (ZDF HD) before
+  its time.
+- The viewer found the subtitles in time with the words in all five cases. That is a rough judgement: it
+  does not exclude an error of some hundred milliseconds ([known-issues.md](known-issues.md),
+  issue 4), which would shift the leads by as much.
+- RTL Television announces DVB subtitles and sent none in 150 s. ProSieben has no DVB subtitles.
 
 ## 6. Processor load
 

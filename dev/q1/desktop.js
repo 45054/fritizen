@@ -72,7 +72,7 @@ const os = require('node:os');
 const path = require('node:path');
 const childProcess = require('node:child_process');
 const env = require('../../test/engine.env.js');
-const { channels: e3Channels, fakeProbe, fakeMemory, boxChecks } = require('../e3/desktop-u.js');
+const { channels: e3Channels, teletextChannel, fakeProbe, fakeMemory, boxChecks } = require('../e3/desktop-u.js');
 const synth = require('../../service/test/lib/synth.js');
 const enc = require('../../test/teletext.enc.js');
 const summary = require('./summary.js');
@@ -142,31 +142,6 @@ function channels() {
   };
   ch.list.push(twin('Das Erste HD Zwei', 'Das Erste HD', 0x1ffe), twin('Das Erste HD Drei', 'Das Erste HD', 0x1ffd), twin('ProSieben Zwei', 'ProSieben', 0x1ffe));
   return ch;
-}
-
-// Das Erste HD with a teletext service: the stand-in's teletext packets of synth.js are taken out
-// and the pages put in, evenly, before the picture's packets
-function teletextChannel(freq) {
-  const PID = 0x104, box = (s) => '\x07\x0B\x0B' + s + '\x0A\x0A';
-  const c = synth.channel({ video: 'h264', v: { width: 1280, height: 720, interlaced: false, fps: 50, aspect: '16:9' }, seconds: 4, teletext: true, audio: [{ pid: 0x102, type: 0x04, lang: 'deu', audioType: 0 }] });
-  const lines = [], text = (n) => { const r = {}; for (let y = 1; y < 24; y++) r[y] = 'Seite ' + n + ' Zeile ' + y + ' mit etwas Text'; return r; };
-  for (let n = 0; n < 60; n++) {
-    lines.push(...enc.page(String(100 + (n % 6) * 100 + Math.floor(n / 6)), text(n), { serial: true }));
-    if (n % 6 === 0) lines.push(...enc.page('150', { 22: box('Satz ' + n / 6) }, { serial: true, subtitle: true, erase: true }));
-  }
-  lines.push(enc.header('1FF', { serial: true }));
-  while (enc.ts(lines, 7, PID).length / 188 % 16) lines.push(enc.header('1FF', { serial: true }));
-  // the counter goes on where the file starts again
-  const own = Buffer.from(enc.ts(lines, 7, PID)), n = own.length / 188;
-  for (let i = 0; i < n; i++) own[i * 188 + 3] = (own[i * 188 + 3] & 0xf0) | (i & 15);
-  const rest = [];
-  for (let o = 0; o < c.data.length; o += 188) if ((((c.data[o + 1] & 0x1f) << 8) | c.data[o + 2]) !== PID) rest.push(c.data.subarray(o, o + 188));
-  const out = [];
-  let k = 0;
-  rest.forEach((p, i) => { out.push(p); while (k < n && k / n <= i / rest.length) { out.push(own.subarray(k * 188, k * 188 + 188)); k += 1; } });
-  while (k < n) { out.push(own.subarray(k * 188, k * 188 + 188)); k += 1; }
-  const data = Buffer.concat(out);
-  return { name: 'Das Erste HD', freq, kind: 'tv', pids: [0, 16, 17, 18, 20, 0x100, 0x101, 0x102, PID], source: { data, bps: Math.round(data.length * 8 / c.durationS) } };
 }
 
 // the desktop's hands

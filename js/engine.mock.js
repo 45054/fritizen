@@ -585,34 +585,55 @@
 
     // ---- subtitles
 
+    var SUBS_LEAD = 1500;          // `subtitleNext` comes this long before its `subtitle`
+    var subsN = 0;
     function subsSay(page, cells, picture) {
       var m = { channelId: S.tuned, page: page, cells: cells };
+      if (cells || picture) m.n = subsN += 1;
       if (page.indexOf(':') > 0) m.picture = picture || null;
       fire('a:', 0, function () { emit('subtitle', m); });
     }
+    // What comes in `ms`, as far ahead as the real engine knows it.
+    function subsNext(page, ms, viewOf) {
+      later('p:subsnext', Math.max(0, ms - SUBS_LEAD), function () {
+        var v = viewOf(), dvb = page.indexOf(':') > 0, m = { channelId: S.tuned, page: page, cells: dvb ? null : v };
+        if (dvb) m.picture = v;
+        if (!v) return;
+        m.n = subsN + 1;
+        emit('subtitleNext', m);
+      });
+    }
     function subsSelect(index) {
       var ch = S.tuned ? BY_ID[S.tuned] : null, track = ch && index !== null ? S.subTracks[index] : null;
-      clear('p:subs');
+      clear('p:subs'); clear('p:subsnext');
       if (S.subsOn) { subsSay(S.subsOn, null); S.subsOn = null; }
       if (track && S.phase === 'playing') { S.subsOn = track.page; if (track.kind === 'dvb') dvbStep(0); else subsStep(0); }
     }
     // One step of the text: made as a broadcast copy of the page and decoded like one.
     function subsStep(i) {
-      var T = ttxLib(), dec = new T.Decoder(), step = SUBTITLES[i], cells = null, page = S.subsOn;
+      var page = S.subsOn, after = (i + 1) % SUBTITLES.length;
       // (a page that never carries text stays empty)
       if (!S.subTracks.some(function (s) { return s.page === page && s.text; })) { later('p:subs', 500, function () { subsStep(0); }); return; }
-      ttxLines({ no: S.subsOn, rows: step[1], subtitle: true }, '').forEach(function (l) { dec.pushLine(l); });
+      subsSay(page, subsCells(page, SUBTITLES[i][1]));
+      subsNext(page, SUBTITLES[i][0], function () { return subsCells(page, SUBTITLES[after][1]); });
+      later('p:subs', SUBTITLES[i][0], function () { subsStep(after); });
+    }
+    function subsCells(page, rows) {
+      var T = ttxLib(), dec = new T.Decoder();
+      if (!Object.keys(rows).length) return null;
+      ttxLines({ no: page, rows: rows, subtitle: true }, '').forEach(function (l) { dec.pushLine(l); });
       dec.flush();
-      if (Object.keys(step[1]).length) cells = T.layout(dec.pages[S.subsOn].last, T.newCells(), null);
-      subsSay(S.subsOn, cells ? { chr: cells.chr, att: cells.att } : null);
-      later('p:subs', step[0], function () { subsStep((i + 1) % SUBTITLES.length); });
+      var c = T.layout(dec.pages[page].last, T.newCells(), null);
+      return { chr: c.chr, att: c.att };
     }
 
     function dvbStep(i) {
       var step = DVB_SUBTITLES[i], page = S.subsOn;
       if (!S.subTracks.some(function (s) { return s.page === page && s.text; })) return;
       subsSay(page, null, dvbPicture(step[1], step[2]));
-      later('p:subs', step[0], function () { dvbStep((i + 1) % DVB_SUBTITLES.length); });
+      var after = (i + 1) % DVB_SUBTITLES.length;
+      subsNext(page, step[0], function () { return dvbPicture(DVB_SUBTITLES[after][1], DVB_SUBTITLES[after][2]); });
+      later('p:subs', step[0], function () { dvbStep(after); });
     }
 
     // ---- playback

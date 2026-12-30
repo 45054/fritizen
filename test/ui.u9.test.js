@@ -81,9 +81,9 @@ function setup(opts) {
   return t;
 }
 
-const MENU_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const MENU_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-test('U9 menu: closed overlays get no writes; opening fills the head, 11 rows and the focus bar', () => {
+test('U9 menu: closed overlays get no writes; opening fills the head, 10 rows and the focus bar', () => {
   const t = setup();
   assert.deepStrictEqual(t.mine().filter((w) => w.kind === 'text' || w.kind === 'attr'), [], 'nothing is filled while closed');
   t.mark();
@@ -100,17 +100,17 @@ test('U9 menu: closed overlays get no writes; opening fills the head, 11 rows an
   assert.strictEqual(t.e('menu-now').textContent, t.store.programmes(c, 1)[0].title);
   // the rows
   assert.deepStrictEqual(Array.from(t.store.menuRows(), (r) => r.key),
-    ['epg', 'list', 'pick', 'sweep', 'favlist', 'favedit', 'chan', 'settings', 'diag', 'help', 'exit']);
+    ['epg', 'list', 'pick', 'sweep', 'favlist', 'favedit', 'settings', 'diag', 'help', 'exit']);
   assert.deepStrictEqual(MENU_ROWS.map((i) => t.row(i).label), ['Programmübersicht', 'Senderliste', 'Sender nach Nummer', 'Programmdaten laden', 'Favoriten',
-    'Favoriten bearbeiten', 'Teletext, Untertitel, Ton', 'Einstellungen', 'Technische Infos', 'Tastenhilfe', 'Beenden']);
+    'Favoriten bearbeiten', 'Einstellungen', 'Technische Infos', 'Tastenhilfe', 'Beenden']);
   // a value only where a row is a switch that shows its state
-  assert.deepStrictEqual(MENU_ROWS.map((i) => t.row(i).val), ['', '', '', '', '', '', '', '', 'Aus', '', '']);
+  assert.deepStrictEqual(MENU_ROWS.map((i) => t.row(i).val), ['', '', '', '', '', '', '', 'Aus', '', '']);
   // an icon per row, each one drawn in index.html
-  const icons = ['epg', 'list', 'pick', 'sweep', 'favlist', 'favedit', 'chan', 'settings', 'diag', 'help', 'exit'];
+  const icons = ['epg', 'list', 'pick', 'sweep', 'favlist', 'favedit', 'settings', 'diag', 'help', 'exit'];
   assert.deepStrictEqual(MENU_ROWS.map((i) => t.row(i).icon), icons.map((k) => '#m-' + k));
   for (const k of icons) assert.ok(HTML.includes('<symbol id="m-' + k + '"'), 'symbol m-' + k);
-  assert.strictEqual((HTML.match(/<div class="menu-row" id="menu-row-\d+"><svg class="menu-ico" aria-hidden="true"><use href="#m-[a-z]+"\/><\/svg><span class="menu-label"><\/span><span class="menu-val"><\/span><\/div>/g) || []).length, 11);
-  // groups: the favourites, the channel that plays and the app
+  assert.strictEqual((HTML.match(/<div class="menu-row" id="menu-row-\d+"><svg class="menu-ico" aria-hidden="true"><use href="#m-[a-z]+"\/><\/svg><span class="menu-label"><\/span><span class="menu-val"><\/span><\/div>/g) || []).length, 10);
+  // groups: the favourites, the app
   assert.deepStrictEqual(MENU_ROWS.filter((i) => t.row(i).is('is-group')), [4, 6]);
   // the head shows a star while the channel that plays is a favourite
   assert.ok(/<svg class="ico ico-star" id="menu-fav"/.test(HTML));
@@ -136,16 +136,16 @@ test('U9 menu: a step moves the bar and two row classes, nothing else; a switch 
   t.press('back');
   t.mark();
   t.press('up');
-  assert.deepStrictEqual(t.lines(), ['class menu-row-0 is-sel false', 'class menu-row-10 is-sel true', 'transform menu-focus translateY(640px)']);
+  assert.deepStrictEqual(t.lines(), ['class menu-row-0 is-sel false', 'class menu-row-9 is-sel true', 'transform menu-focus translateY(576px)']);
   // the technical page: one value
   t.press('up', 'up');
   assert.strictEqual(t.store.menuRows()[t.store.getState().menuRow].key, 'diag');
   t.mark();
   t.press('ok');
-  assert.deepStrictEqual(t.lines(), ['text menu-row-8 .menu-val An']);
+  assert.deepStrictEqual(t.lines(), ['text menu-row-7 .menu-val An']);
   t.mark();
   t.press('left');
-  assert.deepStrictEqual(t.lines(), ['text menu-row-8 .menu-val Aus']);
+  assert.deepStrictEqual(t.lines(), ['text menu-row-7 .menu-val Aus']);
   // minutes and figures going by: at most the programme in the head
   t.mark();
   t.clock.advance(120000);

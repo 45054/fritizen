@@ -91,7 +91,7 @@ ein Test meldet, wenn Dokument und App auseinanderlaufen.
 | ◄ | Voriger Sender |
 | ► | Infobar; noch einmal: Sendermenü mit der Beschreibung der Sendung (beim Durchblättern nur die Beschreibung) |
 | OK | Senderliste (beim Durchblättern: umschalten) |
-| Zurück | Menü mit allen Funktionen (bricht eine Nummerneingabe, das Durchblättern oder das Laden der Programmdaten ab) |
+| Zurück | Hauptmenü (bricht eine Nummerneingabe, das Durchblättern oder das Laden der Programmdaten ab) |
 
 Abkürzungen:
 
@@ -204,7 +204,7 @@ Abkürzungen:
 |---|---|
 | ▲ ▼ | Zeile wählen |
 | ◄ ► | Wert ändern: Untertitel, Audiospur, Bildformat, Favorit |
-| OK | Teletext öffnen; Favorit an oder aus; in den anderen Zeilen: schließen |
+| OK | Teletext oder „Mitlesen“ öffnen; Favorit an oder aus; in den anderen Zeilen: schließen |
 | Zurück | Schließen |
 
 Abkürzungen:
@@ -219,6 +219,24 @@ Abkürzungen:
 | Grün | Taste 123 | Zur Zeile Audiospur |
 | Gelb | Taste 123 | Zur Zeile Untertitel |
 | Blau | Taste 123 | Einstellungen |
+
+### Mitlesen
+
+| Taste | Funktion |
+|---|---|
+| ▲ ▼ | Zurücklesen, wieder vor (nach 15 Sekunden ohne Taste läuft der Text wieder mit) |
+| ◄ ► | Schrift kleiner, größer (solange die Infobar zu sehen ist: ► öffnet das Sendermenü) |
+| OK | Vorschau auf den nächsten Untertitel an oder aus; beim Zurücklesen: zu jetzt |
+| Zurück | „Mitlesen“ schließen |
+
+Abkürzungen:
+
+| Taste | wo | Funktion |
+|---|---|---|
+| CH ▲ ▼ | Fernbedienung | Sender wechseln, „Mitlesen“ bleibt offen |
+| CH drücken | Fernbedienung | Programmübersicht |
+| 0–9 | Taste 123 | Sender nach Nummer |
+| INFO | Taste 123 | Infobar; noch einmal: Sendermenü |
 
 ### Teletext
 

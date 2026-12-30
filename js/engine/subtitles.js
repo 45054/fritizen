@@ -5,7 +5,7 @@
 // which is laid out as it is at that moment, and js/engine/dvbsubs.js for DVB subtitles, which
 // come as pictures. Classic script, ES2017, also loadable in Node.
 //
-//   var subs = FTV.createSubtitles({ ttx, dvbsub, emit(message), due(pts, at, lead), area(), clock(), log, now, config, env });
+//   var subs = FTV.createSubtitles({ ttx, dvbsub, emit(message), next(message), due(pts, at, lead), area(), clock(), log, now, config, env });
 //   subs.start(channelId, page)   from now on this one, `page` of its entry in `tracks.subs`;
 //                                 a third argument true: DVB subtitles
 //   subs.page(pg)                 the teletext reader has a complete copy of the page
@@ -16,6 +16,7 @@
 //   subs.stop(why, error)         the end; error: the stream cannot be read (goes into the message)
 //   subs.snapshot()               figures and the last subtitles with their times (JSON)
 //
+// `emit` gets the `subtitle` messages, `next` the `subtitleNext` ones (optional).
 // `due(pts, at, lead)` is the engine's: when (by its own clock) to show what carries the time
 // stamp `pts` and arrived at `at`, as a rule `lead` ms before its picture: { at, by }. It is
 // asked again until the time has come, because a hold of the player moves the picture and a
@@ -40,10 +41,11 @@
     var clearT = env.clearTimeout || function (h) { clearTimeout(h); };
 
     // A `view` is what the screen shows: the cells of a teletext page or a picture; null: nothing.
-    // queue: [{ view, pts, at, got, limit, lead, bytes, again }], again: the newest copy that repeats
+    // queue: [{ n, view, pts, at, got, limit, lead, bytes, again }], again: the newest copy that repeats
     // it; last: what the newest copy looks like, shown: what the interface has, area: where it was put;
-    // limit: the timer of the time limit, which ends at `until` and is `span` long
-    var S = { page: null, dvb: false, channelId: null, queue: [], timer: null, limit: null, until: 0, span: 0, last: null, shown: null, area: null, rec: null, bytes: 0 };
+    // limit: the timer of the time limit, which ends at `until` and is `span` long;
+    // count: numbers what has something in it, shownN: the number of what is shown, told: of what the interface knows to be next (0: nothing)
+    var S = { page: null, dvb: false, channelId: null, queue: [], timer: null, limit: null, until: 0, span: 0, last: null, shown: null, area: null, rec: null, bytes: 0, count: 0, shownN: 0, told: 0 };
 
     // The cells of a copy, or null when it shows nothing: a page without rows clears the
     // subtitle. A copy that is not a subtitle at the moment (without C6 it would cover the whole
@@ -61,13 +63,28 @@
       return true;
     }
 
+    function messageOf(view, n, area) {
+      var m = { channelId: S.channelId, page: S.page, cells: S.dvb ? null : view };
+      if (S.dvb) m.picture = view ? { width: view.width, height: view.height, area: area, regions: view.regions } : null;
+      if (view) m.n = n;
+      return m;
+    }
     function say(view, error) {
       S.shown = view;
-      var m = { channelId: S.channelId, page: S.page, cells: S.dvb ? null : view };
       S.area = S.dvb && view && deps.area ? deps.area() : null;
-      if (S.dvb) m.picture = view ? { width: view.width, height: view.height, area: S.area, regions: view.regions } : null;
+      var m = messageOf(view, S.shownN, S.area);
       if (error) m.error = String(error).slice(0, 200);
       deps.emit(m);
+    }
+
+    // The first of those waiting that has something in it, whenever that is another one.
+    function sayNext() {
+      if (!deps.next) return;
+      var q = null, i;
+      for (i = 0; i < S.queue.length && !q; i++) if (S.queue[i].view) q = S.queue[i];
+      if ((q ? q.n : 0) === S.told) return;
+      S.told = q ? q.n : 0;
+      deps.next(messageOf(q ? q.view : null, S.told, S.dvb && deps.area ? deps.area() : null));
     }
 
     function page(pg) {
@@ -92,10 +109,11 @@
         return;
       }
       S.last = q.view;
+      if (q.view) q.n = S.count += 1;
       S.bytes += q.bytes;
       while (S.queue.length && (S.queue.length >= WAITING || S.bytes > WAITING_BYTES)) S.bytes -= S.queue.shift().bytes;
       S.queue.push(q);
-      if (!S.timer) next();
+      if (!S.timer) next(); else sayNext();
     }
 
     function next() {
@@ -103,12 +121,14 @@
         var q = S.queue[0], due = deps.due(q.pts, q.at, q.lead), wait = due.at - now();
         if (wait >= 1) {
           S.timer = setT(function () { S.timer = null; next(); }, Math.min(wait, ASK_MS));
+          sayNext();
           return;
         }
         S.queue.shift();
         S.bytes -= q.bytes;
         show(q, due);
       }
+      sayNext();
     }
 
     function show(q, due) {
@@ -119,6 +139,7 @@
         delayMs: Math.round(due.at - q.at), by: due.by, lateMs: late, shownAt: t, clock: deps.clock ? deps.clock() : null });
       if (rec.last.length > KEPT) rec.last.shift();
       if (!q.view) armLimit(0); else if (q.again) stay(q.again); else armLimit(q.limit);
+      if (q.view) S.shownN = q.n;
       if (!same(q.view, S.shown)) say(q.view);
       else S.shown = q.view;
     }
@@ -167,6 +188,7 @@
       S.bytes = 0;
       S.last = null;
       if (S.shown) say(null);
+      sayNext();
     }
 
     function start(channelId, no, dvb) {

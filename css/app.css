@@ -892,6 +892,134 @@ html.is-plane #video { visibility: hidden; }
 /* a settings row that opens something has one value: no ‹ before it */
 .set-row.is-go.is-sel .set-value .chev:first-child { visibility: hidden; }
 
+/* ---------------------------------------------------------------- "Mitlesen" */
+/* js/ui/readalong.js: the picture is at 56, 150 with 1096 x 616 px (READ_PLACE in js/state.js),
+   the text at its right, the programme under it. No grounds of their own: around the picture the
+   stage is black, on the TV because the video plane is. */
+#ov-read {
+  left: 1188px;
+  top: 0;
+  box-sizing: border-box;
+  width: 660px;
+  height: var(--stage-h);
+  padding: var(--safe-y) 0 40px;
+  display: flex;
+  flex-direction: column;
+}
+#read-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 24px;
+  font-size: var(--fs-30);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+}
+#read-when {
+  font-size: var(--fs-22);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  color: var(--fg-soft);
+  font-variant-numeric: tabular-nums;
+}
+#read-when.is-back { color: var(--warn); }
+#read-view {
+  position: relative;
+  flex: 1;
+  margin: 22px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 90px, #000 calc(100% - 50px), transparent 100%);
+}
+#read-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  transition: transform 320ms var(--ease);
+}
+#read-track.is-still { transition: none; }
+/* One subtitle. What tells now from before and after is the bar and the ground as well as the
+   light, not a colour alone: the colours are the speakers'. */
+.read-cue {
+  position: relative;
+  padding: 0.38em 24px;
+  border-radius: var(--r-16);
+  line-height: 1.32;
+  font-weight: var(--fw-medium);
+  overflow-wrap: break-word;
+  opacity: 0.74;
+  transition: opacity 260ms;
+}
+.read-cue canvas { display: block; }
+.read-cue::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  bottom: 0.5em;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--accent-hi);
+  opacity: 0;
+}
+.read-cue.is-now { opacity: 1; background: var(--tint-12); }
+.read-cue.is-now::before { opacity: 1; }
+/* the last one, taken off the picture: a moment later, for mostly the next one follows at once */
+.read-cue.is-gone { transition: opacity 260ms 1200ms; }
+.read-cue.is-next { opacity: 0.56; }
+.read-cue.is-focus {
+  opacity: 1;
+  background: var(--tint-20);
+  box-shadow: inset 0 0 0 3px var(--focus-bg);
+}
+/* the eight colours of teletext, light enough for a dark ground */
+.read-c0, .read-c7 { color: var(--fg); }
+.read-c1 { color: #FF9C94; }
+.read-c2 { color: #8BE79A; }
+.read-c3 { color: #FFE66B; }
+.read-c4 { color: #9DBBFF; }
+.read-c5 { color: #F5A3F0; }
+.read-c6 { color: #7FE6F2; }
+#read-none {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 50%;
+  font-size: var(--fs-26);
+  line-height: 1.45;
+  color: var(--fg-soft);
+}
+#read-foot { padding: 0 24px; font-size: var(--fs-21); color: var(--fg-soft); }
+#read-foot b { color: var(--fg); }
+#read-foot > span { margin: 6px 28px 0 0; }
+/* nothing to read: only the way out */
+#ov-read.is-idle .read-key { display: none; }
+/* the infobar or a menu lies over it: its lines end above the infobar's */
+#ov-read.is-under #read-foot { visibility: hidden; }
+#ov-read.is-under #read-view {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 90px, #000 560px, transparent 650px);
+}
+#ov-readprog {
+  left: 56px;
+  top: 800px;
+  width: 1096px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#ov-readprog.is-under { visibility: hidden; }
+#read-prog { flex: 1; min-width: 0; margin-left: 24px; }
+#read-title {
+  font-size: var(--fs-34);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#read-chan { margin-top: 4px; font-size: var(--fs-24); color: var(--fg-soft); }
+#ov-readprog .track { width: 100%; margin-top: 24px; }
+
 /* ------------------------------------------------------------------- marks */
 /* What a programme is announced with (js/ui/marks.js): a word and small outlined marks. An
    outline, not the filled chips of the infobar: those say what is on, these what there is. */

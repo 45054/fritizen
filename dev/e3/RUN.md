@@ -5,8 +5,9 @@
 Built by `tools/tv-e3.sh` from commit `@COMMIT@` at `@BUILT@` (UTC) into `@OUT@`. The build fills in
 the words between `@`: read the copy in the output folder.
 
-Five packages drive the playback engine and the relay service alone, without the app's
-interface: round A, where a viewer rates sound and picture, and four unattended ones. They are for
+Six packages drive the playback engine and the relay service alone, without the app's
+interface: round A and the "Mitlesen" run, where a viewer
+answers questions, and four unattended ones. They are for
 checking another TV, another box or a changed engine. Figures from the test TV are in
 [measurements.md](../../docs/measurements.md).
 
@@ -24,6 +25,7 @@ answering, or internet or phone in the house fail, stop the run at once: OK or B
 | tune gap | `gap` | `fritizen-e3-gap.wgt` | 900 | `summary-u.js` | 2 min | 20, half of them 2 s apart | fast channel changes |
 | round C | `round-c` | `fritizen-e3-c.wgt` | 4200 | `summary-u.js` | 50 min | 6 | the app disappears once for about 10 s, then Das Erste HD for long stretches and ProSieben |
 | 100 changes | `zap` | `fritizen-e3-zap.wgt` | 1800 | `summary-u.js` | 9 min | 100, one about every 5 s | changes across the channel list, radio included |
+| Mitlesen | `readalong` | `fritizen-e3-readalong.wgt` | 2400 | `summary-u.js` | 15–25 min | up to 6 | the picture gets smaller and full again, then subtitles on up to four channels; questions, answered with ▲ ▼ OK |
 
 Each package has the app's id `Fritizen01.Fritizen` and **replaces** the installed app: one run at a
 time, and the app back at the end. Rounds B, C and `zap` have the service probe
@@ -39,6 +41,7 @@ unchanged and adds figures of processor and memory.
 | tune gap | Das Erste HD, ProSieben, QVC HD, Lilo.TV; ZDF HD and wedotv Movies HD as substitutes | goes on with the others; needs two multiplexes |
 | round C | Das Erste HD, ProSieben | ProSieben is replaced by Das Erste HD; without Das Erste HD the run ends |
 | 100 changes | one channel of every multiplex in the list | needs two multiplexes |
+| Mitlesen | Das Erste HD, ZDF HD, ProSieben, RTL | goes on with the others |
 
 To use others, change the names in the page's script (`tv-run.js` is round A's).
 
@@ -84,13 +87,14 @@ folder) with the same command, and empty the TV's staging folder
 - **A channel change** is TEARDOWN + SETUP + PLAY, never a PLAY on an open session. A page leaves
   at least 4.5 s between two of its tunes, the tune-gap page 2 s. At the end the tuner is free.
 - **OK or Back** ends an unattended run at any time; the report goes out (`finishReason` `user`).
+  In the "Mitlesen" run only Back does: OK answers its questions.
   On "Messung beendet." they close the app.
 - **Hidden or closed** (Home, EXIT): the stream stops. Opened again within 30 minutes the run goes
   on with the next case, part or series not done; the 100 changes start anew.
 - **Stop rule** (unattended pages). An RTSP request without an answer for 3 s, a `BOX_UNREACHABLE`
   the box caused, or a channel list that does not come ends the run: no further tune, one stop, a
   wait with nothing sent, one status request to the service, the report. `finishReason` is `box`
-  (rounds B and C) or `stop rule` (tune gap, zap).
+  (rounds B and C, Mitlesen) or `stop rule` (tune gap, zap).
   - Tune gap and zap also stop when two SETUPs came closer than their gap, or when a change's SETUP
     does not show within 5 s.
   - After the failure only one thing can still reach the box: when the unanswered request was a
@@ -301,3 +305,32 @@ and end, and a line per change; `--part z` everything.
   `NO_DATA` or `BOX_UNREACHABLE` with "within 16 s" is a tune that never finished. `NO_DATA` with "no
   PMT with the requested PIDs" on an entry "Service NNNNN" is a placeholder in the box's list
   ([known-issues.md](../../docs/known-issues.md)).
+
+## Mitlesen: a smaller picture, and how early subtitles arrive
+
+What had to be known before "Mitlesen" was built into the app.
+Choose an hour with films or series: live programmes are subtitled late, and commercials not at all.
+A question without an answer ends after 45 s; the run ends after 35 minutes at the latest.
+
+| part | what |
+|---|---|
+| p | Das Erste HD: the picture goes to 1096 × 616 at 56, 150 and back three times while it plays (`setDisplayRect`). A blue frame shows where it belongs. If it is not there, the page also moves the player's element (`place-object`). Then a second channel is opened with the small picture |
+| v | on each channel its DVB subtitles, then its teletext subtitles, drawn as the app draws them: until 12 have come (45 s at least, 150 s at most). Teletext subtitles are waited for up to 60 s |
+
+`node summary-u.js results/readalong.json` prints a line per change of size and per kind of subtitles;
+`--part p` or `v` one in full.
+
+- **p**: `place` and `place-opened` `fits`: the small picture can be built with `setDisplayRect` alone;
+  `place-object` `fits`: the element has to move too; neither: the text has to lie over the picture.
+  `switches[]`: `results` what AVPlay said, `callMs` how long it held the page, `holds` and `holdMs`
+  and `clockBehindMs` whether the player stood still in the 2.5 s after it, `maxFrameMs` the page's
+  longest frame. `switch` and `opened` are what the viewer saw.
+- **v**: `summary.aheadMs` is the time from the subtitle's arrival, complete, to its time on the
+  screen, by the time stamps: this long the preview shows it
+  ([measurements.md §5.5](../../docs/measurements.md#55-how-early-subtitles-arrive)). `roughMs` holds those without
+  usable time stamps: the engine's estimate, not a measurement. `nextThere`: how many had the next one
+  waiting when they appeared; when few had, a preview is mostly empty.
+- **`answer` (`sync`)** belongs to it: the engine reckons the picture's time and nobody has checked that on the
+  TV ([known-issues.md](../../docs/known-issues.md), issue 4). `early` means that the true lead is
+  longer than `aheadMs`, `late` that it is shorter. How much a trim has to be is not measured here
+  ([PLAN.md §2.1](../../docs/PLAN.md#21-the-subtitles-timing)).

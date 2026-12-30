@@ -57,7 +57,7 @@ route.
 
 | part | files | does |
 |---|---|---|
-| interface store | `js/state.js`, `js/keys.js` | all interface state, the key table `KEYMAP` and the router, timers, what is stored and when; talks to the engine by messages only ([ui-store.md](ui-store.md)) |
+| interface store | `js/state.js`, `js/keys.js`, `js/readalong.js` (the text of "Mitlesen") | all interface state, the key table `KEYMAP` and the router, timers, what is stored and when; talks to the engine by messages only ([ui-store.md](ui-store.md)) |
 | renderers | `js/main.js`, `js/ui/*.js`, `css/app.css`, `index.html` | draw the state, one render pass per animation frame ([ui-dom.md](ui-dom.md)) |
 | platform layer | `js/platform.js` | the only place for `tizen.*`/`webapis.*` calls of the interface: key registration, screensaver, exit, page reload, visibility |
 | persistence | `js/store.js`, `js/reset.js` | what the interface keeps, the list of all that is kept, and the reset (section 7) |
@@ -306,6 +306,7 @@ the page does not load again within 5 s, the dialog asks to end and open the app
 | the service against a fake box: tune rules, clean-up, failures, LATM rewrap, timing; who may ask | `service/test/`, `service/test/guard.test.js` |
 | teletext: decoder, TOP tables, the service's stream, both engines, the screen | `test/teletext.test.js`, `test/teletext.top.test.js`, `service/test/textstream.test.js`, `test/engine.teletext.test.js`, `test/ui.teletext.test.js` |
 | subtitles from the stream to the canvas, when one is due, the search for their pages | `test/subtitles.test.js`, `test/subtitles.timing.test.js`, `service/test/ttxpages.test.js` |
+| "Mitlesen": the running text, the next subtitle ahead, the picture's place, the store, the renderer | `test/readalong.test.js` |
 | DVB subtitles: the decoder (against FFmpeg's result for the recordings), the service's stream, the way to the canvas | `test/dvbsub.test.js`, `service/test/subsstream.test.js`, `test/dvbsubs.test.js` |
 | radio text: from the audio frame to the event, both engines, the screen | `service/test/radiotext.test.js`, `test/engine.radiotext.test.js`, `test/ui.u4a.test.js` |
 | the logos' file names, the loader's rules, the tiles | `test/logos.test.js` |
@@ -358,6 +359,7 @@ What each decision rules in or out, and why. The numbers are stable.
 | D22 | Subtitles are off after every change to another channel. DVB subtitles stand before teletext subtitles in the row "Untertitel". | A choice names a stream of one channel and means nothing on the next. DVB subtitles come with the broadcaster's own placing and colours. |
 | D23 | An error message that tries again by itself stops its countdown under an open overlay and begins the same step again when it is back. | No new attempt starts behind a screen the viewer is using. |
 | D24 | "Zurücksetzen" removes everything the app keeps ([section 7](#reset-to-the-delivery-state)). | One way back to the first start, for a new box or a new owner of the TV. Nothing changes at the box. |
+| D25 | "Mitlesen" makes the picture smaller instead of lying over it, and shows the next subtitle early unless the viewer turns that off. | The text covers nothing, and a subtitle that comes 1 to 2.4 s early can be read in peace; someone who listens as well may not want to know it before it is said. |
 
 Accepted limits: [known-issues.md](known-issues.md), issues 2 (channel change), 11 (release of
 the tuner), 18 (memory), 19 (start) and 20 (steps of the lists).

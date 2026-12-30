@@ -59,7 +59,7 @@ function setup(settings) {
     has: (id, c) => doc.getElementById(id).classList.contains(c),
     press: (...keys) => keys.forEach((k) => { store.press(k); clock.advance(150); }),
     menu(key) {
-      if (key === 'fav') { t.menu('chan'); return t.press('up', 'ok'); }   // the channel menu's last row
+      if (key === 'fav') { t.press('green', 'up'); while (t.store.chanRows()[t.store.chanIndex()].key !== 'fav') t.press('down'); return t.press('ok'); }   // the channel menu's last row
       t.press('back');
       const row = store.menuRows().findIndex((r) => r.key === key);
       for (let i = 0; i < row; i++) t.press('down');

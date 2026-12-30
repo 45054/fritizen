@@ -92,6 +92,7 @@
       }
       var zapKey = isPage(key) || (isMove(key) && !s.overlay && s.set.arrowZap);
       if (e.repeat) {
+        if (isMove(key) && s.read && store.screen() === 'read') return store.press(key);   // "Mitlesen": back through the text
         if (zapKey && !s.overlay) return store.press(key, true);   // held zap key: browse, tune on release
         if (s.overlay && (isMove(key) || isPage(key))) return store.press(key);   // focus moves at the repeat rate
         if (s.overlay === 'ttx' && isSide(key)) return store.press(key);   // and so it does along a teletext page

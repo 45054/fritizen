@@ -39,6 +39,8 @@ jobs:
             command: dev/e3/desktop-u.js --run c
           - name: e3 zap
             command: dev/e3/desktop-u.js --run z
+          - name: e3 readalong
+            command: dev/e3/desktop-u.js --run m
           - name: q1
             command: dev/q1/desktop.js
           - name: q1 memory and lost streams
