@@ -535,11 +535,11 @@ test('settings: values and description follow the row and the toggled settings',
   t.press('blue');
   const d = t.doc;
   const part = (i, sel) => d.getElementById('set-row-' + i).querySelector(sel).textContent;
-  const all = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const all = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   assert.deepStrictEqual(all.map((i) => part(i, '.set-label')),
-    ['FRITZ!Box-Adresse', 'Senderliste', 'Reihenfolge', 'Radiosender', 'Senderlogos', 'Pfeiltasten ▲▼', 'Puffer', 'Technische Infos', 'Zurücksetzen', 'Über Fritizen']);
+    ['FRITZ!Box-Adresse', 'Senderliste', 'Reihenfolge', 'Radiosender', 'Senderlogos', 'Pfeiltasten ▲▼', 'Puffer', 'Mitlesen', 'Technische Infos', 'Zurücksetzen', 'Über Fritizen']);
   assert.deepStrictEqual(all.map((i) => part(i, '.set-val')),
-    ['192.168.178.1', 'Jeder Sender einmal', 'Wie die FRITZ!Box', 'Anzeigen', 'Aus', 'Umschalten', '1 Sekunde', 'Aus', 'Auslieferungszustand', 'Version 1.4.0']);
+    ['192.168.178.1', 'Jeder Sender einmal', 'Wie die FRITZ!Box', 'Anzeigen', 'Aus', 'Umschalten', '1 Sekunde', 'Teletext zuerst', 'Aus', 'Auslieferungszustand', 'Version 1.4.0']);
   assert.strictEqual(t.text('set-desc'), t.store.setRows()[0].desc);
   // a step: the bar, two rows and the description
   t.mark();

@@ -88,8 +88,8 @@ use.
   measure: [PLAN.md §2.1](PLAN.md#21-the-subtitles-timing).
 - **"Mitlesen" depends on both:** on a channel whose teletext page is found late it begins with the DVB subtitles and
   changes over. DVB subtitles are pictures: their lines keep their breaks and are made smaller to fit the column, so
-  larger letters have an end there. The view as a whole has not been on the TV yet; the smaller picture
-  has ([measurements.md §5.3](measurements.md#53-picture)).
+  larger letters have an end there. The view was tried on the TV with teletext subtitles, not yet with DVB; the smaller picture
+  was measured ([measurements.md §5.3](measurements.md#53-picture)).
 - **Not known: the timing after a loss of data.** When data only comes late, the picture is
   behind by the player's hold, and the app adds that. When packets are lost for some seconds,
   the time stamps jump as well. If AVPlay then goes on with the new pictures at once, the app

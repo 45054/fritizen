@@ -67,8 +67,8 @@ Start Fritizen from the TV's apps; it tunes the last channel. Everything is reac
   previous channel.
 - ► shows the infobar, ► again the channel menu (teletext, subtitles, "Mitlesen", sound,
   picture format, favourite) with the programme's description.
-- Back in the TV picture opens the menu with every function (guide, lists, favourites,
-  channel by number, the channel menu, technical information, settings, key help, exit).
+- Back in the TV picture opens the menu (guide, lists, favourites,
+  channel by number, technical information, settings, key help, exit).
 - Pressing the CH rocker opens the guide. The TV's 123 key gives digits, the four colours and
   INFO as shortcuts.
 - **Holding Back ends the app at once** (the TV does that); "Beenden" in the menu asks first.

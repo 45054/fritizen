@@ -19,7 +19,7 @@ const ids = (list) => list.map((c) => c.id);
 // A menu entry by its key, opened (or switched) with OK, from the plain picture.
 function menu(t, key) {
   closeAll(t);
-  if (key === 'fav') { menu(t, 'chan'); return t.press('up', 'ok'); }   // the channel menu's last row
+  if (key === 'fav') { t.press('green', 'up'); while (t.store.chanRows()[t.store.chanIndex()].key !== 'fav') t.press('down'); return t.press('ok'); }   // the channel menu's last row
   t.press('back');
   const row = t.store.menuRows().findIndex((r) => r.key === key);
   assert.ok(row >= 0, 'menu entry ' + key);

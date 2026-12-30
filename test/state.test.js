@@ -23,8 +23,9 @@ function menuOk(t, key) {
 }
 // The favourite row of the channel menu, its last one: OK. The menu stays open.
 function favOk(t) {
-  menuOk(t, 'chan');
-  t.press('up', 'ok');
+  t.press('green', 'up');
+  while (t.store.chanRows()[t.store.chanIndex()].key !== 'fav') t.press('down');
+  t.press('ok');
 }
 
 const TRACKS = {
@@ -94,7 +95,7 @@ test('settings and favourites are restored from storage', () => {
 
 test('settings as delivered: the known keys only, 1 s buffer; the version is 1.0', () => {
   const t = setup({ channels: false });
-  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false, readAhead: true, readSize: 1 });
+  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false, readDvb: false, readAhead: true, readSize: 1 });
   assert.strictEqual(createStore.VERSION, 'Fritizen 1.4.0');
 });
 
@@ -1054,8 +1055,8 @@ test('favourites editor: an engine error closes it; a channel list message keeps
 
 // ---- main menu ----------------------------------------------------------------------------------
 
-test('menu: eleven rows in three groups; the technical page shows its switch', () => {
-  assert.deepStrictEqual(createStore.MENU.map((m) => m.key), ['epg', 'list', 'pick', 'sweep', 'favlist', 'favedit', 'chan', 'settings', 'diag', 'help', 'exit']);
+test('menu: ten rows in three groups; the technical page shows its switch', () => {
+  assert.deepStrictEqual(createStore.MENU.map((m) => m.key), ['epg', 'list', 'pick', 'sweep', 'favlist', 'favedit', 'settings', 'diag', 'help', 'exit']);
   const t = setup();
   t.settle();
   assert.deepStrictEqual(t.store.menuRows(), [
@@ -1065,8 +1066,7 @@ test('menu: eleven rows in three groups; the technical page shows its switch', (
     { key: 'sweep', icon: 'sweep', label: 'Programmdaten laden', value: '', group: false },
     { key: 'favlist', icon: 'favlist', label: 'Favoriten', value: '', group: true },
     { key: 'favedit', icon: 'favedit', label: 'Favoriten bearbeiten', value: '', group: false },
-    { key: 'chan', icon: 'chan', label: 'Teletext, Untertitel, Ton', value: '', group: true },
-    { key: 'settings', icon: 'settings', label: 'Einstellungen', value: '', group: false },
+    { key: 'settings', icon: 'settings', label: 'Einstellungen', value: '', group: true },
     { key: 'diag', icon: 'diag', label: 'Technische Infos', value: 'Aus', group: false },
     { key: 'help', icon: 'help', label: 'Tastenhilfe', value: '', group: false },
     { key: 'exit', icon: 'exit', label: 'Beenden', value: '', group: false }
@@ -1075,18 +1075,18 @@ test('menu: eleven rows in three groups; the technical page shows its switch', (
   assert.deepStrictEqual([t.s().overlay, t.s().set.diag, t.store.menuRows()[menuRow('diag')].value], ['menu', true, 'An']);
   // the rows wrap
   t.press('back', 'back', 'up');
-  assert.deepStrictEqual([t.s().overlay, t.s().menuRow], ['menu', 10]);
+  assert.deepStrictEqual([t.s().overlay, t.s().menuRow], ['menu', 9]);
   t.press('down');
   assert.strictEqual(t.s().menuRow, 0);
   // without a channel there is no channel menu: a toast says that nothing plays
   const u = setup({ channels: false });
-  menuOk(u, 'chan');
-  assert.deepStrictEqual([u.s().overlay, u.s().toast], ['menu', 'Es läuft kein Sender']);
+  u.press('green');
+  assert.deepStrictEqual([u.s().overlay, u.s().toast], [null, 'Es läuft kein Sender']);
 });
 
 test('menu: every row opens its screen', () => {
   const expected = {
-    epg: 'epg', list: 'list', pick: 'pick', sweep: null, favlist: 'list', favedit: 'favedit', chan: 'chan',
+    epg: 'epg', list: 'list', pick: 'pick', sweep: null, favlist: 'list', favedit: 'favedit',
     settings: 'settings', diag: 'menu', help: 'help', exit: 'exit'
   };
   assert.deepStrictEqual(Object.keys(expected), createStore.MENU.map((m) => m.key));
@@ -1548,11 +1548,11 @@ test('settings: rows wrap, values cycle with left/right/OK', () => {
   const t = setup();
   t.press('blue');
   t.press('up');
-  assert.strictEqual(t.s().setRow, 9);
+  assert.strictEqual(t.s().setRow, 10);
   t.press('down');
   assert.strictEqual(t.s().setRow, 0);
   const rows = t.store.setRows();
-  assert.deepStrictEqual(rows.map((r) => r.key), ['addr', 'separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer', 'diag', 'reset', 'about']);
+  assert.deepStrictEqual(rows.map((r) => r.key), ['addr', 'separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer', 'readDvb', 'diag', 'reset', 'about']);
   assert.deepStrictEqual(rows.slice(6, 7).map((r) => [r.label, r.values]), [
     ['Puffer', ['1 Sekunde', '2 Sekunden', '3 Sekunden']]
   ]);
@@ -1565,11 +1565,11 @@ test('settings: rows wrap, values cycle with left/right/OK', () => {
   assert.strictEqual(t.s().set.arrowZap, true);
   t.press('ok');
   assert.strictEqual(t.s().set.arrowZap, false);
-  t.press('down', 'down', 'ok');       // past buffer to diag (off by default)
+  t.press('down', 'down', 'down', 'ok');       // past buffer and readDvb to diag (off by default)
   assert.strictEqual(t.store.setRows()[t.s().setRow].key, 'diag');
   assert.strictEqual(t.s().set.diag, true);
   assert.deepStrictEqual(t.engine.sent.filter((m) => m.type === 'loadChannels' || m.type === 'init'), []);
-  assert.deepStrictEqual(t.storage.m['ftv.settings'], { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: false, buffer: 0, diag: true, readAhead: true, readSize: 1 });
+  assert.deepStrictEqual(t.storage.m['ftv.settings'], { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: false, buffer: 0, diag: true, readDvb: false, readAhead: true, readSize: 1 });
 });
 
 test('settings: the last row opens the page "Über Fritizen"; OK or Back lead back to it', () => {
@@ -1587,7 +1587,7 @@ test('settings: the last row opens the page "Über Fritizen"; OK or Back lead ba
       assert.strictEqual(t.s().overlay, 'about');
       t.press(close);
       assert.strictEqual(t.s().overlay, 'settings');
-      assert.strictEqual(t.s().setRow, 9, 'back on the row it was opened from');
+      assert.strictEqual(t.s().setRow, 10, 'back on the row it was opened from');
     }
   }
   assert.strictEqual(t.storage.m['ftv.settings'].arrowZap, true);

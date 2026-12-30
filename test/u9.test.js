@@ -16,18 +16,18 @@ function viaMenu(t, key) {
 }
 
 test('menu: the entries, in this order', () => {
-  assert.deepStrictEqual(MENU_KEYS, ['epg', 'list', 'pick', 'sweep', 'favlist', 'favedit', 'chan', 'settings', 'diag', 'help', 'exit']);
+  assert.deepStrictEqual(MENU_KEYS, ['epg', 'list', 'pick', 'sweep', 'favlist', 'favedit', 'settings', 'diag', 'help', 'exit']);
   const t = setup();
   const rows = t.store.menuRows();
   assert.deepStrictEqual(rows.map((r) => r.key), MENU_KEYS);
   assert.deepStrictEqual(rows.map((r) => r.label), ['Programmübersicht', 'Senderliste', 'Sender nach Nummer', 'Programmdaten laden', 'Favoriten',
-    'Favoriten bearbeiten', 'Teletext, Untertitel, Ton', 'Einstellungen',
+    'Favoriten bearbeiten', 'Einstellungen',
     'Technische Infos', 'Tastenhilfe', 'Beenden']);
   // only the technical page's switch has a value
-  assert.deepStrictEqual(rows.map((r) => r.value), ['', '', '', '', '', '', '', '', 'Aus', '', '']);
+  assert.deepStrictEqual(rows.map((r) => r.value), ['', '', '', '', '', '', '', 'Aus', '', '']);
   assert.deepStrictEqual(rows.map((r) => r.icon), MENU_KEYS);
-  // three groups: the channels and their programmes, the favourites, the channel that plays and the app
-  assert.deepStrictEqual(rows.filter((r) => r.group).map((r) => r.key), ['favlist', 'chan']);
+  // three groups: the channels and their programmes, the favourites, the app
+  assert.deepStrictEqual(rows.filter((r) => r.group).map((r) => r.key), ['favlist', 'settings']);
   assert.strictEqual(createStore.VERSION, 'Fritizen 1.4.0');
 });
 
@@ -42,7 +42,7 @@ test('menu: up/down wrap, back closes, every entry opens its screen', () => {
   assert.strictEqual(t.s().menuRow, 0);
   t.press('back');
   assert.strictEqual(t.s().overlay, null);
-  const opens = { epg: 'epg', list: 'list', favlist: 'list', favedit: 'favedit', pick: 'pick', chan: 'chan', settings: 'settings', help: 'help', exit: 'exit' };
+  const opens = { epg: 'epg', list: 'list', favlist: 'list', favedit: 'favedit', pick: 'pick', settings: 'settings', help: 'help', exit: 'exit' };
   // every entry is either one of these, a switch (next test), or the start of the reading
   // of the programme data (test/state.test.js, "sweep: the menu row ...")
   assert.deepStrictEqual(MENU_KEYS.filter((k) => !opens[k]), ['sweep', 'diag']);
@@ -53,7 +53,6 @@ test('menu: up/down wrap, back closes, every entry opens its screen', () => {
     if (key === 'list') assert.strictEqual(t.s().listTab, 'all');
     if (key === 'favlist') assert.strictEqual(t.s().listTab, 'fav');
     if (key === 'favedit') assert.strictEqual(t.s().listTab, 'edit');
-    if (key === 'chan') assert.strictEqual(t.store.chanIndex(), 0);
     if (key === 'settings') assert.strictEqual(t.s().setRow, 0);
     if (key === 'exit') assert.strictEqual(t.s().exitSel, 0);
     t.press('back');

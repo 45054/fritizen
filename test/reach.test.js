@@ -25,12 +25,12 @@ test('U9: every function of the audit is reached with the base keys alone', () =
   assert.strictEqual(p('chan.open'), '2× ►');
   assert.strictEqual(p('ttx.open'), '2× ►, OK');
   assert.strictEqual(p('exit.quit'), 'Zurück, ▲, OK, ►, OK');
-  assert.strictEqual(p('favedit.open'), 'Zurück, 5× ▼, OK');
+  assert.strictEqual(p('favedit.open'), 'Zurück, 5× ▲, OK');
   assert.strictEqual(p('fav.toggle'), '2× ►, ▲, OK');
   assert.strictEqual(p('epg.tab'), 'Zurück, OK, ◄');
   assert.strictEqual(p('epg.prog'), 'Zurück, OK, ►, ▼');
   assert.strictEqual(p('epg.back'), 'Zurück, OK, ►, Zurück');
-  assert.strictEqual(p('set.buffer'), 'Zurück, 4× ▲, OK, 4× ▲, OK');
+  assert.strictEqual(p('set.buffer'), 'Zurück, 4× ▲, OK, 5× ▲, OK');
   assert.strictEqual(p('reset.ask'), 'Zurück, 4× ▲, OK, 2× ▲, OK');
   assert.strictEqual(p('reset.run'), 'Zurück, 4× ▲, OK, 2× ▲, OK, ►, OK');
   assert.strictEqual(p('about.open'), 'Zurück, 4× ▲, OK, ▲, OK');
@@ -57,7 +57,7 @@ test('U9: every row of the key table serves a function the walk proves reachable
   // needs a function of its own in the walk's list: a new setting cannot go unproved.
   const own = { addr: 'set.addr', diag: 'diag.toggle', about: 'about.open', reset: 'reset.ask' };
   const keys = createStore.selectors.setRows(reach.boot().store.getState()).map((r) => r.key);
-  assert.deepStrictEqual(keys, ['addr', 'separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer', 'diag', 'reset', 'about']);
+  assert.deepStrictEqual(keys, ['addr', 'separate', 'netOrder', 'radio', 'logos', 'arrowZap', 'buffer', 'readDvb', 'diag', 'reset', 'about']);
   keys.forEach((k) => assert.ok(ids.has(own[k] || 'set.' + k), 'settings row ' + k + ' has no function in tools/reach.js'));
   // what the app no longer has is not on the list either
   ['epg.remind', 'epg.refresh', 'set.profile', 'set.epgStart', 'set.gap'].forEach((id) => assert.ok(!ids.has(id), id));
@@ -95,5 +95,5 @@ test('U9: the walk does not count the way that only an empty favourites list off
   } finally {
     MENU.splice(i, 0, removed);
   }
-  assert.deepStrictEqual(reach.run({ functions: editor }).found['favedit.open'].path, ['back', 'down', 'down', 'down', 'down', 'down', 'ok']);
+  assert.deepStrictEqual(reach.run({ functions: editor }).found['favedit.open'].path, ['back', 'up', 'up', 'up', 'up', 'up', 'ok']);
 });

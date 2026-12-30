@@ -91,7 +91,7 @@ ein Test meldet, wenn Dokument und App auseinanderlaufen.
 | ◄ | Voriger Sender |
 | ► | Infobar; noch einmal: Sendermenü mit der Beschreibung der Sendung (beim Durchblättern nur die Beschreibung) |
 | OK | Senderliste (beim Durchblättern: umschalten) |
-| Zurück | Menü mit allen Funktionen (bricht eine Nummerneingabe, das Durchblättern oder das Laden der Programmdaten ab) |
+| Zurück | Hauptmenü (bricht eine Nummerneingabe, das Durchblättern oder das Laden der Programmdaten ab) |
 
 Abkürzungen:
 

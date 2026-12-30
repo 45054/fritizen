@@ -61,11 +61,12 @@
   // `buffer`: index into BUFFER_MS.
   // `logos`: channel logos in the tiles, loaded from the internet (js/logos.js, docs/logos.md):
   // 0 = none, no request leaves the home network; 1 = the box maker's; 2 = the picons collection.
+  // `readDvb`: "Mitlesen" takes DVB subtitles before teletext when it chooses.
   // `readAhead`, `readSize`: "Mitlesen" shows the next subtitle early; the size of its letters. Set
   // there with OK and ◄ ►, not in the settings.
   var DEFAULT_SET = {
     box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false,
-    readAhead: true, readSize: 1
+    readDvb: false, readAhead: true, readSize: 1
   };
   var BUFFER_MS = [1000, 2000, 3000];
   // Which stored value is accepted for each setting; anything else leaves the default.
@@ -74,7 +75,7 @@
     logos: { type: 'choice', values: [0, 1, 2] }, arrowZap: { type: 'boolean' },
     buffer: { type: 'choice', values: [0, 1, 2] },
     diag: { type: 'boolean' },
-    readAhead: { type: 'boolean' }, readSize: { type: 'choice', values: [0, 1, 2, 3] }
+    readDvb: { type: 'boolean' }, readAhead: { type: 'boolean' }, readSize: { type: 'choice', values: [0, 1, 2, 3] }
   };
   var TAB_IDS = ['all', 'hd', 'sd', 'fav', 'radio'];
   // errors of a channel that do not pass by themselves
@@ -155,7 +156,7 @@
       { keys: ['left'], act: 'lastChannel', fn: 'tv.prev', text: 'Voriger Sender' },
       { keys: ['right'], act: 'tvInfo', fn: 'tv.info', text: 'Infobar; noch einmal: Sendermenü mit der Beschreibung der Sendung (beim Durchblättern nur die Beschreibung)' },
       { keys: ['ok'], act: 'tvOk', fn: 'list.open', text: 'Senderliste (beim Durchblättern: umschalten)' },
-      { keys: ['back'], act: 'tvBack', fn: 'menu.open', text: 'Menü mit allen Funktionen (bricht eine Nummerneingabe, das Durchblättern oder das Laden der Programmdaten ab)' },
+      { keys: ['back'], act: 'tvBack', fn: 'menu.open', text: 'Hauptmenü (bricht eine Nummerneingabe, das Durchblättern oder das Laden der Programmdaten ab)' },
       { keys: ['chup', 'chdown'], act: 'tvChannel', fn: 'tv.zap', text: 'Sender wechseln' },
       { keys: ['guide'], act: 'openEpg', fn: 'epg.open', text: 'Programmübersicht' },
       { keys: ['backhold'], act: null, text: 'Beendet Fritizen sofort, ohne Rückfrage (das macht der Fernseher)' },
@@ -363,7 +364,7 @@
 
   // ---- main menu: Back in the plain TV picture opens it -------------------------------------
   // `group`: the row starts a group (a hairline above it): the channels and their programmes,
-  // the favourites, the channel that plays and the app.
+  // the favourites and the app. What is about the channel that plays is in the channel menu (► ►).
   var MENU = [
     { key: 'epg', label: 'Programmübersicht' },
     { key: 'list', label: 'Senderliste' },
@@ -371,8 +372,7 @@
     { key: 'sweep', label: 'Programmdaten laden' },
     { key: 'favlist', label: 'Favoriten', group: true },
     { key: 'favedit', label: 'Favoriten bearbeiten' },
-    { key: 'chan', label: 'Teletext, Untertitel, Ton', group: true },
-    { key: 'settings', label: 'Einstellungen' },
+    { key: 'settings', label: 'Einstellungen', group: true },
     { key: 'diag', label: 'Technische Infos' },
     { key: 'help', label: 'Tastenhilfe' },
     { key: 'exit', label: 'Beenden' }
@@ -642,6 +642,7 @@
       { key: 'logos', label: 'Senderlogos', values: ['Aus', 'Von FRITZ! (AVM)', 'Picons'], desc: logosText(state) },
       { key: 'arrowZap', label: 'Pfeiltasten ▲▼', values: ['Umschalten', 'Durchblättern'], desc: 'Durchblättern zeigt im Fernsehbild erst, was auf den anderen Sendern läuft. OK schaltet dann um.' },
       { key: 'buffer', label: 'Puffer', values: ['1 Sekunde', '2 Sekunden', '3 Sekunden'], desc: 'Ein größerer Puffer überbrückt kurze Lücken im WLAN. Dafür dauert das Umschalten entsprechend länger. Eine Änderung gilt ab dem nächsten Umschalten.' },
+      { key: 'readDvb', label: 'Mitlesen', values: ['Teletext zuerst', 'DVB zuerst'], desc: 'Welche Untertitel „Mitlesen“ nimmt, wenn ein Sender beide hat und keine eingeschaltet sind. Teletext ist Text und passt sich der Spalte an. DVB-Untertitel sind Bilder des Senders, lange Zeilen werden kleiner.' },
       { key: 'diag', label: 'Technische Infos', values: ['An', 'Aus'], desc: 'Blendet links eine Seite mit Sender-, Empfangs- und Systemwerten ein, zum Beispiel für die Fehlersuche.' },
       { key: 'reset', label: 'Zurücksetzen', values: ['Auslieferungszustand'], desc: 'Löscht Einstellungen, FRITZ!Box-Adresse, Favoriten, Programmdaten und Senderlogos. Fritizen startet dann wie beim ersten Mal. OK fragt vorher nach.' },
       { key: 'about', label: 'Über Fritizen', values: [APP_VERSION.replace(/^Fritizen\s*/, 'Version ')], desc: 'Was Fritizen ist, was davon ins Internet geht und unter welcher Lizenz es steht. OK öffnet die Seite.' }
@@ -652,12 +653,12 @@
     var v = state.set[key];
     if (key === 'addr' || key === 'reset' || key === 'about') return 0;
     if (key === 'buffer' || key === 'logos') return v;
-    if (key === 'separate' || key === 'netOrder') return v ? 1 : 0;
+    if (key === 'separate' || key === 'netOrder' || key === 'readDvb') return v ? 1 : 0;
     return v ? 0 : 1;
   };
   function setFromIdx(key, i) {
     if (key === 'buffer' || key === 'logos') return i;
-    if (key === 'separate' || key === 'netOrder') return i === 1;
+    if (key === 'separate' || key === 'netOrder' || key === 'readDvb') return i === 1;
     return i === 0;
   }
 
@@ -1195,7 +1196,6 @@
         case 'favlist': return openList('fav');
         case 'favedit': return openFavEdit();
         case 'pick': return openPick();
-        case 'chan': return openChan();
         case 'diag': return toggleDiag();
         case 'settings': return openSettings();
         case 'sweep': close(); return startSweep();
@@ -1421,9 +1421,9 @@
     }
 
     // ---- "Mitlesen": the subtitles as a running text beside a smaller picture ----
-    // The best for reading is teletext, whose text takes the column's own breaks and letters, and of
-    // two one that has carried text.
-    function readRank(t) { return (t.text === false ? 2 : 0) + (t.kind === 'dvb' ? 1 : 0); }
+    // The best is one that has carried text, and of two the kind of the setting: as delivered
+    // teletext, whose text takes the column's own breaks and letters.
+    function readRank(t) { return (t.text === false ? 2 : 0) + ((t.kind === 'dvb') === state.set.readDvb ? 0 : 1); }
     // Chooses the subtitles unless the viewer did; again when a better one turns up in the list.
     function readPick() {
       var tr = state.tracks, subs = (tr && tr.channelId === state.tuned && tr.subs) || [], at = state.opts.subs - 1, best = at;
@@ -1611,6 +1611,7 @@
       storage.set(K_SETTINGS, set);
       if (r.key === 'separate' || r.key === 'netOrder' || r.key === 'radio') loadList();
       else if (r.key === 'buffer') send('init', initPayload());
+      else if (r.key === 'readDvb') readPick();
       if (r.key === 'separate') toast(set.separate ? 'Senderliste wird neu geladen: HD und SD getrennt' : 'Senderliste wird neu geladen');
       if (r.key === 'netOrder') toast('Senderliste wird neu geladen');
     }

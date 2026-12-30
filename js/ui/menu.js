@@ -12,7 +12,7 @@
   var FTV = root.FTV = root.FTV || {};
   var ui = FTV.ui = FTV.ui || {};
 
-  var ROWS = 11, PITCH = 64;
+  var ROWS = 10, PITCH = 64;
   var MENU_DATA = ['tuned', 'channels', 'favs', 'set', 'epg', 'now', 'logos'];
   var PICK_PITCH = 84;
   var PICK_DATA = ['pick', 'channels', 'lists', 'set'];

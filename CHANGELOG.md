@@ -10,12 +10,14 @@ FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 
 ## [Unreleased]
 
-Not checked on the TV yet as a whole; the smaller picture and how early subtitles arrive were measured there.
+"Mitlesen" was tried on the TV with teletext subtitles; with DVB subtitles only on the PC.
 
 - New in the channel menu: "Mitlesen" shows the subtitles as a running text beside a smaller picture.
   What was said stays readable (▲ ▼), and the next subtitle appears pale 1 to 2.4 s before it is
   said, as early as the broadcaster sends it; OK turns that preview off or on. ◄ ► change the size of the letters.
   It stays open over a channel change.
+- New setting "Mitlesen": whether it takes teletext (as delivered) or DVB subtitles first where a channel has both.
+- The entry "Teletext, Untertitel, Ton" is gone from the main menu: ► twice opens the same channel menu.
 
 ## [1.4.0] - 2026-12-29
 

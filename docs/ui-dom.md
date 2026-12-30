@@ -83,8 +83,8 @@ Z-order = DOM order (later is on top): `#video`, `#ov-subs`, `#ov-read`, `#ov-re
 | Technical information | `#ov-diag` | left 96, top 54, width 800 | 21 rows, off by default; 5 more once teletext was opened |
 | Channel list, favourites editor | `#ov-list` | left 96, top 54, bottom 54, width 700 | 11 rows × 76 |
 | Guide | `#ov-epg` | left/right 96, top/bottom 54 | 11 channel rows × 76, 8 programme rows × 66 |
-| Settings | `#ov-settings` | right 96, top 54, width 820 | 10 rows × 64, height by content (890) |
-| Menu | `#ov-menu` | right 96, top 54, width 620 | head and 11 rows × 64 |
+| Settings | `#ov-settings` | right 96, top 54, width 820 | 11 rows × 64, height by content (954) |
+| Menu | `#ov-menu` | right 96, top 54, width 620 | head and 10 rows × 64 |
 | Number picker | `#ov-pick` | right 96, top 54, width 620 | 3 digits, focus box pitch 84 |
 | Address entry | `#ov-addr` | right 96, top 54, width 960 | 12 digits in 4 groups, focus box pitch 64, 28 more per group |
 | Key help | `#ov-help` | left/right 96, top/bottom 54 | opaque (`--panel-solid`) |
@@ -252,7 +252,7 @@ keys act; the other column shows a quiet mark.
 A row has the name at the left and the value at the right; the chevrons around the value show
 only on the selected row. The channel menu has the same rows.
 - Static title; `#set-rows` container with `#set-focus.focus-bar` (height 64,
-  pitch **64**, as in the menu) and `.set-row` [10] (`#set-row-0` … `-9`): `.set-label` text, `.set-val` text;
+  pitch **64**, as in the menu) and `.set-row` [11] (`#set-row-0` … `-10`): `.set-label` text, `.set-val` text;
   `#set-desc` text (what the selected row does; min-height for three lines, so the panel does
   not change its height between rows).
 - Rows with one value have `is-go`: OK opens something. "FRITZ!Box-Adresse" the address entry,
@@ -265,9 +265,9 @@ only on the selected row. The channel menu has the same rows.
   running programme's title); `#menu-fav`, a yellow star at the right, shown by the root class
   `is-fav` while the channel that plays is a favourite.
 - `#menu-rows` container (`position: relative`): `#menu-focus.focus-bar` (height 64, pitch
-  **64**) and `.menu-row` [11] (`#menu-row-0` … `-10`), height 64: the icon `.menu-ico` with
+  **64**) and `.menu-row` [10] (`#menu-row-0` … `-9`), height 64: the icon `.menu-ico` with
   `<use href="#m-<icon>">` (symbols `m-epg`, `m-list`, `m-favlist`, `m-favedit`, `m-pick`,
-  `m-chan`, `m-settings`, `m-sweep`, `m-diag`, `m-help`, `m-exit`),
+  `m-settings`, `m-sweep`, `m-diag`, `m-help`, `m-exit`),
   `.menu-label` text (nowrap, ellipsis), `.menu-val` text (`An`/`Aus` of the technical page;
   hidden when empty). Row classes: `is-sel`, `is-group` (a hairline above: the row starts a
   group), `is-off`. Rows come from `FTV.selectors.menuRows` and are written when the menu
@@ -463,8 +463,8 @@ no buttons (the reset is going on). Content: `FTV.selectors.resetView`: the ques
 | `#epg-chan-rows` | 76 | 11 |
 | `#epg-progs` | 66 | 8 |
 | `#chan-rows` | 72 | 6 |
-| `#set-rows` | 64 | 10 |
-| `#menu-rows` | 64 | 11 |
+| `#set-rows` | 64 | 11 |
+| `#menu-rows` | 64 | 10 |
 
 The same numbers are tokens (`--row-list`, `--row-gc`, `--row-gp`, `--row-opt`, `--row-set`,
 `--row-menu`) and constants of the renderers (`PITCH`).

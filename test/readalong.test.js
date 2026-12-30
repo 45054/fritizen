@@ -157,6 +157,20 @@ test('store: a better choice that turns up later is taken, one of the viewer is 
   assert.deepStrictEqual(t.selected(), [0, 1, 0, null]);
 });
 
+test('store: with the setting "DVB zuerst" it takes DVB subtitles, also at once when it is changed', () => {
+  const t = open([DVB, PAGE], { deps: { settings: { readDvb: true } } }).go();
+  assert.deepStrictEqual(t.selected(), [0]);
+  t.press('blue');
+  while (t.store.setRows()[t.s().setRow].key !== 'readDvb') t.press('down');
+  t.press('right');
+  assert.deepStrictEqual([t.s().set.readDvb, t.storage.m['ftv.settings'].readDvb, t.selected()], [false, false, [0, 1]]);
+  t.press('right');
+  assert.deepStrictEqual(t.selected(), [0, 1, 0]);
+  // a stream without text gives way to a page with some
+  const u = open([Object.assign({}, DVB, { text: false }), PAGE], { deps: { settings: { readDvb: true } } }).go();
+  assert.deepStrictEqual(u.selected(), [1]);
+});
+
 test('store: the text runs along; a cleared one is past, the same message again is no other', () => {
   const t = open().go();
   t.say('Eins');
