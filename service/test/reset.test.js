@@ -41,7 +41,9 @@ test('reset: ends the session with a TEARDOWN, forgets the page and what was pla
     assert.equal(st.status, 200);
     assert.deepEqual([st.json.tune, st.json.facts, st.json.lastError, st.json.lastTeardown, st.json.staleSessions, st.json.state.phase, st.json.state.reason],
       [null, null, null, null, [], 'idle', null]);
-    assert.ok(!/freq=|442/.test((await env.get('/log?k=' + NEXT)).text), 'the log says nothing of what was tuned');
+    // without the time in front of each line: its milliseconds can be 442 as well
+    const lines = (await env.get('/log?k=' + NEXT)).json.lines.map(function (l) { return l.replace(/^\d\d:\d\d:\d\d\.\d{3} /, ''); });
+    assert.ok(lines.length > 0 && !/freq=|442/.test(lines.join('\n')), 'the log says nothing of what was tuned: ' + lines.join(' | '));
     assert.equal((await env.get('/ping?k=' + KEY)).status, 403);
     assert.equal((await post('/tune', { url: synth.url(442) }, NEXT)).status, 200);
     const setups = env.box.log().filter(function (x) { return x.method === 'SETUP'; });
