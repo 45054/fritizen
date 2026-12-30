@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The E3 "Mitlesen" page (dev only), on top of unattended.css. Chromium 76 baseline like the app:
+   no inset, no flexbox gap. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('../../fonts/JetBrainsMono-latin-500.woff2') format('woff2');
+}
+/* where the small picture belongs: the line runs outside of it. Nothing is painted around it, so
+   a picture that did not get smaller is seen to be larger than the frame. */
+#frame { position: absolute; display: none; box-sizing: content-box; border: 6px solid #5B9BFF; }
+#frame.is-on { display: block; }
+.ov { position: absolute; visibility: hidden; }
+.ov.is-on { visibility: visible; }
+#ov-subs { left: 0; top: 0; transform-origin: 0 0; }
+#subs-page { display: block; }
+#ask {
+  position: absolute; display: none; left: 1200px; top: 150px; width: 664px; box-sizing: border-box;
+  padding: 32px; border-radius: 16px; background: rgba(10, 12, 16, 0.94);
+}
+#ask.is-on { display: block; }
+#ask-q { font-size: 34px; font-weight: 600; margin-bottom: 22px; }
+.ask-row { padding: 16px 22px; margin-bottom: 8px; border-radius: 10px; font-size: 28px; background: #1B1F27; }
+.ask-row.is-focus { background: #F2F2F2; color: #0A0C10; }
+#ask-foot { margin-top: 18px; font-size: 24px; color: rgba(242, 242, 242, 0.65); }

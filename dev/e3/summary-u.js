@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Prints the result of an unattended E3 run as tables: round B (dev/e3/round-b.js, kind
 // fritizen-e3-b), the tune-gap run (dev/e3/gap.js, kind fritizen-e3-gap), round C
-// (dev/e3/round-c.js, kind fritizen-e3-c) or the zap run (dev/e3/zap.js, kind fritizen-e3-zap).
+// (dev/e3/round-c.js, kind fritizen-e3-c), the zap run (dev/e3/zap.js, kind fritizen-e3-zap) or
+// the "Mitlesen" run (dev/e3/readalong.js, kind fritizen-e3-readalong).
 // What the fields mean: dev/e3/RUN.md.
-//   node dev/e3/summary-u.js <report.json> [--part a|b|c|d|s1|s2|h|s|k|z]
+//   node dev/e3/summary-u.js <report.json> [--part a|b|c|d|s1|s2|h|s|k|z|p|v]
 // --part prints that part's record in full (JSON). Also require()d by dev/e3/desktop-u.js.
 'use strict';
 const fs = require('node:fs');
@@ -197,10 +198,37 @@ function zap(r) {
   return out;
 }
 
+function readalong(r) {
+  const out = [head(r)];
+  const p = (r.parts || {}).p, v = (r.parts || {}).v;
+  const note = (x) => (x.skipped ? ': SKIPPED, ' + x.skipped : '') + (x.error ? ': ' + x.error : '');
+  out.push('channels: ' + (r.channels || []).map((c) => c.name + ' (' + c.mux + ')').join(', '));
+  if (p) {
+    out.push('p. the picture smaller' + note(p));
+    out.push('  tunes: ' + (p.tunes || []).map((t) => t.label + ' ' + t.channel.name + ' ' + t.result + ', zapMs ' + t.zapMs + ', rect ' + (t.display ? t.display.rect.join(',') : '-')).join('; '));
+    out.push('  answers: ' + (p.answers || []).map((a) => a.q + '=' + (a.answer || '(none)')).join(', '));
+    out.push('  ' + pad('to', 7) + pad('object', 8) + pad('setDisplayRect', 34) + pad('call ms', 9) + pad('holds/ms', 10) + pad('clock behind', 14) + pad('longest frame', 15) + 'player errors');
+    for (const s of p.switches || []) {
+      out.push('  ' + pad(s.to, 7) + pad(s.object ? 'moved' : '-', 8) + pad(s.results ? s.results.rect : '-', 34) + pad(s.callMs, 9) + pad(s.holds + '/' + s.holdMs, 10) + pad(s.clockBehindMs, 14) + pad(s.maxFrameMs, 15) + s.errors);
+    }
+  }
+  if (v) {
+    out.push('v. how long before its picture a subtitle is there (ms)' + note(v));
+    out.push('  ' + pad('channel', 18) + pad('kind', 10) + pad('result', 15) + pad('s', 5) + pad('texts', 7) + pad('by pts', 8) + pad('min', 7) + pad('p10', 7) + pad('median', 8) + pad('max', 7) + pad('next there', 12) + pad('holds', 7) + 'with the words?');
+    for (const s of v.stretches || []) {
+      const u = s.summary || {}, a = u.aheadMs || {};
+      out.push('  ' + pad(s.channel.name, 18) + pad(s.kind, 10) + pad(s.result, 15) + pad(s.seconds, 5) + pad(u.texts, 7) + pad(a.n, 8) + pad(a.min, 7) + pad(a.p10, 7) + pad(a.median, 8) + pad(a.max, 7) +
+        pad(s.summary ? u.nextThere + ' of ' + u.nextOf : '-', 12) + pad(s.holds, 7) + (s.answer ? s.answer.answer || '(no answer)' : '-'));
+    }
+  }
+  if (r.box) out.push('box stopped answering: ' + JSON.stringify(r.box).slice(0, 500));
+  return out;
+}
+
 function lines(r) {
   // the reports recorded before the app was renamed have the kinds fritztv-e3-…
   const kind = String(r.kind).replace(/^fritztv-/, 'fritizen-');
-  const out = kind === 'fritizen-e3-gap' ? gap(r) : kind === 'fritizen-e3-c' ? roundC(r) : kind === 'fritizen-e3-zap' ? zap(r) : roundB(r);
+  const out = kind === 'fritizen-e3-gap' ? gap(r) : kind === 'fritizen-e3-c' ? roundC(r) : kind === 'fritizen-e3-zap' ? zap(r) : kind === 'fritizen-e3-readalong' ? readalong(r) : roundB(r);
   // the page waited for the service (not the box): FTV_E3U run.serviceTrouble
   if (r.serviceWaits && r.serviceWaits.length) out.push('waited for the service: ' + JSON.stringify(r.serviceWaits).slice(0, 800));
   if (r.rtsp && r.rtsp.lostWithService && r.rtsp.lostWithService.length) out.push('RTSP requests whose answer went with an ended service (not counted against the box): ' + JSON.stringify(r.rtsp.lostWithService));
@@ -214,7 +242,7 @@ module.exports = { lines };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
-  if (!args[0]) { process.stderr.write('usage: node dev/e3/summary-u.js <report.json> [--part a|b|c|d|s1|s2|h|s|k|z]\n'); process.exitCode = 2; return; }
+  if (!args[0]) { process.stderr.write('usage: node dev/e3/summary-u.js <report.json> [--part a|b|c|d|s1|s2|h|s|k|z|p|v]\n'); process.exitCode = 2; return; }
   const r = JSON.parse(fs.readFileSync(args[0], 'utf8'));
   const pi = args.indexOf('--part');
   if (pi >= 0) { process.stdout.write(JSON.stringify((r.parts || {})[args[pi + 1]] || null, null, 2) + '\n'); return; }
