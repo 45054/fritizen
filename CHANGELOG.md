@@ -8,6 +8,15 @@ Unless its section says otherwise, a version is checked on one TV (Samsung The F
 FRITZ!Box 6690 Cable before its tag. What is known to be wrong or missing:
 [docs/known-issues.md](docs/known-issues.md).
 
+## [Unreleased]
+
+Not checked on the TV yet as a whole; the smaller picture and how early subtitles arrive were measured there.
+
+- New in the channel menu: "Mitlesen" shows the subtitles as a running text beside a smaller picture.
+  What was said stays readable (▲ ▼), and the next subtitle appears pale 1 to 2.4 s before it is
+  said, as early as the broadcaster sends it; OK turns that preview off or on. ◄ ► change the size of the letters.
+  It stays open over a channel change.
+
 ## [1.4.0] - 2026-12-29
 
 The experimental faster channel change is gone, because it made the picture and sound stop.

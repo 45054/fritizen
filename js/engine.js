@@ -260,7 +260,7 @@
     // ---- state
 
     var E = {
-      box: '', profile: 'fast', format: 0, roiOk: null,
+      box: '', profile: 'fast', format: 0, place: null, roiOk: null,
       channels: [], byId: {}, lists: null, listReq: 0, listInfo: null, find: null,
       cur: null, gen: 0, lastId: null, resumeId: null, hidden: false, visLog: [],
       svcTunes: {}, svcTuneIds: [], hello: null, lastStats: null, lastSignal: null,
@@ -324,7 +324,7 @@
       : { start: function () { return false; }, stop: nothing, snapshot: function () { return null; } };
     var subs = createSubtitles ? createSubtitles({ ttx: ttxLib, dvbsub: dvbLib, env: env, now: mono, config: cfg, log: log, due: subtitleDue,
       area: function () { var f = E.cur && E.cur.facts; return tracksLib.pictureArea(E.format, f && f.video ? f.video.dar : null, E.roiOk !== false); },
-      clock: function () { return player.currentTime(); }, emit: function (m) { emit('subtitle', m); } })
+      clock: function () { return player.currentTime(); }, emit: function (m) { emit('subtitle', m); }, next: function (m) { emit('subtitleNext', m); } })
       : { start: nothing, page: nothing, picture: nothing, lost: nothing, place: nothing, clear: nothing, stop: nothing, snapshot: function () { return null; } };
 
     // When to show a subtitle: the one place that decides it. `pts`: its time stamp (ms) or null,
@@ -1049,9 +1049,16 @@
       if (phase === 'playing' && t.marks.svcPlaying === undefined) t.marks.svcPlaying = now() - t.t0;
     }
 
+    // `place` of `setFormat`: whole numbers inside the stage, null: all of it
+    function placeOf(p) {
+      if (!Array.isArray(p) || p.length !== 4) return null;
+      var r = p.map(function (v) { return Math.round(Number(v)); });
+      return r[0] >= 0 && r[1] >= 0 && r[2] > 0 && r[3] > 0 && r[0] + r[2] <= 1920 && r[1] + r[3] <= 1080 ? r : null;
+    }
+
     function displayOf(t) {
       var dar = t && t.facts && t.facts.video ? t.facts.video.dar : null;
-      return tracksLib.displayFor(E.format, dar, cfg.autoDisplay, E.roiOk !== false);
+      return tracksLib.displayFor(E.format, dar, cfg.autoDisplay, E.roiOk !== false, E.place);
     }
 
     function applyDisplay(t) {
@@ -2020,6 +2027,7 @@
           return;
         case 'setFormat':
           E.format = payload.format === 1 || payload.format === 2 ? payload.format : 0;
+          E.place = placeOf(payload.place);
           if (player.isOpen()) applyDisplay(E.cur);
           else player.setDisplay(displayOf(E.cur));
           subs.place();

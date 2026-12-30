@@ -258,7 +258,7 @@ test('key help: pages come from the key table; every arrow pages, OK and back cl
   t.settle();
   viaMenu(t, 'help');
   const n = createStore.HELP_PAGES.length;
-  assert.deepStrictEqual(createStore.HELP_PAGES.map((p) => p.id), ['tv', 'menu', 'list', 'favedit', 'epg', 'epgprog', 'pick', 'chan', 'ttx', 'ttxtoc', 'ttxnum', 'settings', 'addr', 'error', 'exit', 'reset']);
+  assert.deepStrictEqual(createStore.HELP_PAGES.map((p) => p.id), ['tv', 'menu', 'list', 'favedit', 'epg', 'epgprog', 'pick', 'chan', 'read', 'ttx', 'ttxtoc', 'ttxnum', 'settings', 'addr', 'error', 'exit', 'reset']);
   assert.strictEqual(t.s().helpPage, 0);
   t.press('right', 'down');
   assert.strictEqual(t.s().helpPage, 2);

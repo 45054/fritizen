@@ -178,6 +178,22 @@ test('engine: tunes keep the minimum gap; within it the newest waits and wins', 
   assert.ok(at(lastSetup) - at(firstSetup) >= 2900, 'SETUPs ' + (at(lastSetup) - at(firstSetup)) + ' ms apart');
 }));
 
+test('engine: a player opens in the place the interface gave the picture, and it changes while it plays', { skip }, () => withEngine({}, async (e) => {
+  await e.boot();
+  const place = [56, 150, 1096, 616], rect = () => Array.from(e.av.describe().rect);
+  e.engine.send('setFormat', { format: 0, place });
+  e.engine.send('tune', { channelId: e.channel('Test HD').id });
+  await e.playing('Test HD');
+  assert.deepStrictEqual(rect(), place);
+  e.engine.send('setFormat', { format: 0 });
+  assert.deepStrictEqual(rect(), [0, 0, 1920, 1080]);
+  e.engine.send('setFormat', { format: 1, place });
+  assert.deepStrictEqual(rect(), place);
+  // one that reaches over the stage is none
+  e.engine.send('setFormat', { format: 0, place: [56, 150, 1900, 616] });
+  assert.deepStrictEqual(rect(), [0, 0, 1920, 1080]);
+}));
+
 test('engine: picture format and audio selection reach AVPlay', { skip }, () => withEngine({}, async (e) => {
   await e.boot();
   e.engine.send('tune', { channelId: e.channel('Test HD').id });

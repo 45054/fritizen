@@ -365,7 +365,7 @@ test('integration: audio and subtitle choices reach the engine', () => {
   t.press('green');                            // channel menu, audio row
   t.press('right');
   assert.strictEqual(t.engine.mock.snapshot().audio, 1);
-  t.press('up');
+  t.press('up', 'up');
   t.press('right');
   assert.strictEqual(t.engine.mock.snapshot().subs, 0);
   t.press('left');

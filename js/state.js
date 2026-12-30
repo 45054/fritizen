@@ -16,6 +16,10 @@
     return FTV.ttx || (typeof module !== 'undefined' && module.exports && typeof require === 'function' ? require('./teletext/ttx.js') : null);
   }
 
+  function readLib() {
+    return FTV.readalong || (typeof module !== 'undefined' && module.exports && typeof require === 'function' ? require('./readalong.js') : null);
+  }
+
   // ---- timings (ms), identical to the mockup -------------------------------------------
   var T = {
     OSD: 4000, OSD_BROWSE: 6000, OSD_EXT: 8000,
@@ -23,6 +27,7 @@
     TOAST: 2600, LIST_DIGITS: 1200,
     ZAP_WINDOW: 350, ZAP_DEFER: 300,
     TTX_LIGHT: 650, TTX_DARK: 350,   // flashing letters of a teletext page: shown, not shown
+    READ_BACK: 15000,                // "Mitlesen": after this long without a key it is at now again
     EXIT_WAIT: 3000,  // not in the mockup: exited screen when deps.exitApp did not end the app
     RELOAD_WAIT: 5000 // the reset is done, but the page was not loaded again
   };
@@ -33,6 +38,10 @@
   var LIST_PAGE = 11;
   var DEFAULT_BOX = '192.168.178.1';   // the FRITZ!Box factory address; `set.box` '' means this one
   var TTX_START = '100';   // the teletext page the screen opens with
+  var READ_PLACE = [56, 150, 1096, 616];   // where the picture is beside "Mitlesen", 16:9
+  var READ_SIZES = 4;                      // sizes of its letters (js/ui/readalong.js)
+  var READ_KEEP = 80;                      // subtitles that can be read back
+  var READ_BYTES = 8 * 1024 * 1024;        // and the pixels of pictures among them
   var GUIDE_PAGE = 11;
   var GUIDE_PROGS = 8;   // programmes of a channel the guide shows
   var LOSS_TOAST_THRESHOLD = 20;   // rtpLoss at which the "packet loss" hint is shown once per tune
@@ -52,8 +61,11 @@
   // `buffer`: index into BUFFER_MS.
   // `logos`: channel logos in the tiles, loaded from the internet (js/logos.js, docs/logos.md):
   // 0 = none, no request leaves the home network; 1 = the box maker's; 2 = the picons collection.
+  // `readAhead`, `readSize`: "Mitlesen" shows the next subtitle early; the size of its letters. Set
+  // there with OK and ◄ ►, not in the settings.
   var DEFAULT_SET = {
-    box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false
+    box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false,
+    readAhead: true, readSize: 1
   };
   var BUFFER_MS = [1000, 2000, 3000];
   // Which stored value is accepted for each setting; anything else leaves the default.
@@ -61,7 +73,8 @@
     box: { type: 'string', max: 200 }, separate: { type: 'boolean' }, netOrder: { type: 'boolean' }, radio: { type: 'boolean' },
     logos: { type: 'choice', values: [0, 1, 2] }, arrowZap: { type: 'boolean' },
     buffer: { type: 'choice', values: [0, 1, 2] },
-    diag: { type: 'boolean' }
+    diag: { type: 'boolean' },
+    readAhead: { type: 'boolean' }, readSize: { type: 'choice', values: [0, 1, 2, 3] }
   };
   var TAB_IDS = ['all', 'hd', 'sd', 'fav', 'radio'];
   // errors of a channel that do not pass by themselves
@@ -122,6 +135,7 @@
     { id: 'epgprog', title: 'Programmübersicht: Sendungen' },
     { id: 'pick', title: 'Sender nach Nummer' },
     { id: 'chan', title: 'Sendermenü' },
+    { id: 'read', title: 'Mitlesen' },
     { id: 'ttx', title: 'Teletext' },
     { id: 'ttxtoc', title: 'Teletext: Übersicht' },
     { id: 'ttxnum', title: 'Teletext: Seite eingeben' },
@@ -210,7 +224,7 @@
     chan: [
       { keys: ['up', 'down'], act: 'chanMove', fn: 'chan.move', text: 'Zeile wählen' },
       { keys: ['left', 'right'], act: 'chanChange', fn: 'chan.audio', text: 'Wert ändern: Untertitel, Audiospur, Bildformat, Favorit' },
-      { keys: ['ok'], act: 'chanOk', fn: 'ttx.open', text: 'Teletext öffnen; Favorit an oder aus; in den anderen Zeilen: schließen' },
+      { keys: ['ok'], act: 'chanOk', fn: 'ttx.open', text: 'Teletext oder „Mitlesen“ öffnen; Favorit an oder aus; in den anderen Zeilen: schließen' },
       { keys: ['back'], act: 'close', fn: 'chan.close', text: 'Schließen' },
       { keys: ['chup', 'chdown'], act: null, fn: 'tv.zap', text: 'Schließen und Sender wechseln' },
       { keys: ['guide'], act: null, fn: 'epg.open', text: 'Programmübersicht' },
@@ -220,6 +234,18 @@
       { keys: ['green'], act: 'chanAudio', fn: 'chan.move', text: 'Zur Zeile Audiospur' },
       { keys: ['yellow'], act: 'chanSubs', fn: 'chan.move', text: 'Zur Zeile Untertitel' },
       { keys: ['blue'], act: null, fn: 'set.open', text: 'Einstellungen' }
+    ],
+    // the subtitles as a running text beside the picture; a key without a row here does what it
+    // does in the TV picture, and the text stays open
+    read: [
+      { keys: ['up', 'down'], act: 'readMove', fn: 'read.move', text: 'Zurücklesen, wieder vor (nach 15 Sekunden ohne Taste läuft der Text wieder mit)' },
+      { keys: ['left', 'right'], act: 'readSize', fn: 'read.size', text: 'Schrift kleiner, größer (solange die Infobar zu sehen ist: ► öffnet das Sendermenü)' },
+      { keys: ['ok'], act: 'readOk', fn: 'read.ahead', text: 'Vorschau auf den nächsten Untertitel an oder aus; beim Zurücklesen: zu jetzt' },
+      { keys: ['back'], act: 'readClose', fn: 'read.close', text: '„Mitlesen“ schließen' },
+      { keys: ['chup', 'chdown'], act: null, fn: 'tv.zap', text: 'Sender wechseln, „Mitlesen“ bleibt offen' },
+      { keys: ['guide'], act: null, fn: 'epg.open', text: 'Programmübersicht' },
+      { keys: DIGIT_KEYS, act: null, fn: 'tv.number', text: 'Sender nach Nummer' },
+      { keys: ['info'], act: null, fn: 'tv.info', text: 'Infobar; noch einmal: Sendermenü' }
     ],
     ttx: [
       { keys: ['up', 'down', 'left', 'right'], act: 'ttxKey', fn: 'ttx.move', text: 'Seitennummer auf der Seite wählen; darunter: vorige Seite, nächste Seite, Unterseite, Index, Seite eingeben; je nach Sender auch voriges und nächstes Thema und Übersicht statt Index' },
@@ -507,8 +533,9 @@
   // the channel was tuned come first; the others say so, for one may stay empty for hours (and one
   // that is empty now may still get text: none is left out). The language alone (`langName`, the
   // engine's word for it) names a teletext page that is the only one with it. `opts`: the value of `opts.subs` for each (0 = off, i = tracks.subs[i - 1]).
-  function subChoices(tr) {
-    var subs = (tr && tr.subs) || [], out = { values: ['Aus'], opts: [0] };
+  // `must`: without "Aus".
+  function subChoices(tr, must) {
+    var subs = (tr && tr.subs) || [], out = must ? { values: [], opts: [] } : { values: ['Aus'], opts: [0] };
     [false, true].forEach(function (empty) {
       subs.forEach(function (t, i) {
         if ((t.text === false) !== empty) return;
@@ -527,9 +554,11 @@
     if (!c) return rows;
     var tr = state.tracks && state.tracks.channelId === c.id ? state.tracks : null;
     if (tr && tr.teletext && !NO_TELETEXT_IN[state.phase]) rows.push({ key: 'ttx', label: 'Teletext', values: null, at: 0, opts: null });
-    var subs = subChoices(tr);
-    if (subs.values.length > 1) {
+    // "Mitlesen" needs one, and is closed in its own way
+    var subs = subChoices(tr, !!state.read);
+    if (tr && tr.subs && tr.subs.length) {
       rows.push({ key: 'subs', label: 'Untertitel', values: subs.values, at: Math.max(0, subs.opts.indexOf(state.opts.subs)), opts: subs.opts });
+      if (c.kind !== 'radio' && !NO_TELETEXT_IN[state.phase]) rows.push({ key: 'read', label: 'Mitlesen', values: null, at: 0, opts: null });
     }
     if (tr && tr.audio && tr.audio.length > 1) {
       rows.push({ key: 'audio', label: 'Audiospur', values: tr.audio.map(function (a) { return a.label; }), at: state.opts.audio, opts: null });
@@ -543,8 +572,39 @@
   // subtitles are (or, as the menus do, beside them and over their ends); the digits, the toast,
   // the box of a list error and the technical page do not take them away.
   sel.subtitle = function (state) {
-    return state.phase === 'playing' && !state.osd && !state.overlay && !state.exited ? state.subtitle : null;
+    return state.phase === 'playing' && !state.osd && !state.overlay && !state.exited && !state.read ? state.subtitle : null;
   };
+  // "Mitlesen" is on the screen, under whatever is open over it: the picture has its place beside
+  // the text (`place()`), also while a channel is being tuned. Not with an error box, a sweep or a radio channel.
+  sel.reading = function (state) {
+    var c = state.tuned ? state.channels[state.tuned] : null;
+    return !!state.read && !!c && c.kind !== 'radio' && !state.exited && !state.error && !NO_TELETEXT_IN[state.phase];
+  };
+  // Where on the stage the picture is, [x, y, w, h]; null: all of it.
+  sel.place = function (state) { return sel.reading(state) ? READ_PLACE : null; };
+  // What "Mitlesen" shows: { cues, now (the id of the one that is said now, 0: none), focus (of the one
+  // read back, 0: it runs along), soon (the next one or null), when, isBack, none (a text in place of
+  // the subtitles, or ''), size, ahead }
+  sel.readView = function (state) {
+    var r = state.read, said = state.said, last = said[said.length - 1], none = '', playing = state.phase === 'playing';
+    var tr = state.tracks && state.tracks.channelId === state.tuned ? state.tracks : null;
+    var soon = state.set.readAhead && !r.back ? state.soon : null;
+    if (!said.length && !soon) {
+      if (!playing) none = 'Schaltet um …';
+      else if (tr && !(tr.subs && tr.subs.length)) none = 'Dieser Sender hat keine Untertitel.';
+      else if (tr && !state.opts.subs) none = 'Die Untertitel kommen gerade nicht an.';
+      else none = 'Hier läuft der Text mit, sobald gesprochen wird.';
+    }
+    return {
+      cues: said, now: last && !last.ended ? last.id : 0, focus: r.back, soon: soon,
+      when: r.back ? agoText(r.ago) : none ? '' : playing ? 'läuft mit' : 'Schaltet um …', isBack: !!r.back,
+      none: none, size: state.set.readSize, ahead: state.set.readAhead
+    };
+  };
+  function agoText(s) {
+    if (s < 60) return s <= 1 ? 'vor 1 Sekunde' : 'vor ' + s + ' Sekunden';
+    return 'vor ' + Math.floor(s / 60) + ':' + pad2(s % 60) + ' Minuten';
+  }
   // The row in focus: the one chosen or asked for (`chanRow`), the first while the channel does
   // not have that one. Rows come when the tracks are known, so an index would not hold.
   sel.chanIndex = function (state) {
@@ -609,7 +669,8 @@
     if (state.overlay === 'epg' && state.epgPane) return 'epgprog';
     if (state.overlay === 'ttx' && state.ttx && state.ttx.entry) return 'ttxnum';
     if (state.overlay === 'ttx' && state.ttx && state.ttx.toc) return 'ttxtoc';
-    return state.overlay || (state.error ? 'error' : 'tv');
+    if (state.overlay || state.error) return state.overlay || 'error';
+    return sel.reading(state) && !state.digits && !state.browse ? 'read' : 'tv';
   };
   // The dialog of the reset (overlay `reset`): the question, what goes on, what went wrong.
   // -> { title, text, buttons: [label], sel }
@@ -743,7 +804,11 @@
       phase: 'idle', zap: noZap(), loss: 0,
       osd: false, osdExt: false, overlay: null,
       listTab: 'all', listCur: 0, favs: initialFavs,
-      digits: '', chanRow: '', ttx: null, subtitle: null, opts: { audio: 0, subs: 0, format: 0 },
+      digits: '', chanRow: '', ttx: null, subtitle: null,
+      // "Mitlesen": null or { back, ago, auto, was }: the id of the cue read back (0: none) and how many
+      // seconds ago it was said; auto: the store chose the subtitles; was: they were on before.
+      // said: the subtitles shown so far, cues (cueOf), soon: the next one
+      read: null, said: [], soon: null, opts: { audio: 0, subs: 0, format: 0 },
       setRow: 0, set: initialSet,
       epgTab: 'all', epgPane: false, epgCur: 0, epgProg: 0,
       menuRow: 0, pick: null, addr: null, helpPage: 0,
@@ -785,6 +850,7 @@
     var hidden = false;
     var lossShown = false;
     var ttxView = null;    // the viewer of the open teletext screen (FTV.ttx.Viewer)
+    var readKey = 0;       // "Mitlesen": the clock at the last key while reading back
     var ttxClock = '';     // the clock of its header when it was last looked at
     // What the user chose in the channel menu for the channel tuned, found again by it when that
     // channel is tuned again: { subs: teletext page, audio: audioKey() }, null: as a tune sets it
@@ -882,15 +948,17 @@
     // reaches a picture (encrypted, error) does not show the previous channel's figures.
     // `again`: a new attempt after an error; any other tune starts the countdown's steps afresh.
     function tune(id, again) {
-      var s = state;
+      var s = state, other = id !== s.tuned, read = s.read;
       if (!channelOf(id)) return;
+      if (read) read = channelOf(id).kind === 'radio' ? null : { back: 0, ago: 0, auto: other || read.auto, was: !other && read.was };
       if (!again) retries = 0;
-      if (id !== s.tuned) chosen = { subs: null, audio: null };
+      if (other) chosen = { subs: null, audio: null };
       send('tune', { channelId: id });
       lossShown = false;
       setState({
         tuned: id, prev: s.tuned !== id ? s.tuned : s.prev, phase: 'tuning', sweep: null, error: null,
         tracks: null, stats: null, signal: null, radiotext: null, loss: 0, zap: noZap(), subtitle: null,
+        read: read, said: other ? [] : ended(s.said), soon: null,
         opts: Object.assign({}, s.opts, { audio: 0, subs: 0 })
       });
       lastRef = P.refOf(channelOf(id), state.set.separate);
@@ -1065,6 +1133,7 @@
       var scr = sel.screen(s);
       var r = ROUTES[scr] && ROUTES[scr][key];
       if (!r && scr === 'error') r = ROUTES.tv[key];   // the error box leaves the other keys to the picture
+      if (!r && scr === 'read') r = ROUTES.tv[key];
       if (!r && scr === 'chan' && ROUTES.tv[key]) {    // so does the channel menu, which closes
         close();
         r = ROUTES.tv[key];
@@ -1301,7 +1370,10 @@
       var n = r.values.length, i = (r.at + (key === 'right' ? 1 : n - 1)) % n;
       var patch = { chanRow: r.key, opts: Object.assign({}, state.opts) };
       patch.opts[r.key] = r.opts ? r.opts[i] : i;
-      if (r.key === 'subs') patch.subtitle = null;       // the one of the choice before
+      if (r.key === 'subs') {                            // those of the choice before
+        Object.assign(patch, { subtitle: null, said: [], soon: null });
+        if (state.read) patch.read = Object.assign({}, state.read, { back: 0, auto: false });
+      }
       setState(patch);
       if (r.key === 'audio') {
         chosen.audio = audioKey(state.tracks.audio[patch.opts.audio]);
@@ -1343,8 +1415,118 @@
     function chanOk() {
       var r = sel.chanRows(state)[sel.chanIndex(state)];
       if (r && r.key === 'ttx') return openTtx();
+      if (r && r.key === 'read') return state.read ? close() : openRead();
       if (r && r.key === 'fav') return chanFav();
       close();
+    }
+
+    // ---- "Mitlesen": the subtitles as a running text beside a smaller picture ----
+    // The best for reading is teletext, whose text takes the column's own breaks and letters, and of
+    // two one that has carried text.
+    function readRank(t) { return (t.text === false ? 2 : 0) + (t.kind === 'dvb' ? 1 : 0); }
+    // Chooses the subtitles unless the viewer did; again when a better one turns up in the list.
+    function readPick() {
+      var tr = state.tracks, subs = (tr && tr.channelId === state.tuned && tr.subs) || [], at = state.opts.subs - 1, best = at;
+      if (!state.read || !state.read.auto) return;
+      subs.forEach(function (t, i) { if (best < 0 || readRank(t) < readRank(subs[best])) best = i; });
+      if (best === at) return;
+      setState({ opts: Object.assign({}, state.opts, { subs: best + 1 }), subtitle: null, soon: null });
+      send('selectSubs', { index: best });
+    }
+    function openRead() {
+      var on = state.opts.subs > 0;
+      clear('osd');
+      setState({ overlay: null, osd: false, osdExt: false, read: { back: 0, ago: 0, auto: !on, was: on } });
+      readPick();
+    }
+    function readClose() {
+      var off = state.read && !state.read.was && state.opts.subs > 0;
+      clear('read');
+      setState({ read: null });
+      if (!off) return;
+      chosen.subs = null;
+      setState({ opts: Object.assign({}, state.opts, { subs: 0 }), subtitle: null, said: [], soon: null });
+      send('selectSubs', { index: null });
+    }
+    function readAt(id) {
+      for (var i = state.said.length - 1; i >= 0; i--) if (state.said[i].id === id) return i;
+      return -1;
+    }
+    // id 0: to now. The infobar lies over the text: it goes.
+    function readTo(id) {
+      clear('osd'); clear('read');
+      readAgo(id);
+      setState({ osd: false, osdExt: false });
+      if (id) { readKey = nowFn(); later('read', 1000, readTick); }
+    }
+    function readAgo(id) {
+      var c = state.said[readAt(id)];
+      setState({ read: Object.assign({}, state.read, { back: c ? id : 0, ago: c ? Math.max(1, Math.round((nowFn() - c.at) / 1000)) : 0 }) });
+    }
+    function readTick() {
+      if (!state.read || !state.read.back) return;
+      if (nowFn() - readKey >= T.READ_BACK) return readTo(0);
+      readAgo(state.read.back);
+      later('read', 1000, readTick);
+    }
+    function readMove(key) {
+      var n = state.said.length, at = state.read.back ? readAt(state.read.back) : n - 1;
+      // down to the newest: at now again
+      if (!n || (key === 'down' && at >= n - 2)) return readTo(0);
+      readTo(state.said[Math.max(0, at + (key === 'down' ? 1 : -1))].id);
+    }
+    function readSet(patch) {
+      var set = Object.assign({}, state.set, patch);
+      setState({ set: set });
+      storage.set(K_SETTINGS, set);
+    }
+    // The infobar (after a channel change) says that ► opens the channel menu, so it does.
+    function readSize(key) {
+      if (state.osd && key === 'right') return tvInfo();
+      var n = Math.max(0, Math.min(READ_SIZES - 1, state.set.readSize + (key === 'right' ? 1 : -1)));
+      if (n !== state.set.readSize) readSet({ readSize: n });
+      if (state.read.back) readTo(state.read.back);
+    }
+    function readOk() { return state.read.back ? readTo(0) : readSet({ readAhead: !state.set.readAhead }); }
+
+    // A subtitle as a part of the running text: { id, n (the engine's number of its last step), at (the
+    // clock when it came), ended, whole (its lines on the screen), lines (those new with it), picture };
+    // null: nothing to read in it.
+    function cueOf(m) {
+      var lib = readLib(), lines = m.cells && lib ? lib.linesOf(m.cells) : null;
+      if (!m.picture && !(lines && lines.length)) return null;
+      return { id: m.n, n: m.n, at: nowFn(), ended: false, whole: lines, lines: lines, picture: m.picture || null };
+    }
+    // What of a cue follows the last one, when that is still on the screen.
+    function followed(c) {
+      var last = state.said[state.said.length - 1];
+      return c.whole && last && last.whole && !last.ended ? readLib().follow(last.whole, c.whole) : { lines: c.lines, grown: false };
+    }
+    function ended(said) {
+      var last = said[said.length - 1];
+      return last && !last.ended ? said.slice(0, -1).concat(Object.assign({}, last, { ended: true })) : said;
+    }
+    // `said` after a `subtitle` message
+    function saidNow(m) {
+      var said = state.said, last = said[said.length - 1];
+      if (!m.cells && !m.picture) return ended(said);
+      if (last && last.n === m.n) return said;             // the same one again, in another place
+      var c = cueOf(m);
+      if (!c) return ended(said);
+      var f = followed(c);
+      if (f.grown || !f.lines && !c.picture || f.lines && !f.lines.length) {
+        // it says more in the last line, or nothing new
+        return said.slice(0, -1).concat(Object.assign({}, last, { n: c.n, whole: c.whole, lines: f.grown ? last.lines.slice(0, -1).concat(f.lines) : last.lines }));
+      }
+      c.lines = f.lines;
+      said = ended(said).concat(c);
+      var bytes = 0, from = said.length;
+      while (from > 0 && said.length - from < READ_KEEP) {
+        if (said[from - 1].picture) said[from - 1].picture.regions.forEach(function (r) { bytes += r.pix.length; });
+        if (bytes > READ_BYTES && from < said.length) break;
+        from--;
+      }
+      return from ? said.slice(from) : said;
     }
 
     // ---- teletext ----
@@ -1500,6 +1682,7 @@
       chanMove: chanMove, chanChange: chanChange, chanOk: chanOk,
       chanAudio: function () { return chanTo('audio'); }, chanSubs: function () { return chanTo('subs'); },
       ttxKey: ttxKey,
+      readMove: readMove, readSize: readSize, readOk: readOk, readClose: readClose,
       setMove: setMove, setChange: setChange,
       helpPage: helpPage, aboutClose: aboutClose,
       exitToggle: function () { setState({ exitSel: 1 - state.exitSel }); },
@@ -1523,7 +1706,7 @@
       clearAll();
       pendingHeld = false;
       send('stop', {});
-      setState({ overlay: null, exited: !deps.exitApp, phase: 'off', osd: false, osdExt: false, browse: null, sweep: null, error: null, digits: '', subtitle: null, toast: '' });
+      setState({ overlay: null, exited: !deps.exitApp, phase: 'off', osd: false, osdExt: false, browse: null, sweep: null, error: null, digits: '', subtitle: null, read: null, said: [], soon: null, toast: '' });
       if (!deps.exitApp) return;
       exiting = true;
       var ended;
@@ -1717,7 +1900,7 @@
         if (!lastRef || lastRef.id !== goodRef.id) { lastRef = goodRef; saveLast(); }
       }
       var patch = { phase: m.phase };
-      if (m.phase !== 'playing') patch.subtitle = null;
+      if (m.phase !== 'playing') Object.assign(patch, { subtitle: null, said: ended(state.said), soon: null });
       if (m.phase === 'playing') {
         retries = 0;
         patch.lastError = null;
@@ -1739,20 +1922,34 @@
         // DVB subtitles that moved to another PID have another page, and one that is gone moves the rest
         if (at >= 0 && chosen.subs === old.page) chosen.subs = m.subs[at].page;
         setState({ tracks: m, opts: at + 1 === state.opts.subs ? state.opts : Object.assign({}, state.opts, { subs: at + 1 }) });
-        return chooseAgain(false);
+        chooseAgain(false);
+        return readPick();
       }
-      setState({ tracks: m, subtitle: null, opts: Object.assign({}, state.opts, { audio: 0, subs: 0 }) });
+      setState({ tracks: m, subtitle: null, soon: null, opts: Object.assign({}, state.opts, { audio: 0, subs: 0 }) });
       chooseAgain(true);
+      readPick();
     }
     // What the chosen subtitles show from now on (neither cells nor a picture: nothing).
-    function onSubtitle(m) {
+    function ofChoice(m) {
       var now = state.tracks && state.tracks.subs ? state.tracks.subs[state.opts.subs - 1] : null;
-      if (!forThisChannel(m.channelId) || !now || (m.page && now.page && m.page !== now.page)) return;   // of a choice before
-      setState({ subtitle: m.cells || m.picture || null });
+      return forThisChannel(m.channelId) && !!now && !(m.page && now.page && m.page !== now.page);
+    }
+    function onSubtitle(m) {
+      if (!ofChoice(m)) return;                          // of a choice before
+      setState({ subtitle: m.cells || m.picture || null, said: saidNow(m), soon: state.soon && state.soon.n === m.n ? null : state.soon });
       if (!m.error) return;
       chosen.subs = null;
       setState({ opts: Object.assign({}, state.opts, { subs: 0 }) });
       toast('Die Untertitel kommen gerade nicht an');
+    }
+    // The next one, which waits for its picture.
+    function onSubtitleNext(m) {
+      if (!ofChoice(m)) return;
+      var c = m.cells || m.picture ? cueOf(m) : null, f = c ? followed(c) : null;
+      // one that only makes the last line longer is not shown early; it would stand there twice
+      if (c && f.grown) c = null;
+      else if (c && f.lines && f.lines.length) c.lines = f.lines;
+      setState({ soon: c });
     }
     function onFirstFrame(m) {
       if (!forThisChannel(m.channelId)) return;
@@ -1825,7 +2022,7 @@
 
     var ENGINE_HANDLERS = {
       channels: onChannels, state: onState, tracks: onTracks, firstFrame: onFirstFrame, epg: onEpg,
-      signal: onSignal, stats: onStats, error: onError, sweepProgress: onSweepProgress, box: onBox, teletext: onTeletext, radiotext: onRadiotext, subtitle: onSubtitle
+      signal: onSignal, stats: onStats, error: onError, sweepProgress: onSweepProgress, box: onBox, teletext: onTeletext, radiotext: onRadiotext, subtitle: onSubtitle, subtitleNext: onSubtitleNext
     };
 
     // ---- public API ----
@@ -1875,7 +2072,7 @@
             // the engine forgets the teletext pages; the return begins with the infobar
             if (state.overlay === 'ttx') close();
             send('stop', {});
-            setState({ phase: 'idle', sweep: null, digits: '', radiotext: null, subtitle: null });
+            setState({ phase: 'idle', sweep: null, digits: '', radiotext: null, subtitle: null, said: ended(state.said), soon: null });
             armRetry();
           } else {
             if (!hidden) return;
@@ -1916,6 +2113,8 @@
       chanRows: function () { return sel.chanRows(state); },
       chanIndex: function () { return sel.chanIndex(state); },
       subtitle: function () { return sel.subtitle(state); },
+      reading: function () { return sel.reading(state); },
+      readView: function () { return state.read ? sel.readView(state) : null; },
       setRows: function () { return sel.setRows(state); },
       setIdx: function (key) { return sel.setIdx(state, key); },
       screen: function () { return sel.screen(state); },

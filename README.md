@@ -9,6 +9,7 @@ a classic receiver. The interface is in German.
 - Channel list, favourites, channel numbers, the previous channel
 - Infobar with the running and the next programme, a programme guide for all channels
 - Teletext, subtitles (DVB and teletext), choice of the sound track and the picture format
+- "Mitlesen": the subtitles as a running text beside a smaller picture, to read back what was said
 - Radio with the text the station sends (title and artist)
 - Channel logos, off as delivered: from the box maker's server or from the free picons collection
 - Everything with the six keys ▲ ▼ ◄ ► OK and Back of Samsung's Smart Remote
@@ -64,8 +65,8 @@ Start Fritizen from the TV's apps; it tunes the last channel. Everything is reac
 
 - ▲ ▼ or the CH rocker change the channel; OK opens the channel list; ◄ goes back to the
   previous channel.
-- ► shows the infobar, ► again the channel menu (teletext, subtitles, sound, picture format,
-  favourite) with the programme's description.
+- ► shows the infobar, ► again the channel menu (teletext, subtitles, "Mitlesen", sound,
+  picture format, favourite) with the programme's description.
 - Back in the TV picture opens the menu with every function (guide, lists, favourites,
   channel by number, the channel menu, technical information, settings, key help, exit).
 - Pressing the CH rocker opens the guide. The TV's 123 key gives digits, the four colours and

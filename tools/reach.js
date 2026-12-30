@@ -128,6 +128,13 @@ const FUNCTIONS = [
   // the page "Über Fritizen" (from its settings row)
   { id: 'about.open', name: 'Über Fritizen öffnen', test: (c) => c.b.overlay === 'settings' && c.a.overlay === 'about' },
   { id: 'about.close', name: 'Über Fritizen schließen', test: (c) => c.b.overlay === 'about' && c.a.overlay === 'settings' },
+  // "Mitlesen", the subtitles as a running text
+  { id: 'read.open', name: '„Mitlesen“ öffnen', test: (c) => !c.b.read && scr(c.a) === 'read' },
+  { id: 'read.move', name: '„Mitlesen“: zurücklesen', test: (c) => scr(c.b) === 'read' && scr(c.a) === 'read' && c.a.read.back !== 0 && c.a.read.back !== c.b.read.back },
+  { id: 'read.now', name: '„Mitlesen“: vom Zurücklesen zu jetzt', test: (c) => scr(c.b) === 'read' && c.key === 'ok' && c.b.read.back !== 0 && c.a.read.back === 0 },
+  { id: 'read.size', name: '„Mitlesen“: Schriftgröße', test: (c) => scr(c.b) === 'read' && c.a.set.readSize !== c.b.set.readSize },
+  { id: 'read.ahead', name: '„Mitlesen“: Vorschau an oder aus', test: (c) => scr(c.b) === 'read' && c.a.set.readAhead !== c.b.set.readAhead },
+  { id: 'read.close', name: '„Mitlesen“ schließen', test: (c) => !!c.b.read && !c.a.read && !tuneTo(c) },
   // key help
   { id: 'help.open', name: 'Tastenhilfe öffnen', test: (c) => c.b.overlay !== 'help' && c.a.overlay === 'help' },
   { id: 'help.page', name: 'Tastenhilfe: Seite wechseln', test: (c) => both(c, 'help') && c.a.helpPage !== c.b.helpPage },
@@ -204,6 +211,12 @@ function teletextStore(top) {
   return pages;
 }
 
+function subtitleCells(text) {
+  const A = require('../js/teletext/ttx.js').A, c = { chr: new Uint32Array(1000).fill(0x20), att: new Uint32Array(1000).fill(A.CLEAR) };
+  for (let i = 0; i < text.length; i++) { c.chr[800 + i] = text.charCodeAt(i); c.att[800 + i] = 7; }
+  return c;
+}
+
 function boot(startName) {
   let t = T0;
   const queue = [];
@@ -227,7 +240,11 @@ function boot(startName) {
       if (m.type === 'tune') {
         const id = m.payload.channelId;
         engine.emit('state', { phase: 'playing', channelId: id });
-        engine.emit('tracks', { channelId: id, audio: [{ label: 'Deutsch', codec: 'mp2' }, { label: 'Englisch', codec: 'mp2' }], subs: [{ label: 'Deutsch (DVB)' }], teletext: true, scrambled: false });
+        engine.emit('tracks', { channelId: id, audio: [{ label: 'Deutsch', codec: 'mp2' }, { label: 'Englisch', codec: 'mp2' }], subs: [{ kind: 'teletext', label: 'Deutsch · Teletext 150', page: '150' }], teletext: true, scrambled: false });
+      }
+      // four subtitles, each over the one before
+      if (m.type === 'selectSubs' && m.payload.index !== null) {
+        for (let n = 1; n <= 4; n++) engine.emit('subtitle', { channelId: store.getState().tuned, page: '150', cells: subtitleCells('Untertitel ' + n), n });
       }
       // a sweep that stays at its first multiplex (the walk's timers never fire)
       if (m.type === 'sweep' && m.payload.action === 'start') {
@@ -276,7 +293,8 @@ function signature(s) {
   else if (sc === 'epg') parts.push(s.epgTab, s.epgCur);
   else if (sc === 'epgprog') parts.push(s.epgTab, s.epgCur, s.epgProg);
   else if (sc === 'pick') parts.push(s.pick.digits, s.pick.pos);
-  else if (sc === 'chan') parts.push(sel.chanIndex(s), s.opts.audio, s.opts.subs, s.opts.format, !!s.favs[s.cur]);
+  else if (sc === 'chan') parts.push(sel.chanIndex(s), s.opts.audio, s.opts.subs, s.opts.format, !!s.favs[s.cur], !!s.read);
+  else if (sc === 'read') parts.push(s.osd, s.read.back, s.set.readSize, s.set.readAhead);
   // every place of the first page, on the others the bar alone
   else if (sc === 'ttx') parts.push(s.ttx.page, s.ttx.page === '100' ? s.ttx.focus : s.ttx.bar.focus, s.ttx.bar.sub, s.ttx.status);
   else if (sc === 'ttxtoc') parts.push(s.ttx.page, s.ttx.toc.block, s.ttx.toc.group);

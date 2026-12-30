@@ -119,9 +119,7 @@ data and errors.
 - `dev/mock/index.html` is a layer over the app with the mock engine, for trying the look
   of a screen before it is built; it is not part of the app. What it adds: the head of
   `dev/mock/mock.js`; parameters, also for pictures with `tools/screenshot.sh`:
-  `dev/mock/boot.js`. `dev/mock/readalong.html` is a second one, for "Mitlesen": the subtitles
-  as a running text at the right of the picture, with switches for its variants
-  (`dev/mock/readalong.js`).
+  `dev/mock/boot.js`.
 - `?engine=real` or `?engine=mock` in the page URL overrides the choice of the engine.
 
 ## 5. Rules for the code
@@ -222,7 +220,7 @@ report's fields.
 | package | built by | run sheet | measures |
 |---|---|---|---|
 | the app's driver | `tools/tv-q1.sh` | [dev/q1/RUN.md](../dev/q1/RUN.md) | the app itself against its targets ([measurements.md §2](measurements.md)): keys, lists, hide and return, channel changes, a long run with memory samples; on request certain channels by name, the logos, the programme data, the search for the box, and the memory runs (the long run on one channel, what the TV gets back when the app ends, the TV's memory by process and kind with and without the stream, what a copy of the programme data adds) |
-| engine test pages | `tools/tv-e3.sh` | [dev/e3/RUN.md](../dev/e3/RUN.md) | the engine in test pages: radio sound and buffer rated by a viewer, load, changes 2 s apart, 100 changes, lifecycle; for the mockup "Mitlesen" a smaller TV picture and how early subtitles arrive |
+| engine test pages | `tools/tv-e3.sh` | [dev/e3/RUN.md](../dev/e3/RUN.md) | the engine in test pages: radio sound and buffer rated by a viewer, load, changes 2 s apart, 100 changes, lifecycle; for "Mitlesen" a smaller TV picture and how early subtitles arrive |
 | key test | `tools/u9-tv.sh keytest` | `dev/u9/keytest/` | which keys of a remote reach an app |
 | interface probe | `tools/wgt-probe.sh` | `dev/tv-probe.js` | start-up and frame timing of the interface with the mock engine |
 | platform probes | `spike/build-probe.sh` | [spike/README.md](../spike/README.md) | what a TV model supports (web platform, AVPlay, WASM Player) |

@@ -94,7 +94,7 @@ test('settings and favourites are restored from storage', () => {
 
 test('settings as delivered: the known keys only, 1 s buffer; the version is 1.0', () => {
   const t = setup({ channels: false });
-  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false });
+  assert.deepStrictEqual(t.s().set, { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: true, buffer: 0, diag: false, readAhead: true, readSize: 1 });
   assert.strictEqual(createStore.VERSION, 'Fritizen 1.4.0');
 });
 
@@ -383,7 +383,7 @@ test('channel menu: a row the channel lacks is said and the first row taken; row
   u.press('right', 'right');
   assert.deepStrictEqual([u.s().overlay, u.s().chanRow], ['chan', 'format']);
   u.engine.emit('tracks', TRACKS);
-  assert.deepStrictEqual(createStore.selectors.chanRows(u.s()).map((r) => r.key), ['ttx', 'subs', 'audio', 'format', 'fav']);
+  assert.deepStrictEqual(createStore.selectors.chanRows(u.s()).map((r) => r.key), ['ttx', 'subs', 'read', 'audio', 'format', 'fav']);
   assert.strictEqual(u.s().chanRow, 'format');
 });
 
@@ -1273,6 +1273,7 @@ const SCREEN_OPENERS = {
   epgprog: (t) => { withEpg(t, 'h1'); t.press('guide', 'right'); },
   pick: (t) => menuOk(t, 'pick'),
   chan: (t) => t.press('green'),
+  read: (t) => { t.engine.emit('tracks', TRACKS); t.engine.emit('state', { phase: 'playing', channelId: 'h1' }); t.press('yellow', 'down', 'ok'); },
   ttx: (t) => { teletext(t); openTtx(t); },
   ttxtoc: (t) => {
     teletext(t);
@@ -1379,6 +1380,7 @@ test('channel menu: only the rows the channel has a use for; without tracks form
     { key: 'ttx', label: 'Teletext', values: null, at: 0, opts: null },
     // the language names a page only while it is the only one with it
     { key: 'subs', label: 'Untertitel', values: ['Aus', 'DVB · Deutsch', 'Videotext 150'], at: 0, opts: [0, 1, 2] },
+    { key: 'read', label: 'Mitlesen', values: null, at: 0, opts: null },
     { key: 'audio', label: 'Audiospur', values: ['Deutsch · MP2', 'Deutsch · AC3'], at: 0, opts: null },
     { key: 'format', label: 'Bildformat', values: ['Automatisch', '16:9', 'Zoom'], at: 0, opts: null },
     { key: 'fav', label: 'Favorit', values: ['Nein', 'Ja'], at: 0, opts: null }
@@ -1446,7 +1448,7 @@ test('channel menu: rows wrap, values change with left and right, messages are s
   t.press('right', 'right');
   assert.strictEqual(t.s().opts.subs, 0);
   assert.deepStrictEqual(t.engine.of('selectSubs'), [{ index: 0 }, { index: 1 }, { index: null }]);
-  t.press('down', 'right', 'right', 'left');
+  t.press('down', 'down', 'right', 'right', 'left');
   assert.deepStrictEqual([focused(t), t.s().opts.audio], ['audio', 1]);
   assert.deepStrictEqual(t.engine.of('selectAudio'), [{ index: 1 }, { index: 0 }, { index: 1 }]);
   t.press('down', 'right');
@@ -1567,7 +1569,7 @@ test('settings: rows wrap, values cycle with left/right/OK', () => {
   assert.strictEqual(t.store.setRows()[t.s().setRow].key, 'diag');
   assert.strictEqual(t.s().set.diag, true);
   assert.deepStrictEqual(t.engine.sent.filter((m) => m.type === 'loadChannels' || m.type === 'init'), []);
-  assert.deepStrictEqual(t.storage.m['ftv.settings'], { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: false, buffer: 0, diag: true });
+  assert.deepStrictEqual(t.storage.m['ftv.settings'], { box: '', separate: false, netOrder: false, radio: true, logos: 0, arrowZap: false, buffer: 0, diag: true, readAhead: true, readSize: 1 });
 });
 
 test('settings: the last row opens the page "Über Fritizen"; OK or Back lead back to it', () => {

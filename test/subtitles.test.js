@@ -483,7 +483,7 @@ const tracks = (o) => Object.assign({}, TRACKS, { audio: LISTS.audio, subs: LIST
 function chosen() {
   const t = ui();
   t.engine.emit('tracks', tracks());
-  t.press('yellow', 'right', 'right', 'down', 'right', 'back');
+  t.press('yellow', 'right', 'right', 'down', 'down', 'right', 'back');
   assert.deepStrictEqual([t.s().opts.subs, t.s().opts.audio], [2, 1]);
   t.picked = () => [t.s().opts.subs, t.s().opts.audio, t.engine.of('selectSubs').map((m) => m.index), t.engine.of('selectAudio').map((m) => m.index)];
   t.fail = () => { t.engine.emit('error', { code: 'NO_DATA', detail: '', channelId: 'h1' }); t.engine.emit('state', { phase: 'error', channelId: 'h1' }); };
@@ -528,7 +528,7 @@ test('store: they are found again by page and PID, a page also in a later list; 
 test('store: another channel begins without them, also on the way back; "Aus" and subtitles that failed stay off', () => {
   const ends = {
     zap: (t) => { t.store.zapTo('h5'); t.store.zapTo('h1'); },
-    off: (t) => { t.press('yellow', 'right', 'down', 'right', 'back'); t.engine.clear(); t.store.setVisible(false); t.store.setVisible(true); },
+    off: (t) => { t.press('yellow', 'right', 'down', 'down', 'right', 'back'); t.engine.clear(); t.store.setVisible(false); t.store.setVisible(true); },
     failed: (t) => { t.say(null, { page: '151', error: 'http 404' }); t.press('green', 'right', 'back'); t.engine.clear(); t.store.setVisible(false); t.store.setVisible(true); }
   };
   Object.keys(ends).forEach((how) => {

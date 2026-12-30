@@ -57,6 +57,19 @@
      shows) -->
 <div id="ov-subs" class="ov"><canvas id="subs-page" width="0" height="0"></canvas></div>
 
+<!-- "Mitlesen": the subtitles as a running text beside a smaller picture, under it the programme;
+     the renderer puts the subtitles into #read-track -->
+<div id="ov-read" class="ov">
+  <div id="read-head"><span>Mitlesen</span><span id="read-when"></span></div>
+  <div id="read-view"><div id="read-track"></div><div id="read-none"></div></div>
+  <div id="read-foot" class="foot"><span class="read-key"><b>▲ ▼</b>Zurücklesen</span><span class="read-key"><b>◄ ►</b>Schrift</span><span class="read-key"><b>OK</b><span id="read-ok"></span></span><span><b>Zurück</b>Schließen</span></div>
+</div>
+<div id="ov-readprog" class="ov">
+  <div id="read-badge" class="badge badge-md"></div>
+  <div id="read-prog"><div id="read-title"></div><div id="read-chan"></div></div>
+  <div class="track"><div id="read-fill" class="fill"></div></div>
+</div>
+
 <!-- radio screen -->
 <div id="ov-radio" class="ov ov-full">
   <div id="radio-glow"></div>
@@ -338,7 +351,7 @@
   <div id="ib-next"><span class="ib-next-label">Danach</span><span id="ib-next-time"></span><span id="ib-next-title"></span></div>
   <div id="ib-noepg"></div>
   <div id="ib-more" class="foot"><span><b><svg class="tri" aria-hidden="true"><use href="#t-r"/></svg></b>Sendermenü</span></div>
-  <!-- channel menu: 5 rows of 72 px; inside the infobar, because it stands on top of its lines,
+  <!-- channel menu: 6 rows of 72 px; inside the infobar, because it stands on top of its lines,
        however many they are -->
   <div id="ov-chan" class="ov panel">
     <div class="opt-title">Sendermenü</div>
@@ -349,6 +362,7 @@
       <div class="opt-row" id="chan-row-2"><span class="opt-label"></span><span class="opt-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="opt-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></span></div>
       <div class="opt-row" id="chan-row-3"><span class="opt-label"></span><span class="opt-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="opt-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></span></div>
       <div class="opt-row" id="chan-row-4"><span class="opt-label"></span><span class="opt-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="opt-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></span></div>
+      <div class="opt-row" id="chan-row-5"><span class="opt-label"></span><span class="opt-value"><svg class="chev" aria-hidden="true"><use href="#i-chev-l"/></svg><span class="opt-val"></span><svg class="chev" aria-hidden="true"><use href="#i-chev-r"/></svg></span></div>
     </div>
   </div>
 </div>
@@ -445,6 +459,7 @@
 <!-- Samsung product API (webapis.appcommon: screensaver); the TV resolves $WEBAPIS, a desktop browser just gets a 404 -->
 <script src="$WEBAPIS/webapis/webapis.js"></script>
 <script src="js/store.js"></script>
+<script src="js/readalong.js"></script>
 <script src="js/state.js"></script>
 <script src="js/keys.js"></script>
 <script src="js/platform.js"></script>
@@ -484,6 +499,7 @@
 <script src="js/ui/chan.js"></script>
 <script src="js/ui/teletext.js"></script>
 <script src="js/ui/subtitles.js"></script>
+<script src="js/ui/readalong.js"></script>
 <script src="js/ui/settings.js"></script>
 <script src="js/ui/menu.js"></script>
 <script src="js/ui/help.js"></script>

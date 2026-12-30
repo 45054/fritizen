@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Fritizen renderer "chan": the channel menu (#ov-chan) above the infobar: teletext, subtitles,
-// sound, picture format, favourite. Contract: js/main.js (FTV.ui.register), docs/ui-dom.md,
+// "Mitlesen", sound, picture format, favourite. Contract: js/main.js (FTV.ui.register), docs/ui-dom.md,
 // docs/ui-store.md. The infobar itself, which stays on the screen under it, is js/ui/osd.js.
 (function (root) {
   'use strict';
   var FTV = root.FTV = root.FTV || {};
   var ui = FTV.ui = FTV.ui || {};
 
-  var ROWS = 5, PITCH = 72;
-  var DATA = ['chanRow', 'opts', 'tracks', 'cur', 'channels', 'favs', 'phase'];
+  var ROWS = 6, PITCH = 72;
+  var DATA = ['chanRow', 'opts', 'tracks', 'cur', 'channels', 'favs', 'phase', 'read'];
 
   function same(a, b, keys) {
     for (var i = 0; i < keys.length; i++) if (a[keys[i]] !== b[keys[i]]) return false;

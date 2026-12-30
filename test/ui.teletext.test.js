@@ -318,7 +318,7 @@ test('keys: held ◄ ► repeat on a teletext page, not in the channel menu', ()
   const right = (n) => { for (let i = 0; i < n; i++) { listeners.keydown(ev('ArrowRight', i > 0)); now += 200; } listeners.keyup(ev('ArrowRight', false)); };
   right(4);
   assert.strictEqual(t.x().focus, 4);
-  t.press('back', 'right', 'right', 'down', 'down');
+  t.press('back', 'right', 'right', 'down', 'down', 'down');
   assert.strictEqual(t.store.chanRows()[t.store.chanIndex()].key, 'audio');
   right(4);
   assert.strictEqual(t.s().opts.audio, 1, 'one step however long it is held');
@@ -339,8 +339,8 @@ test('channel menu: the renderer shows the rows, writes only what a key changes,
   assert.deepStrictEqual(mine(), []);
   t.press('right');
   assert.ok(t.on('ov-chan') && t.on('ov-infobar') && t.has('ov-infobar', 'is-menu') && !t.has('ov-infobar', 'has-more'));
-  assert.deepStrictEqual([0, 1, 2, 3, 4].map(label), ['Teletext', 'Untertitel', 'Audiospur', 'Bildformat', 'Favorit']);
-  assert.deepStrictEqual([0, 1, 2, 3, 4].map(val), ['', 'Aus', 'Deutsch · MP2', 'Automatisch', 'Nein']);
+  assert.deepStrictEqual([0, 1, 2, 3, 4, 5].map(label), ['Teletext', 'Untertitel', 'Mitlesen', 'Audiospur', 'Bildformat', 'Favorit']);
+  assert.deepStrictEqual([0, 1, 2, 3, 4, 5].map(val), ['', 'Aus', '', 'Deutsch · MP2', 'Automatisch', 'Nein']);
   assert.ok(t.has('chan-row-0', 'is-go') && t.has('chan-row-0', 'is-sel'));
   t.doc.writes.length = 0;
   t.press('down');

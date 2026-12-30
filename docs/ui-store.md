@@ -132,13 +132,15 @@ Renderers must tolerate `tuned === null` / `cur === null`
 | `listTab` / `listCur` | tab / index | Channel list tab (`edit` in the favourites editor) and cursor index into `listFor(listTab)`. |
 | `favs` | `{ id: true }` | Favourites. |
 | `digits` | string | Direct-entry digits (max 3). |
-| `chanRow` | `ttx subs audio format fav` or `''` | Channel menu: the row chosen or asked for, by its key, because rows come and go with the tracks. The row in focus is `chanIndex()`. |
+| `chanRow` | `ttx subs read audio format fav` or `''` | Channel menu: the row chosen or asked for, by its key, because rows come and go with the tracks. The row in focus is `chanIndex()`. |
 | `ttx` | null or `{ view, status, dark, page, found, focus, bar, entry, toc }` | The teletext screen; set while `overlay === 'ttx'`, a new object whenever something about it may be new. `view`: the `FTV.ttx.Viewer`, which changes in place ([engine-interface.md](engine-interface.md#teletext)); `status`: the engine's `wait`, `on`, `none` or `error`; `dark`: flashing letters are off at the moment; `page` the page number, `found` whether it has been received; `focus`, `bar`: the viewer's; `entry`: null or `{ digits, pos }`, the page number being entered; `toc`: null or `{ block, group }`, the place in the overview. |
 | `subtitle` | null, `{ chr, att }` (a teletext page) or `{ width, height, area, regions }` (DVB) | What the chosen subtitles show (`subtitle` messages, [engine-interface.md](engine-interface.md#subtitles)). Whether it is drawn: `subtitle()`. |
+| `read` | null or `{ back, ago, auto, was }` | "Mitlesen" is open (below): `back` the `id` of the cue read back, 0 = the text runs along; `ago`: how many seconds ago that one was said; `auto`: the store chose the subtitles; `was`: they were on before it opened. |
+| `said` / `soon` | cues / cue or null | The subtitles shown on this channel, the newest last (at most 80, and 8 MB of pixels), and the next one. A cue: `{ id, n, at, ended, whole, lines, picture }`: `lines` `[{ c, text }]` is what it added to the one before (`js/readalong.js`), `c` the teletext colour; null with a DVB `picture`. Filled while subtitles are on. |
 | `opts` | `{ audio, subs, format }` | What the channel menu has set, an index each. `subs`: 0 = off, i = `tracks.subs[i-1]`. `audio`/`subs` go to 0 on every tune and every `tracks` message without `update`; what was chosen for this channel is then selected again ("Subtitles" below); `format` (0 Automatisch, 1 16:9, 2 Zoom) is local, the renderer applies it. |
 | `radiotext` | null or `{ text, title, artist }` | What the tuned radio channel sends as text (engine message `radiotext`, only for the tuned channel); null = none. A tune and hiding the app set it to null. |
 | `setRow` | 0..9 | Settings row (index into `setRows()`; the last one, "Über Fritizen", opens the overlay `about`, the one before it, "Zurücksetzen", the overlay `reset`). |
-| `set` | `{ box, separate, netOrder, radio, logos, arrowZap, buffer, diag }` | Settings. `netOrder` ("Reihenfolge"): false = the box's order, true = the operator's channel numbers. `logos` ("Senderlogos"): 0 = none is shown and none is loaded (default), 1 = the box maker's, 2 = the picons collection. `buffer` ("Puffer"): 0, 1, 2 = 1, 2, 3 s. It goes to the engine with `init` (`bufferMs`). `box`: address text, `''` = default. `diag` ("Technische Infos", the technical page): off by default. |
+| `set` | `{ box, separate, netOrder, radio, logos, arrowZap, buffer, diag, readAhead, readSize }` | Settings. `readAhead`, `readSize` (0..3): "Mitlesen" shows the next subtitle early, and the size of its letters; set there, not in the settings. `netOrder` ("Reihenfolge"): false = the box's order, true = the operator's channel numbers. `logos` ("Senderlogos"): 0 = none is shown and none is loaded (default), 1 = the box maker's, 2 = the picons collection. `buffer` ("Puffer"): 0, 1, 2 = 1, 2, 3 s. It goes to the engine with `init` (`bufferMs`). `box`: address text, `''` = default. `diag` ("Technische Infos", the technical page): off by default. |
 | `epgTab` | a tab id | Guide: the list it shows. Set when the guide opens (`zapListTab()`, or the first list that holds the tuned channel when that one does not); ◄ in the guide changes it. |
 | `epgPane` | bool | Guide: the keys act in the programmes of the channel (after ►); false whenever the guide opens. `screen()` is `epgprog` then. |
 | `epgCur` / `epgProg` | index | Guide: channel cursor (index into `epgList()`), programme cursor (clamp to `programmes(ch, 8).length - 1` when rendering; 0 while the keys act in the channels). |
@@ -167,9 +169,10 @@ Renderers must tolerate `tuned === null` / `cur === null`
 - `visible()`: all channels of the current tabs, no duplicates, no favourites tab (used for number entry).
 - `listFor(tab)`: Channel objects of a tab; `edit` (the favourites editor) is `visible()`. `zapListTab()`: the tab ▲ ▼ go through and the guide opens on: `zapTab` while that list holds more than one channel, else the first tab. A list of one channel is nothing to go through, so a single favourite never locks the user in. `zapList()`: its channels. The infobar's status line ("Liste: Favoriten") names the tab when it is not "Alle Sender". `epgList()`: the channels of the guide's own list, `listFor(epgTab)`.
 - `programmes(channelOrId, n)`: upcoming programmes (`end > now`), at most `n`; `[]` for scrambled channels (`enc`) and unknown data. Status via `FTV.selectors.epgStatus(state, ch)` (`none`/`pf`/`full`).
-- `chanRows()`: `[{ key, label, values, at, opts }]`, the rows the channel shown (`cur`) has a use for: `ttx` (with `tracks.teletext`, not in the phases `idle`, `paused`, `error`, `off`; `values` null: it opens something), `subs` (with subtitle tracks: `Aus` and one choice per track in the order of `tracks.subs`, but those that have carried a subtitle since the tune first, then the others, marked "noch kein Text"; named by its `label`, a teletext page by its language alone (the track's `langName`) when no other track has the same one), `audio` (with more than one track), `format` (not for radio), `fav`. `at`: the current index into `values`; `opts`: the value of `state.opts` for each (null: the index itself). `chanIndex()`: the row in focus, the first while the channel does not have the one in `chanRow`. `setRows()`: `[{ key, label, values, desc }]`; `setIdx(key)` gives the selected index into `values`.
-- `subtitle()`: the subtitle to draw, or null: only in the plain picture (`playing`, no infobar, no overlay).
-- `screen()`: the key table section the keys act on: the overlay (`epgprog` for the second place of the guide, `ttxtoc` and `ttxnum` for overview and number entry of the teletext), else `error` while an error box shows, else `tv`.
+- `chanRows()`: `[{ key, label, values, at, opts }]`, the rows the channel shown (`cur`) has a use for: `ttx` (with `tracks.teletext`, not in the phases `idle`, `paused`, `error`, `off`; `values` null: it opens something), `subs` (with subtitle tracks: `Aus` and one choice per track in the order of `tracks.subs`, but those that have carried a subtitle since the tune first, then the others, marked "noch kein Text"; named by its `label`, a teletext page by its language alone (the track's `langName`) when no other track has the same one; without `Aus` while "Mitlesen" is open), `read` ("Mitlesen", with `subs`, in the phases of `ttx`, not for radio), `audio` (with more than one track), `format` (not for radio), `fav`. `at`: the current index into `values`; `opts`: the value of `state.opts` for each (null: the index itself). `chanIndex()`: the row in focus, the first while the channel does not have the one in `chanRow`. `setRows()`: `[{ key, label, values, desc }]`; `setIdx(key)` gives the selected index into `values`.
+- `subtitle()`: the subtitle to draw, or null: only in the plain picture (`playing`, no infobar, no overlay, not beside "Mitlesen").
+- `reading()`: "Mitlesen" is on the screen, under whatever is open over it: with `read`, a TV channel, no error box, in the phases of a channel that plays or is being tuned. `FTV.selectors.place(state)`: where the picture is then, `[56, 150, 1096, 616]`, else null; `js/ui/backdrop.js` sends it with `setFormat`. `readView()`: what it shows.
+- `screen()`: the key table section the keys act on: the overlay (`epgprog` for the second place of the guide, `ttxtoc` and `ttxnum` for overview and number entry of the teletext), else `error` while an error box shows, else `read` with "Mitlesen" (not during a number entry or a preview), else `tv`.
 - `resetView()`: what the reset's dialog shows, `{ title, text, buttons, sel }`.
 - `menuRows()`: `[{ key, icon, label, value, group }]` of the 11 menu entries. `value` only for "Technische Infos" (An/Aus); `group`: the row starts a group. `FTV.selectors.pickNumber(state)` / `pickMatch()`: the number in the picker and the visible channel with it (or null).
 - `addrCheck()`: what OK would take in the address entry: `{ ok: true, text: '192.168.0.1' }`, or `{ ok: false, why }` with the German reason (a part above 255; not an address of a home network: 10.x, 172.16–31.x, 192.168.x, 169.254.x, the ranges the relay service accepts). `FTV.selectors.addrDigits(text)`: the twelve digits of an IPv4 address text, or null.
@@ -226,7 +229,7 @@ the document is stale). Exported on `FTV.createStore`:
 | `BASE_KEYS`, `SCREENS`, `MENU`, `keyHelp(wheres)`, `keysLabel(keys)`, `HELP_PAGES` | The six base keys; screen order and titles; the menu entries; the table per screen split into base and extra rows; the help pages (base, remote and pad rows of every screen but `about`, `help` and `all`: 16 pages). |
 
 Router: `press(key)` looks up `KEYMAP[screen()]`; in the `error` screen keys without a row act as
-in `tv`; in `chan` they close the menu and then act as in `tv`; `all` holds `exit` (opens the exit dialog from anywhere). Base-key scheme:
+in `tv`; in `chan` they close the menu and then act as in `tv`; in `read` they act as in `tv`, and the text stays; `all` holds `exit` (opens the exit dialog from anywhere). Base-key scheme:
 
 | screen | ▲ ▼ | ◄ | ► | OK | Zurück |
 |---|---|---|---|---|---|
@@ -237,7 +240,8 @@ in `tv`; in `chan` they close the menu and then act as in `tv`; `all` holds `exi
 | epg | channel (wraps) | list (the one before; empty ones passed over) | into the programmes | tune, close | close |
 | epgprog | programme | back to the channels | – | tune, close | back to the channels |
 | pick | digit ±1 (wraps) | position (wraps) | position | tune the channel with that number (toast if none) | close |
-| chan | row (wraps) | change | change | teletext: open it; favourite: on or off; else close | close |
+| chan | row (wraps) | change | change | teletext, "Mitlesen": open it; favourite: on or off; else close | close |
+| read | read back, forward | smaller letters | larger letters (infobar shown: channel menu) | reading back: to now; else preview on or off | close |
 | ttx | page number in the text, the bar below | the same | the same | open what is marked, step, hold a subpage, enter a number | close |
 | ttxtoc | block, or topic of the block (wraps) | back to the blocks | to the topics of the block | show that page | back to the page |
 | ttxnum | digit ±1 (wraps) | position | position | show that page | end the entry |
@@ -286,6 +290,15 @@ open, because they lie where it is or reach into it; the digits, the toast, the 
 and the technical page do not. It goes with every phase but `playing`, with another choice and when
 the app is hidden. A `subtitle` with `error` sets the row to "Aus" and toasts "Die Untertitel kommen
 gerade nicht an". Flashing letters are drawn steady.
+
+"Mitlesen" (`read`): opened by OK on its row in the channel menu. When no subtitles are on, the store
+chooses: teletext before DVB, because its text takes the column's own breaks and letters, and one that has
+carried text before one that has not; it chooses again when a better one turns up in the list, but never over a choice of the
+viewer. Closing turns them off again; those that were on before stay on. The text keeps what was shown (`said`)
+and, with `readAhead`, shows the next one before it is said (`soon`). Rolling or growing live subtitles are taken
+apart, so that each line is there once. ▲ reads back; the text then stands still until OK, ▼ at the end
+or 15 s without a key. The view stays open over a channel change, an error box, a sweep and hiding the app, with the picture on the full
+screen again while there is none to read beside; the text of another channel begins anew. A radio channel closes it. It is not stored.
 
 Address entry: ◄, ► or OK on the settings row "FRITZ!Box-Adresse" opens it with the address in
 use (the factory address 192.168.178.1 when none is set or the stored text is no IPv4 address).

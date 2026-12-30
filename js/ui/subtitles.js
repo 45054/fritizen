@@ -40,12 +40,26 @@
     return [x0, y0, x1 - x0, y1 - y0];
   };
 
+  // The regions of a picture on a canvas that has the pixels of the box around them; -> that box.
+  var scratch = null;                       // the colours of a region on their way to the canvas
+  ui.drawSubsPicture = function (canvas, pic) {
+    var box = ui.subsBox(pic.regions), g = canvas.getContext('2d');
+    canvas.width = box[2];
+    canvas.height = box[3];
+    pic.regions.forEach(function (r) {
+      var n = r.w * r.h, pix = r.pix, pal = r.pal;
+      if (!scratch || scratch.length < n) scratch = new Uint32Array(n);
+      for (var i = 0; i < n; i++) scratch[i] = pal[pix[i]];
+      g.putImageData(new root.ImageData(new Uint8ClampedArray(scratch.buffer, 0, n * 4), r.w, r.h), r.x - box[0], r.y - box[1]);
+    });
+    return box;
+  };
+
   ui.register('subtitles', function (ctx) {
     var rootEl = ctx.byId('ov-subs');
     var canvas = ctx.byId('subs-page');
     var g = null, opts = null;              // the 2D context; FTV.ttxDraw's options (it keeps the letter width)
     var want = null, drawn = null;          // cells or a picture
-    var scratch = null;                     // the colours of a region on their way to the canvas
     var fontReady = ui.canvasFont(ctx, Math.round(CH * 0.82), function () { if (want) draw(); });
     var clock = root.performance && root.performance.now ? function () { return root.performance.now(); } : Date.now;
 
@@ -71,17 +85,9 @@
     }
 
     function drawPicture() {
-      var box = ui.subsBox(want.regions), area = want.area || [0, 0, 1920, 1080];
+      var box = ui.drawSubsPicture(canvas, want), area = want.area || [0, 0, 1920, 1080];
       var sx = area[2] / want.width, sy = area[3] / want.height;
-      canvas.width = box[2];
-      canvas.height = box[3];
       ui.setTransform(rootEl, 'translate(' + (area[0] + box[0] * sx) + 'px, ' + (area[1] + box[1] * sy) + 'px) scale(' + sx + ', ' + sy + ')');
-      want.regions.forEach(function (r) {
-        var n = r.w * r.h, pix = r.pix, pal = r.pal;
-        if (!scratch || scratch.length < n) scratch = new Uint32Array(n);
-        for (var i = 0; i < n; i++) scratch[i] = pal[pix[i]];
-        g.putImageData(new root.ImageData(new Uint8ClampedArray(scratch.buffer, 0, n * 4), r.w, r.h), r.x - box[0], r.y - box[1]);
-      });
     }
 
     return function render(state) {

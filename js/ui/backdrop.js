@@ -36,6 +36,12 @@
     return 'scale(' + z.toFixed(4) + ')';
   }
 
+  // The same element in a part of the stage (beside "Mitlesen"). It scales from its middle.
+  function placeTransform(r) {
+    if (!r) return '';
+    return 'translate(' + (r[0] + r[2] / 2 - STAGE_W / 2) + 'px, ' + (r[1] + r[3] / 2 - STAGE_H / 2) + 'px) scale(' + (r[2] / STAGE_W).toFixed(4) + ') ';
+  }
+
   function aspectOf(video) {
     var w = video.videoWidth, h = video.videoHeight;   // 0 until the first frame is known
     return w > 0 && h > 0 ? w / h : 16 / 9;
@@ -50,7 +56,7 @@
     var engine = ctx.engine || null;
     var plane = !!(engine && engine.videoPlane);
     var htmlEl = plane && ctx.doc && ctx.doc.documentElement ? ctx.doc.documentElement : null;
-    var sentFormat = null;
+    var sentFormat = null, sentPlace = null;
     var video = ctx.byId('video');
     var radio = ctx.byId('ov-radio');
     var paused = ctx.byId('ov-paused');
@@ -62,7 +68,7 @@
     var radioTitle = ctx.byId('radio-text-title');
     var radioText = ctx.byId('radio-text-line');
 
-    var DEPS = ['phase', 'tuned', 'channels', 'exited', 'opts', 'tracks', 'epg', 'now', 'set', 'logos', 'overlay', 'radiotext'];
+    var DEPS = ['phase', 'tuned', 'channels', 'exited', 'opts', 'tracks', 'epg', 'now', 'set', 'logos', 'overlay', 'radiotext', 'read', 'error'];
 
     return function render(s, p) {
       if (!differs(s, p, DEPS)) return;
@@ -74,16 +80,18 @@
 
       // The picture. #video is not an overlay (no `is-on`); `is-off` hides it (visibility,
       // layout stays) so the last frame does not stay visible while tuning.
+      var place = sel.place(s);
       ui.setClass(video, 'is-off', !showTv);
       if (plane) {
         if (htmlEl) ui.setClass(htmlEl, 'is-plane', showTv);
         var format = s.opts && (s.opts.format === 1 || s.opts.format === 2) ? s.opts.format : 0;
-        if (format !== sentFormat) {
+        if (format !== sentFormat || place !== sentPlace) {
           sentFormat = format;
-          engine.send('setFormat', { format: format });
+          sentPlace = place;
+          engine.send('setFormat', place ? { format: format, place: place } : { format: format });
         }
       } else {
-        ui.setTransform(video, showTv ? formatTransform(s.opts ? s.opts.format : 0, aspectOf(video)) : '');
+        ui.setTransform(video, showTv ? placeTransform(place) + formatTransform(s.opts ? s.opts.format : 0, aspectOf(video)) : '');
       }
 
       ui.show(paused, s.phase === 'paused' && !s.exited);

@@ -8,7 +8,7 @@ const assert = require('node:assert');
 const createMockEngine = require('../js/engine.mock.js');
 
 const T0 = Date.UTC(2026, 11, 17, 20, 7, 0);
-const OUT_TYPES = ['channels', 'state', 'tracks', 'firstFrame', 'epg', 'signal', 'stats', 'error', 'sweepProgress', 'radiotext', 'subtitle'];
+const OUT_TYPES = ['channels', 'state', 'tracks', 'firstFrame', 'epg', 'signal', 'stats', 'error', 'sweepProgress', 'radiotext', 'subtitle', 'subtitleNext'];
 
 // ---- fake clock and timers, fixed random
 
@@ -54,6 +54,7 @@ function makeEnv(opts) {
 // ---- shape checker for the documented messages
 
 const isStr = (v) => typeof v === 'string';
+const optional = (check) => Object.assign((v) => check(v), { optional: true });
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const isBool = (v) => typeof v === 'boolean';
 const isArr = (f) => (v) => Array.isArray(v) && v.every(f);
@@ -80,7 +81,8 @@ const SHAPES = {
     subs: isArr((s) => shapeErrors(s, { kind: oneOf('teletext'), lang: isStr, langName: isStr, label: isStr, page: (v) => /^[1-8]\d\d$/.test(v), text: isBool }).length === 0),
     teletext: isBool, scrambled: isBool
   },
-  subtitle: { channelId: isStr, page: isStr, cells: orNull((c) => c.chr.length === 1000 && c.att.length === 1000) },
+  subtitle: { channelId: isStr, page: isStr, cells: orNull((c) => c.chr.length === 1000 && c.att.length === 1000), n: optional(isNum) },
+  subtitleNext: { channelId: isStr, page: isStr, cells: (c) => c.chr.length === 1000 && c.att.length === 1000, n: isNum },
   firstFrame: { channelId: isStr, zapMs: isNum, sameMux: isBool, method: isStr },
   epg: { channelId: isStr, status: oneOf('none', 'pf', 'full'), events: isArr(isProgramme) },
   signal: { lock: isBool, level: (v) => isNum(v) && v >= 0 && v <= 100, quality: (v) => isNum(v) && v >= 0 && v <= 100 },
@@ -94,7 +96,7 @@ function shapeErrors(obj, shape) {
   const errs = [];
   if (obj === null || typeof obj !== 'object') return ['not an object'];
   Object.keys(shape).forEach((k) => {
-    if (!(k in obj)) errs.push('missing ' + k);
+    if (!(k in obj)) { if (!shape[k].optional) errs.push('missing ' + k); }
     else if (!shape[k](obj[k])) errs.push('bad ' + k + ': ' + JSON.stringify(obj[k]));
   });
   Object.keys(obj).forEach((k) => { if (!(k in shape)) errs.push('extra ' + k); });

@@ -65,7 +65,7 @@ Pictures of every screen: `dev/ux/shots.sh` (section 8).
   `#stage`): while a TV channel plays, `<html>` has the class `is-plane`, which makes page and
   stage transparent and hides `#video`.
 
-Z-order = DOM order (later is on top): `#video`, `#ov-subs`, `#ov-radio`, `#ov-paused`, `#ov-diag`,
+Z-order = DOM order (later is on top): `#video`, `#ov-subs`, `#ov-read`, `#ov-readprog`, `#ov-radio`, `#ov-paused`, `#ov-diag`,
 `#ov-list`, `#ov-epg`, `#ov-settings`, `#ov-menu`, `#ov-pick`, `#ov-addr`,
 `#ov-help`, `#ov-about`, `#ov-infobar` (with `#ov-chan` inside), `#ov-ttx`, `#ov-digits`, `#ov-sweep`, `#ov-error`, `#ov-exit`, `#ov-reset`, `#ov-toast`,
 `#ov-exited`.
@@ -76,6 +76,8 @@ Z-order = DOM order (later is on top): `#video`, `#ov-subs`, `#ov-radio`, `#ov-p
 |---|---|---|---|
 | Video | `#video` | 0,0 · 1920×1080 | not an overlay; no `is-on` |
 | Subtitles | `#ov-subs` | teletext: left 360, width 1200, top by the rows; DVB: where the pictures are | a canvas as large as what shows |
+| "Mitlesen" | `#ov-read` | left 1188, width 660, full height | the running text beside the smaller picture (56, 150, 1096 × 616) |
+| its programme | `#ov-readprog` | left 56, top 800, width 1096 | under that picture |
 | Radio screen | `#ov-radio` | full screen | backdrop `--bg-radio`, a glow in the badge colour |
 | Paused screen | `#ov-paused` | full screen | static text only |
 | Technical information | `#ov-diag` | left 96, top 54, width 800 | 21 rows, off by default; 5 more once teletext was opened |
@@ -112,6 +114,18 @@ Z-order = DOM order (later is on top): `#video`, `#ov-subs`, `#ov-radio`, `#ov-p
   transform of `#ov-subs` moves and scales it to its place in `area`.
 - `ui.subsDraws` = `{ n, ms, max }`: draws and the time of the script in them.
 - `ui.canvasFont(ctx, px, again)` (`js/ui/teletext.js`): both canvases wait for the monospace font.
+
+### "Mitlesen" `#ov-read`, `#ov-readprog`
+- `#read-when` text ("läuft mit", "vor 14 Sekunden" with `is-back`, "Schaltet um …"); `#read-none` text in place
+  of the subtitles; `#read-ok` text ("Vorschau aus", "Vorschau an", "Zu jetzt").
+- `#read-track`, moved by its transform inside `#read-view` so that the subtitle said now, or the one read back,
+  stands at 62 % of the height; its font size is one of 28, 34, 40, 48 px. The one place whose elements are made while
+  the app runs: a `.read-cue` per subtitle, at most 81, with a `.read-c0` … `-c7` (the teletext colour) per paragraph or
+  a canvas (DVB, `ui.drawSubsPicture`, half to 0.85 of its size on the full picture, not wider than the column). Classes: `is-now`, `is-gone` (the last
+  one, no longer on the screen), `is-next`, `is-focus`. The same element goes from pale to now to past.
+- `#read-badge` (channel tile), `#read-title`, `#read-chan` text, `#read-fill` (the programme's progress).
+- `is-under` on both: the infobar or an overlay is open: what lies under the infobar is hidden. `is-idle`: nothing to
+  read, only the hint of Back stays.
 
 ### Radio `#ov-radio`
 - `#radio-glow`: a soft light in the badge colour (`--badge`) behind the badge.
@@ -328,7 +342,7 @@ On a gradient that darkens the lower part of the picture; no box.
 ### Channel menu `#ov-chan`
 A panel inside `#ov-infobar`, so the page's layout puts it above the infobar's lines, however
 many there are. Static title "Sendermenü"; `#chan-rows` container with `#chan-focus.focus-bar`
-(height 72, pitch **72**) and `.opt-row` [5] (`#chan-row-0` … `-4`): `.opt-label` text,
+(height 72, pitch **72**) and `.opt-row` [6] (`#chan-row-0` … `-5`): `.opt-label` text,
 `.opt-val` text. Row classes: `is-sel`, `is-off` (the channel has fewer rows), `is-go` (the row
 opens something: no value). Rows come from `FTV.selectors.chanRows`.
 
@@ -448,7 +462,7 @@ no buttons (the reset is going on). Content: `FTV.selectors.resetView`: the ques
 | `#list-rows` | 76 | 11 |
 | `#epg-chan-rows` | 76 | 11 |
 | `#epg-progs` | 66 | 8 |
-| `#chan-rows` | 72 | 5 |
+| `#chan-rows` | 72 | 6 |
 | `#set-rows` | 64 | 10 |
 | `#menu-rows` | 64 | 11 |
 

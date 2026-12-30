@@ -138,7 +138,7 @@ test('U4a: tuning hides the picture, infobar shows the switching state', () => {
 
 test('U4a: preview: the previewed channel with the preview line, no class is-browse, no chips of the tuned channel', () => {
   const t = setup({ arrowZap: false });
-  t.press('green', 'right', 'right', 'up', 'right', 'back');   // audio description and subtitles on
+  t.press('green', 'right', 'right', 'up', 'up', 'right', 'back');   // audio description and subtitles on
   t.press('right');
   assert.deepStrictEqual(t.chips(), ['HD', 'AD', 'UT']);
   t.press('up');                                 // preview of the next channel
@@ -168,7 +168,7 @@ test('U4a: chips say HD or Radio, AD, UT and Verschlüsselt, nothing about codec
   t.press('green', 'right');                     // channel menu: second sound, AC3
   t.press('back', 'right');
   assert.deepStrictEqual(t.chips(), ['HD']);
-  t.press('green', 'right', 'up', 'right');      // audio description, subtitles on
+  t.press('green', 'right', 'up', 'up', 'right');   // audio description, subtitles on
   assert.match(t.store.chanRows().filter((r) => r.key === 'audio')[0].values[t.s().opts.audio], /deskription/i);
   t.press('back', 'right');
   assert.ok(t.on('ov-infobar'));

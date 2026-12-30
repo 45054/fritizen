@@ -4,7 +4,7 @@
 //   tracksFromFacts(facts, channel)       -> the `tracks` message body (docs/engine-interface.md)
 //   parseAvTracks(list)                   -> AVPlay's getTotalTrackInfo() split by type, extra_info parsed
 //   mapAudio(pmtAudio, avAudio)           -> which PMT audio stream is which AVPlay audio track
-//   displayFor(format, dar, mode)         -> AVPlay display method, rect and region of interest
+//   displayFor(format, dar, mode, roiOk, place) -> AVPlay display method, rect and region of interest
 //   audioLabel(stream)                    -> "Deutsch · AC3", "Audiodeskription", ...
 //   addSubtitles(list, stream)            -> the subtitle pages of a teletext stream, added to `tracks.subs`
 //   addDvbSubtitles(list, streams)        -> the DVB subtitles of the PMT, added to `tracks.subs`
@@ -330,18 +330,19 @@
   // format: 0 Automatisch, 1 16:9, 2 Zoom (docs/engine-interface.md `setFormat`).
   // dar: [n, d] of the picture (service facts) or null. mode: 'avplay' | 'rect' (how
   // Automatisch is done). roiOk: setVideoRoi works on this device (false: Zoom falls back).
+  // place: [x, y, w, h], where on the stage the picture goes; none: all of it.
   // -> { method, rect: [x, y, w, h], roi: [x, y, w, h] (ratios) | null, why }
-  function displayFor(format, dar, mode, roiOk) {
-    var full = [0, 0, STAGE_W, STAGE_H];
+  function displayFor(format, dar, mode, roiOk, place) {
+    var full = place ? place.slice() : [0, 0, STAGE_W, STAGE_H], W = full[2], H = full[3];
     var ar = darValue(dar);
     if (format === 1) return { method: 'PLAYER_DISPLAY_MODE_FULL_SCREEN', rect: full, roi: null, why: '16:9: stretched to the full screen' };
     if (format === 2) {
       if (roiOk) {
         var a = ar || 16 / 9;
-        // the picture as Automatisch shows it (w x h of the stage), then scaled by z
-        var w = Math.min(STAGE_W, STAGE_H * a), h = Math.min(STAGE_H, STAGE_W / a);
-        var z = Math.max(STAGE_W / w, STAGE_H / h, ZOOM_MIN);
-        var rw = Math.min(1, STAGE_W / (w * z)), rh = Math.min(1, STAGE_H / (h * z));
+        // the picture as Automatisch shows it (w x h of its place), then scaled by z
+        var w = Math.min(W, H * a), h = Math.min(H, W / a);
+        var z = Math.max(W / w, H / h, ZOOM_MIN);
+        var rw = Math.min(1, W / (w * z)), rh = Math.min(1, H / (h * z));
         var roi = [round4((1 - rw) / 2), round4((1 - rh) / 2), round4(rw), round4(rh)];
         return { method: 'PLAYER_DISPLAY_MODE_FULL_SCREEN', rect: full, roi: roi, why: 'Zoom: region of interest ' + roi.join(',') };
       }
@@ -349,24 +350,25 @@
       return { method: 'PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO', rect: full, roi: null, why: 'Zoom: no setVideoRoi on this device, shown as Automatisch' };
     }
     if (mode === 'rect' && ar) {
-      var rect = boxOf(ar);
+      var rect = boxOf(ar, full);
       return { method: 'PLAYER_DISPLAY_MODE_FULL_SCREEN', rect: rect, roi: null, why: 'Automatisch (rect): ' + dar.join(':') + ' in ' + rect.join(',') };
     }
     return { method: 'PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO', rect: full, roi: null, why: 'Automatisch: AVPlay follows the stream\'s DAR/PAR' };
   }
-  // The largest box of this shape in the middle of the stage.
-  function boxOf(ar) {
-    var w = Math.round(Math.min(STAGE_W, STAGE_H * ar));
-    var h = Math.round(Math.min(STAGE_H, STAGE_W / ar));
+  // The largest box of this shape in the middle of `r`.
+  function boxOf(ar, r) {
+    var w = Math.round(Math.min(r[2], r[3] * ar));
+    var h = Math.round(Math.min(r[3], r[2] / ar));
     w -= w % 2;
     h -= h % 2;
-    return [Math.round((STAGE_W - w) / 2), Math.round((STAGE_H - h) / 2), w, h];
+    return [r[0] + Math.round((r[2] - w) / 2), r[1] + Math.round((r[3] - h) / 2), w, h];
   }
-  // The arguments are displayFor's. A zoomed picture reaches over the stage; what is drawn on it
+  // The arguments are displayFor's, for the picture on the whole stage: over a smaller one no
+  // subtitles are drawn. A zoomed picture reaches over the stage; what is drawn on it
   // has to stay inside.
   function pictureArea(format, dar, roiOk) {
     var ar = darValue(dar);
-    return !ar || format === 1 || (format === 2 && roiOk) ? [0, 0, STAGE_W, STAGE_H] : boxOf(ar);
+    return !ar || format === 1 || (format === 2 && roiOk) ? [0, 0, STAGE_W, STAGE_H] : boxOf(ar, [0, 0, STAGE_W, STAGE_H]);
   }
   function round4(x) { return Math.round(x * 10000) / 10000; }
 

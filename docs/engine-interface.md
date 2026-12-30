@@ -103,7 +103,7 @@ interface asks again.
 | `selectAudio` | `{ index: number }` | Index into the last `tracks.audio`. |
 | `selectSubs` | `{ index: number \| null }` | Index into the last `tracks.subs`, `null` = off. Answered by `subtitle` messages ([Subtitles](#subtitles)); off after every tune. |
 | `sweep` | `{ action: 'start' \| 'stop' }` | Start or stop reading programme data for all multiplexes. Playback pauses while it runs. |
-| `setFormat` | `{ format: 0 \| 1 \| 2 }` | Picture format of the options (0 Automatisch, 1 16:9, 2 Zoom). Sent only to engines with `videoPlane: true`, once at start and on every change; the mock takes it and does nothing. |
+| `setFormat` | `{ format: 0 \| 1 \| 2, place?: [x, y, w, h] }` | Picture format of the options (0 Automatisch, 1 16:9, 2 Zoom), and where on the 1920 × 1080 stage the picture goes ("Mitlesen"); without `place`, or with one that reaches over the stage: all of it. Sent only to engines with `videoPlane: true`, once at start and on every change; the mock takes it and does nothing. |
 | `teletext` | `{ on: boolean, page?: string }` | Start or stop reading the teletext of the playing channel ([Teletext](#teletext)). Answered by `teletext`. `page` is the page the screen opens with, for the measurement `wantedMs` only (default `"100"`). `on` that is not a boolean throws. |
 
 ## Engine → interface
@@ -122,7 +122,8 @@ interface asks again.
 | `sweepProgress` | `{ index: number, total: number, mux: string, reason: 'missing' \| 'refresh', done: boolean }` | The multiplex being read now: `index` is zero-based, `mux` and `reason` describe that multiplex. A message with `done: false` is sent when the engine starts reading multiplex `index`. After the last multiplex one final message follows with `done: true`, `index === total` and `mux`/`reason` repeated from the last multiplex; then the engine re-tunes the previous channel by itself. A sweep over n multiplexes sends n + 1 messages. A sweep the engine ends itself with multiplexes left sends the final message with `index < total`. `total` may change from one message to the next. |
 | `teletext` | `{ channelId: string \| null, state: 'off' \| 'wait' \| 'on' \| 'none' \| 'error', pages: number, clock: string, detail: string }` | The state of the teletext or its pages changed ([Teletext](#teletext)). Only after a `teletext` request. |
 | `radiotext` | `{ channelId: string, text: string, title: string, artist: string }` | The text a radio station sends with its sound changed. `text` is the whole text, `''` = nothing to show. `title` and `artist` are filled when the station marks them (one can be `''`). See the notes. |
-| `subtitle` | `{ channelId: string, page: string, cells: { chr, att } \| null, picture?: { width, height, area, regions } \| null, error?: string }` | What the chosen subtitles show from now on ([Subtitles](#subtitles)): `cells` of a teletext page, `picture` for DVB subtitles; neither: nothing. `error`: the subtitles have ended because the stream cannot be read. |
+| `subtitle` | `{ channelId: string, page: string, cells: { chr, att } \| null, picture?: { width, height, area, regions } \| null, n?: number, error?: string }` | What the chosen subtitles show from now on ([Subtitles](#subtitles)): `cells` of a teletext page, `picture` for DVB subtitles; neither: nothing. `n`, with something to show: its number, which goes up with every subtitle; the same number again is the same subtitle in another place. `error`: the subtitles have ended because the stream cannot be read. |
+| `subtitleNext` | `{ channelId: string, page: string, cells, picture?, n?: number }` | The first subtitle with something in it that has arrived and waits for its picture, with the `n` its `subtitle` will have; neither `cells` nor `picture`: none waits any more ([Subtitles](#subtitles)). |
 
 ## Error codes
 
@@ -360,6 +361,10 @@ pages with the header flag C6 (`kind: 'teletext'`). `tracks.subs` lists those of
   scaled to (after a `setFormat` that changes it the same picture comes again with the new one); `regions[]`: `{ x, y, w, h, pix, pal }`, cut to what is visible, `pix` a `Uint8Array` with
   one colour number per pixel, `pal` a `Uint32Array` whose entries are the bytes R, G, B, A of an
   `ImageData`. `null`: nothing to show.
+- **`subtitleNext`** says what comes, for a text that runs ahead of the picture ("Mitlesen"): 1 to 2.4 s
+  before it as a rule ([measurements.md §5.5](measurements.md#55-how-early-subtitles-arrive)). It comes when another one is the
+  first of those waiting, also with nothing in it when the stream breaks off before the announced one was shown. One that
+  is due at once is not announced.
 
 ## Real engine
 
@@ -629,7 +634,9 @@ in a worker. What it does beyond the notes above:
     `reading`, `opens`, `bytes`, `decodeMs`, `maxChunkMs`, `errors[]`, and `stats`: `pes`, `sets`, `pictures`,
     `dropped`, `objects`, `unsupported`, `waited` (sets before the first that stands for itself).
     What was shown when is in `snapshot().subtitles`, as for teletext.
-- **`setFormat`.** 0 Automatisch: `PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO` (AVPlay follows the
+- **`setFormat`.** `place` takes the stage's part in everything below: the rectangles of `setDisplayRect`,
+  also of a player opened later, lie inside it. The `area` of DVB subtitles stays that of the whole stage.
+  0 Automatisch: `PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO` (AVPlay follows the
   stream's DAR/PAR) on the full screen; with `config.autoDisplay = 'rect'` instead
   `PLAYER_DISPLAY_MODE_FULL_SCREEN` inside a rectangle computed from the service's DAR (4:3 →
   1440×1080 centred). 1 16:9: `PLAYER_DISPLAY_MODE_FULL_SCREEN`. 2 Zoom: `setVideoRoi` where
@@ -774,7 +781,7 @@ umlauts, and title with artist), the first 0.6 s after `playing`, then in turn e
 other two radio channels send none.
 
 Subtitles: the TV channels with teletext, except ZDF HD and arte HD, offer page 150, whose text appears, changes and is
-cleared in a loop of 12.5 s once it is chosen. ZDF HD (channel 2) and arte HD name no page. arte HD's
+cleared in a loop of 12.5 s once it is chosen, each announced by `subtitleNext` 1.5 s earlier. ZDF HD (channel 2) and arte HD name no page. arte HD's
 three (150, 151 and 888, of which one has carried text, `text`) and ZDF HD's 777 turn up
 1.2 s after the picture (`tracks` with `update: true`). KiKA HD (channel 5) also has DVB subtitles,
 "Deutsch" and "Deutsch · für Hörgeschädigte": the first come and go in a loop of 10 s, made as a display set and decoded
