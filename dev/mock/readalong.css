@@ -1,0 +1,139 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Mockup layer (dev/mock/readalong.html): "Mitlesen", drawn with the app's own tokens
+   (css/app.css). Loaded into the app's document by dev/mock/boot.js. Dev only, not packaged. */
+
+/* stands in for the TV picture, which the mock engine does not have */
+#mk-scene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  background: #000 url('scene.svg') center / cover no-repeat;
+}
+#video.is-off + #mk-scene { visibility: hidden; }
+/* the picture beside the panel: 16:9, 1096 px wide */
+#video,
+#mk-scene { transform-origin: 0 0; }
+#mk-scene { transition: transform 260ms var(--ease); }
+#video.mk-ra-small,
+#mk-scene.mk-ra-small { transform: translate(56px, 150px) scale(0.571) !important; }
+
+/* ------------------------------------------------------------------- panel */
+#mk-ra {
+  right: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: 780px;
+  height: var(--stage-h);
+  padding: var(--safe-y) 72px 40px 140px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(90deg, rgba(8, 10, 15, 0) 0%, rgba(8, 10, 15, 0.80) 18%, rgba(8, 10, 15, 0.90) 40%, rgba(8, 10, 15, 0.92) 100%);
+}
+#mk-ra.is-beside { background: none; }
+#mk-ra-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 24px;
+  font-size: var(--fs-30);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+}
+#mk-ra-when {
+  font-size: var(--fs-22);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  color: var(--fg-soft);
+  font-variant-numeric: tabular-nums;
+}
+#mk-ra-when.is-back { color: var(--warn); }
+#mk-ra-view {
+  position: relative;
+  flex: 1;
+  margin: 22px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 90px, #000 calc(100% - 50px), transparent 100%);
+}
+#mk-ra-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  transition: transform 320ms var(--ease);
+}
+#mk-ra-track.is-still { transition: none; }
+#mk-ra-track.is-off { visibility: hidden; }
+
+/* One subtitle. What tells now from before and after is the bar and the weight of its ground as
+   well as the light, not a colour alone: the colours are the speakers'. */
+.mk-ra-cue {
+  position: relative;
+  padding: 0.38em 24px;
+  border-radius: var(--r-16);
+  line-height: 1.32;
+  font-weight: var(--fw-medium);
+  transition: opacity 260ms;
+}
+.mk-ra-cue canvas { display: block; }
+.mk-ra-cue.is-w { color: var(--fg); }
+.mk-ra-cue.is-y { color: #FFE66B; }
+.mk-ra-cue.is-c { color: #7FE6F2; }
+.mk-ra-cue.is-g { color: #8BE79A; }
+.mk-ra-cue.is-past { opacity: 0.74; }
+.mk-ra-cue.is-next { opacity: 0.56; }
+.mk-ra-cue.is-hid { visibility: hidden; }
+.mk-ra-cue.is-now { background: var(--tint-12); }
+.mk-ra-cue.is-now::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  bottom: 0.5em;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--accent-hi);
+}
+.mk-ra-cue.is-focus {
+  opacity: 1;
+  background: var(--tint-20);
+  box-shadow: inset 0 0 0 3px var(--focus-bg);
+}
+
+#mk-ra-none {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 50%;
+  font-size: var(--fs-26);
+  line-height: 1.45;
+  color: var(--fg-soft);
+}
+#mk-ra-foot { padding: 0 24px; font-size: var(--fs-21); color: var(--fg-soft); }
+#mk-ra-foot b { color: var(--fg); }
+#mk-ra-foot i { font-style: normal; }
+#mk-ra-foot > span { margin: 6px 28px 0 0; }
+#mk-ra-foot > span + span { margin-left: 0; }
+/* nothing to read: only the way out */
+#mk-ra.is-idle #mk-ra-foot > span:not(:last-child) { display: none; }
+/* the infobar or a menu lies over it: its lines end above the infobar's */
+#mk-ra.is-under #mk-ra-foot { visibility: hidden; }
+#mk-ra.is-under #mk-ra-view {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 90px, #000 560px, transparent 650px);
+}
+
+/* --------------------------------------------- the programme below a small picture */
+#mk-ra-below {
+  left: 56px;
+  top: 800px;
+  width: 1096px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#mk-ra-below.is-under { visibility: hidden; }
+#mk-ra-prog { flex: 1; min-width: 0; margin-left: 24px; }
+#mk-ra-title { font-size: var(--fs-34); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+#mk-ra-chan { margin-top: 4px; font-size: var(--fs-24); color: var(--fg-soft); }
+#mk-ra-below .track { width: 100%; margin-top: 24px; }

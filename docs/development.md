@@ -119,7 +119,9 @@ data and errors.
 - `dev/mock/index.html` is a layer over the app with the mock engine, for trying the look
   of a screen before it is built; it is not part of the app. What it adds: the head of
   `dev/mock/mock.js`; parameters, also for pictures with `tools/screenshot.sh`:
-  `dev/mock/boot.js`.
+  `dev/mock/boot.js`. `dev/mock/readalong.html` is a second one, for "Mitlesen": the subtitles
+  as a running text at the right of the picture, with switches for its variants
+  (`dev/mock/readalong.js`).
 - `?engine=real` or `?engine=mock` in the page URL overrides the choice of the engine.
 
 ## 5. Rules for the code

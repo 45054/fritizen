@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Mockup page, the outer part: loads the mockup layer (mock.css and mock.js) into the app's
-// document, fits the TV-sized frame into the window and can press keys from the URL. Dev
-// only, not packaged.
+// Mockup page, the outer part: loads the mockup layer into the app's document, fits the TV-sized
+// frame into the window (or into #screen, when the page has one) and can press keys from the
+// URL. Dev only, not packaged. The layer is <name>.css and <name>.js, the name from this script's
+// `data-layer` ("mock" without one).
 //
 //   index.html?keys=<script>&step=<ms>&fade=0&scene=<url>
 //
@@ -22,6 +23,7 @@
 'use strict';
 (function () {
   var q = new URLSearchParams(location.search);
+  var layer = document.currentScript.getAttribute('data-layer') || 'mock';
   var frame = document.getElementById('app');
   var scaler = document.getElementById('scaler');
   var step = parseInt(q.get('step') || '150', 10);
@@ -30,9 +32,11 @@
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   function fit() {
-    var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    var box = document.getElementById('screen');
+    var w = box ? box.clientWidth : window.innerWidth, h = box ? box.clientHeight : window.innerHeight;
+    var k = Math.min(w / 1920, h / 1080);
     scaler.style.transform = 'scale(' + k + ')';
-    scaler.style.marginLeft = Math.max(0, (window.innerWidth - 1920 * k) / 2) + 'px';
+    scaler.style.marginLeft = Math.max(0, (w - 1920 * k) / 2) + 'px';
   }
   window.addEventListener('resize', fit);
   fit();
@@ -56,7 +60,7 @@
     doc.head.appendChild(link);
   }
   function dress(doc) {
-    sheet(doc, 'mock.css');
+    sheet(doc, layer + '.css');
     if (q.get('fade') === '0') sheet(doc, 'still.css');
     var scene = q.get('scene');
     if (scene === '0') return;
@@ -111,7 +115,8 @@
     var app = w.FTV.app;
     w.addEventListener('error', function (e) { errors.push(String(e.message)); });
     dress(w.document);
-    await load(w.document, 'mock.js');
+    await load(w.document, layer + '.js');
+    window.dispatchEvent(new Event('mock-ready'));
     forward(w);
 
     t0 = Date.now();
