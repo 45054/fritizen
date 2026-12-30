@@ -310,6 +310,9 @@ A channel change closes the player and opens a new one on the new stream.
   `PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO` and `PLAYER_DISPLAY_MODE_FULL_SCREEN` are accepted.
   **documented**: the modes are LETTER_BOX, FULL_SCREEN and AUTO_ASPECT_RATIO;
   `setDisplayMethod` is allowed in IDLE, READY, PLAYING and PAUSED.
+- **measured** `setDisplayRect` with a smaller rectangle makes the picture smaller, also while
+  it plays, without a hold; the page around it stays usable. The `<object>` element can keep its full size
+  ([measurements.md §5.3](measurements.md#53-picture)).
 - **measured** `setVideoRoi` answers
   `NotSupportedErr: PLAYER_ERROR_FEATURE_NOT_SUPPORTED_ON_DEVICE (code 9)` (**documented** for
   B2B products only). With only these display modes, and `setDisplayRect` rejecting negative

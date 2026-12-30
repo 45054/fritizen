@@ -34,9 +34,9 @@
   var KEEP = 80;                       // subtitles kept
   var SIZES = [28, 34, 40, 48];        // px, the letters
   var PICTURE_SCALE = [1.15, 1.35, 1.6, 1.85];
-  // ahead: how long before its picture a subtitle is there (ms). Teletext: about the player's
-  // buffer and its start; DVB subtitles come earlier by themselves (docs/fritzbox.md §8).
-  var KINDS = { text: { ahead: 2500, of: 'film' }, picture: { ahead: 6000, of: 'film' }, live: { ahead: 0, of: 'news' } };
+  // ahead: how long before its picture a subtitle is there (ms), between the channels measured on
+  // the TV (docs/measurements.md §5.5: teletext 1.1 to 1.8 s, DVB subtitles 1.0 and 2.4 s).
+  var KINDS = { text: { ahead: 1500, of: 'film' }, picture: { ahead: 1700, of: 'film' }, live: { ahead: 0, of: 'news' } };
 
   // [pause before it, how long it stands (ms), colour of the speaker, lines]
   var SAMPLES = {

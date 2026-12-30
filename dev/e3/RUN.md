@@ -326,8 +326,9 @@ A question without an answer ends after 45 s; the run ends after 35 minutes at t
   and `clockBehindMs` whether the player stood still in the 2.5 s after it, `maxFrameMs` the page's
   longest frame. `switch` and `opened` are what the viewer saw.
 - **v**: `summary.aheadMs` is the time from the subtitle's arrival, complete, to its time on the
-  screen, by the time stamps: this long the mockup's preview could show it. The mockup assumes
-  2.5 s for teletext and 6 s for DVB (`KINDS` in `dev/mock/readalong.js`). `roughMs` holds those without
+  screen, by the time stamps: this long the mockup's preview could show it. The mockup
+  uses 1.5 s for teletext and 1.7 s for DVB (`KINDS` in `dev/mock/readalong.js`), from the run in
+  [measurements.md §5.5](../../docs/measurements.md#55-how-early-subtitles-arrive). `roughMs` holds those without
   usable time stamps: the engine's estimate, not a measurement. `nextThere`: how many had the next one
   waiting when they appeared; when few had, a preview is mostly empty.
 - **`answer` (`sync`)** belongs to it: the engine reckons the picture's time and nobody has checked that on the
